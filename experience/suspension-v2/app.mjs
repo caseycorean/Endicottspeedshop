@@ -424,8 +424,8 @@ export function pageHtml(st, fromPlan, active) {
       <p class="lede">Drag a pivot or move the wheel through travel to see how the geometry changes.</p></header>
     <div class="v2-top">
       <div class="v2-vehicle-context">
-        <button type="button" class="button secondary small" data-open-catalog aria-haspopup="dialog">${v ? esc(v.name) : 'Choose a reference vehicle'}</button>
-        ${active && active.id !== st.vehicle ? `<button type="button" class="button secondary small" data-v2-active>Use active vehicle · ${esc(active.name)}</button>` : ''}
+        <button type="button" class="button secondary small" data-open-catalog aria-haspopup="dialog">${v ? esc(v.name) : 'Choose vehicle'}</button>
+        ${active && active.id !== st.vehicle ? `<button type="button" class="button secondary small" data-v2-active aria-label="Use active vehicle · ${esc(active.name)}" title="${esc(active.name)}">Use active vehicle</button>` : ''}
         ${v ? '<button type="button" class="button plain small" data-v2-clear>Clear reference</button>' : ''}
         <p class="v2-small">The vehicle supplies suspension type and available dimensions. Mounting points are generic.</p>
       </div>
