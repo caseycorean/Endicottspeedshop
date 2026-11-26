@@ -65,3 +65,5 @@ body.ess-theme {
   .ess-theme .page { padding: 18px 12px 32px; }
   .ess-theme .panel { padding: 12px; }
 }
+
+#model-before-you-spend { scroll-margin-top: 6rem; }

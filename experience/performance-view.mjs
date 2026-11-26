@@ -337,13 +337,13 @@ export function controlsHtml(m, perf, last) {
   const ownMu = m.tire === 'setup' || m.tire === 'custom';
   return `<section class="panel content-panel perf-controls" id="perf-controls" aria-labelledby="perf-controls-title" tabindex="-1">
     <h2 id="perf-controls-title">Change the gear or the tire</h2>
+    ${feedbackHtml(m, last)}
     <div class="ig-ctl-row"><span class="ig-ctl-label">Final drive <output id="perf-fd">${Number.isFinite(m.v.finalDrive) ? fmt(m.v.finalDrive, 2) : 'missing'}</output></span>
       <div class="axle-ratio-picks" role="group" aria-label="Final-drive ratio">${gearChoices(m)}</div></div>
     <div class="ig-ctl-pair">${tireSelect(m)}
       <label><span>Surface</span><select data-perf-surface aria-label="Surface" ${ownMu ? 'disabled' : ''}>${Object.keys(surfaces).map(id =>
         `<option value="${id}" ${perf.surface === id ? 'selected' : ''}>${escape(shortSurface[id])}</option>`).join('')}</select></label></div>
     ${ownMu ? '<p class="quiet small">A single friction value is used as entered; surface factors and ranges do not apply to it.</p>' : ''}
-    ${feedbackHtml(m, last)}
     <details class="explain" data-details="perf-more"><summary>More gearing and grip options</summary>
       <label class="slider"><span>Fine-tune final drive <output>${Number.isFinite(m.v.finalDrive) ? fmt(m.v.finalDrive, 2) : 'missing'}</output></span>
         <input type="range" data-perf-fd min="2" max="6" step=".01" value="${Number.isFinite(m.v.finalDrive) ? m.v.finalDrive : 3.42}" aria-label="Final drive ratio"></label>
@@ -438,11 +438,13 @@ export function performanceView(state, perf, links, last) {
     <div class="page-title"><p class="eyebrow">Gearing and traction</p><h1>Where does the grip run out?</h1>
       <p class="lede">Your car. Your experiment. Tap a gear, change the final drive or the tire.</p></div>
     <div class="ig-car">${vehicleSelector('Vehicle', setup.id, { key: 'focus', name: setup.name })}
+      <details class="perf-reference-picks" data-details="perf-references"><summary>Try a reference car</summary>
       <div class="perf-refs" role="group" aria-label="Reference vehicles">${quickReferences.map(([id, label]) =>
-        `<button type="button" class="button secondary small" data-vehicle-key="focus" data-perf-ref="${id}" aria-pressed="${setup.id === id}">${label.replace(/^\d{4} (Pontiac |Chevrolet )?/, "'" + label.slice(2, 4) + ' ')}</button>`).join('')}</div></div>
+        `<button type="button" class="button secondary small" data-vehicle-key="focus" data-perf-ref="${id}" aria-pressed="${setup.id === id}">${label.replace(/^\d{4} (Pontiac |Chevrolet )?/, "'" + label.slice(2, 4) + ' ')}</button>`).join('')}</div></details></div>
     <div class="perf-grid">
-      <div class="perf-results">${summaryHtml(m, laneKey)}${tractionHtml(m, laneKey)}</div>
       ${controlsHtml(m, perf, last)}
+      ${summaryHtml(m, laneKey)}
+      ${tractionHtml(m, laneKey)}
       ${nextStepsHtml(m, perf)}
       ${tireTableHtml(m)}
       ${launchShellHtml(m)}

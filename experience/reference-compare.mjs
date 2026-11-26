@@ -1,3 +1,5 @@
+import { installCatalog } from './catalog.mjs';
+
 const form = document.querySelector('#comparison-select');
 const status = document.querySelector('#comparison-state');
 const results = document.querySelector('#comparison-results');
@@ -91,13 +93,21 @@ try {
   const response = await fetch('../comparison-data.json');
   if (!response.ok) throw Error('Reference library unavailable');
   const {cars,groups} = await response.json();
-  const ordered = Object.entries(cars).sort(([,a],[,b]) => a.title.localeCompare(b.title));
-  for (const key of ['a','b']) {
-    const select = form.elements[key];
-    select.append(new Option('Choose a vehicle',''));
-    for (const [id, car] of ordered) select.append(new Option(car.title,id));
-    if (Object.hasOwn(cars, params.get(key))) select.value = params.get(key);
-  }
+  const keysById = new Map(Object.entries(cars).map(([key, car]) => [car.id, key]));
+  const submit = form.querySelector('[type="submit"]');
+  const setPick = (side, key) => {
+    const car = Object.hasOwn(cars, key) ? cars[key] : null;
+    form.elements[side].value = car ? key : '';
+    form.querySelector(`[data-compare-side="${side}"]`).textContent = car?.title ?? 'Choose a vehicle';
+    submit.disabled = !form.elements.a.value || !form.elements.b.value;
+  };
+  for (const side of ['a', 'b']) setPick(side, params.get(side));
+  installCatalog(document, { allowedIds: keysById.keys(), label: 'Choose a vehicle to compare', templates: false });
+  form.addEventListener('ess:vehicle-selected', event => {
+    const side = event.target.dataset.compareSide;
+    const key = keysById.get(event.detail.id);
+    if (side && key) setPick(side, key);
+  });
   const show = () => render(cars[form.elements.a.value],cars[form.elements.b.value],groups);
   form.hidden = false;
   form.addEventListener('submit', event => {

@@ -181,3 +181,7 @@
 @media (max-width: 600px) {
   .vr-featured ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.vr-compare-pick { display: grid; gap: .3rem; min-width: 0; }
+.vr-compare-pick .vr-button { justify-content: flex-start; text-align: start; }
+.vr-compare-select button:disabled { opacity: .6; cursor: default; }

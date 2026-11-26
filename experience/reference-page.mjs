@@ -2,11 +2,13 @@ import { newSetup } from './models.mjs';
 import { saveToGarage, shareResult } from './configuration.mjs';
 import { track } from './measurement.mjs';
 import { findVehicles, normalizeVehicleSearch, vehicleInterests } from './catalog.mjs';
+import { vehicles } from './vehicles.mjs';
 
 const input = document.querySelector('[data-reference-filter]');
 if (input) {
   const entries = [...document.querySelectorAll('[data-reference-entry]')];
   const count = document.querySelector('[data-reference-count]');
+  const publishedIds = entries.map(item => item.dataset.referenceId).filter(id => Object.hasOwn(vehicles, id));
   const categories = document.querySelector('[data-reference-categories]');
   const featured = document.querySelector('[data-reference-featured]');
   const results = document.querySelector('[data-reference-results]');
@@ -47,7 +49,7 @@ if (input) {
       chip.setAttribute('aria-pressed', String(id === interest));
       chip.addEventListener('click', () => {
         interest = id;
-        categoryIds = id === 'all' ? null : new Set(findVehicles({interest: id}));
+        categoryIds = id === 'all' ? null : new Set(findVehicles({interest: id}, publishedIds));
         for (const button of categories.children) button.setAttribute('aria-pressed', String(button === chip));
         limit = pageSize;
         results.open = true;

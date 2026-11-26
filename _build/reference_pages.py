@@ -474,8 +474,9 @@ def build(page):
     pending, _PENDING = _PENDING, None
     import spec_page
     spec_page.render_all(page, pending, data, runtime, private, reference_page)
-    catalogue(page, entries, published_ids={r[6].removeprefix("/vehicles/"): r[1] for r in coverage if r[4] == "candidate"})
-    build_comparison(page, entries, GROUPS)
+    published_ids = {r[6].removeprefix("/vehicles/"): r[1] for r in coverage if r[4] == "candidate"}
+    catalogue(page, entries, published_ids=published_ids)
+    build_comparison(page, entries, GROUPS, published_ids)
     if private:
         catalogue(page, historical, history=True)
     report = Path(os.environ.get('ESS_COVERAGE_PATH', str(HERE/'vehicle-reference-coverage.csv')))

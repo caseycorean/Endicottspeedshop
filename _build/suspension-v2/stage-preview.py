@@ -9,8 +9,14 @@ files = ["assets/site.css", "assets/ess-identity.css", "assets/ess-presentation/
          "assets/ess-presentation/open-sans-condensed-bold.ttf", "assets/candidate-a/ess-a-theme.css", "assets/site.js", "logo-round.png", "logo-horizontal-tight.png",
          "experience/manipulate.mjs", "experience/units.mjs", "experience/rear-links.mjs", "experience/rear-link-insights.mjs",
          "engine/linkage.mjs", "engine/axle-links.mjs", "engine/suspension.mjs"]
+files += ["experience/catalog.css", "experience/tokens.css",
+          "assets/ess-search.css", "assets/ess-editorial.css", "assets/ess-reference.css"]
+# The real shared vehicle chooser uses the same catalogue and exact configurations as the integrated site.
+files += [str(p.relative_to(ROOT)) for directory in ("experience", "engine", "engine/data")
+          for p in (ROOT / directory).glob("*.mjs") if not p.name.endswith(".test.mjs")]
 files += ["assets/ess-presentation/ess-mark.svg"] + [str(p.relative_to(ROOT)) for p in (ROOT / "assets/fonts").glob("*.woff")]
 files += [str(p.relative_to(ROOT)) for p in (ROOT / "experience/suspension-v2").glob("*") if p.suffix in (".mjs", ".css")]
+files = sorted(set(files))
 for f in files:
     (out / f).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT / f, out / f)
 html = (ROOT / "suspension-v2/index.html").read_text()

@@ -8,6 +8,8 @@ import { interpret, rideHeightGeometry, KINDS, RC_EXTREME } from '../../engine/l
 import { attachHandles } from '../manipulate.mjs';
 import { format, parse, inputValue, unitLabel, unitsControl, bindUnitControls, canonicalStep, getUnits } from '../units.mjs';
 import { rollSteerMeaning } from '../rear-link-insights.mjs';
+import { installCatalog } from '../catalog.mjs';
+import { getActive } from '../configuration.mjs';
 
 const KEY = 'ess.suspension-v2.v1';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -181,6 +183,7 @@ function planarHtml(st, end, D) {
     <div data-v2-banner>${planarBanner(D)}</div>
     <div class="v2-work">
       <div class="v2-views" data-count="2">
+        <p class="v2-figure-result" data-figure-result>${figureResult(D, false)}</p>
         <div class="v2-viewtabs" role="tablist" aria-label="Views">
           <button type="button" role="tab" aria-selected="true" data-view="main">${end === 'front' ? 'Front view' : 'Rear view'}</button>
           <button type="button" role="tab" aria-selected="false" data-view="top">Top view</button></div>
@@ -190,8 +193,8 @@ function planarHtml(st, end, D) {
       </div>
       <div class="v2-side">
         ${travelControl('travel', 'Wheel travel', D.travel, D.reach, TRAVEL, 'length', ['← Droop (rebound)', 'Bump (compression) →'])}
-        <div class="v2-readout" data-v2-readout>${planarReadout(D)}</div>
         <div class="v2-notes" data-v2-notes>${notesHtml(D.notes)}</div>
+        <div class="v2-readout" data-v2-readout>${planarReadout(D)}</div>
       </div>
     </div>
     <div class="v2-charts" data-v2-charts>${planarCharts(D, end, st)}</div>
@@ -234,6 +237,14 @@ function planarBanner(D) {
   const tail = lim.length ? ` Travel is limited: ${lim.join('; ')}.` : '';
   if (D.status === STATUS.caution) return banner(STATUS.caution, 'The linkage works, but see the notes below.' + tail);
   return banner(lim.length ? STATUS.caution : STATUS.ok, (lim.length ? 'The linkage works within its reach.' : 'Every link keeps its length through ±4 in of travel.') + tail);
+}
+function figureResult(D, live) {
+  if (live) {
+    if (!D.now.pose || !D.deriv) return 'Geometry result unavailable at this position.';
+    return `Roll center <b>${L(D.deriv.rollCentre, { digits: 1 })}</b> · Roll steer <b>${D.deriv.rollSteer.toFixed(3)}°/°</b>`;
+  }
+  if (D.now.status !== STATUS.ok) return 'Geometry result unavailable at this position.';
+  return `Camber <b>${A(D.now.camber, { signed: true })}</b> · Roll center <b>${L(D.now.rollCentreHeight, { digits: 1 })}</b>`;
 }
 function planarReadout(D) {
   if (!D.solver.valid || D.now.status !== STATUS.ok) return '<p class="v2-empty">Results withheld until the geometry solves.</p>';
@@ -299,6 +310,7 @@ function liveHtml(st, end, D) {
     <div data-v2-banner>${liveBanner(D)}</div>
     <div class="v2-work">
       <div class="v2-views" data-count="3">
+        <p class="v2-figure-result" data-figure-result>${figureResult(D, true)}</p>
         <div class="v2-viewtabs" role="tablist" aria-label="Views">${views.map((v, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-view="${v}">${names[v]}</button>`).join('')}</div>
         ${views.map((v, i) => `<figure class="v2-view${i === 0 ? ' on' : ''}" data-view-panel="${v}"><div class="dm-stage v2-stage" data-stage="${v}">${livePicture(st, end, D, v, sel)}<div class="dm-layer" data-layer="${v}"></div></div><figcaption>${caps[v]}</figcaption></figure>`).join('')}
       </div>
@@ -405,20 +417,30 @@ function illustrationHtml(st, end) {
 }
 
 // ---------------------------------------------------------------- page
-export function pageHtml(st, fromPlan) {
+export function pageHtml(st, fromPlan, active) {
   const v = st.vehicle && vehicleChoice(st.vehicle);
   return `<section class="v2" data-v2>
     <header class="v2-head">${fromPlan ? '<p class="v2-small"><a href="../plan/#model-before-you-spend" data-site-link>Back to your plan</a></p>' : ''}<p class="kicker">Engineering experiments</p><h1>Suspension</h1>
-      <p class="lede">Pick a suspension type. The drawing becomes the model: drag its pivots, move the wheel through its travel, and see what changes and why.</p></header>
+      <p class="lede">Drag a pivot or move the wheel through travel to see how the geometry changes.</p></header>
     <div class="v2-top">
-      <label class="v2-pick"><span>Start from a car (sets the suspension type only)</span><select data-vehicle><option value="">No car: choose types yourself</option>${vehicleList().map(x => `<option value="${esc(x.id)}" ${x.id === st.vehicle ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
-      ${unitsControl('v2-units')}
-      <button type="button" class="button secondary small" data-share>Copy a link to this experiment</button><span class="v2-small" data-share-msg aria-live="polite"></span>
+      <div class="v2-vehicle-context">
+        <button type="button" class="button secondary small" data-open-catalog aria-haspopup="dialog">${v ? esc(v.name) : 'Choose a reference vehicle'}</button>
+        ${active && active.id !== st.vehicle ? `<button type="button" class="button secondary small" data-v2-active>Use active vehicle · ${esc(active.name)}</button>` : ''}
+        ${v ? '<button type="button" class="button plain small" data-v2-clear>Clear reference</button>' : ''}
+        <p class="v2-small">The vehicle supplies suspension type and available dimensions. Mounting points are generic.</p>
+      </div>
     </div>
-    ${v ? `<p class="v2-small v2-carline">${esc(v.name)}: ${esc(architectures.front[v.front]?.long ?? (v.frontCode ? v.frontCode + ' front (not available here yet)' : 'front type unknown'))}; ${esc(architectures.rear[v.rear]?.long ?? (v.rearCode ? v.rearCode + ' rear (not available here yet)' : 'rear type unknown'))}. The drawings use ESS's generic example mounting points, not this car's measurements.</p>` : ''}
-    <ul class="v2-legend" aria-label="Drawing colors"><li><i style="--c:#3979b9"></i>Lower arms and links</li><li><i style="--c:#d97706"></i>Upper arms and links</li><li><i style="--c:#159a87"></i>Lateral locator</li><li><i style="--c:#64748b"></i>Tire, axle, upright</li><li><i class="ring"></i>Roll center</li><li><i class="dash"></i>Reference or construction line</li></ul>
+    ${v ? `<p class="v2-small v2-carline">${esc(architectures.front[v.front]?.long ?? (v.frontCode ? v.frontCode + ' front (not available here yet)' : 'Front type unknown'))} · ${esc(architectures.rear[v.rear]?.long ?? (v.rearCode ? v.rearCode + ' rear (not available here yet)' : 'Rear type unknown'))}</p>` : ''}
     <div class="v2-tabs" role="tablist" aria-label="Suspension end"><button type="button" role="tab" data-tab="front" aria-selected="${st.tab === 'front'}">Front suspension</button><button type="button" role="tab" data-tab="rear" aria-selected="${st.tab === 'rear'}">Rear suspension</button></div>
     <div class="v2-panel" data-panel></div>
+    <details class="v2-explain"><summary>Drawing legend</summary>
+      <ul class="v2-legend"><li><i style="--c:#3979b9"></i>Lower arms and links</li><li><i style="--c:#d97706"></i>Upper arms and links</li><li><i style="--c:#159a87"></i>Lateral locator</li><li><i style="--c:#64748b"></i>Tire, axle, upright</li><li><i class="ring"></i>Roll center</li><li><i class="dash"></i>Reference or construction line</li></ul>
+    </details>
+    <div class="v2-top v2-utilities">
+      ${unitsControl('v2-units')}
+      <button type="button" class="button secondary small" data-share>Copy a link to this experiment</button>
+      <span class="v2-small" data-share-msg aria-live="polite"></span>
+    </div>
     <section class="v2-more"><h2>Keep going</h2><ul>
       <li><a href="../tools/spring-rate/" data-site-link>Spring Rate &amp; Ride Frequency</a>: use spring rate and installation geometry to understand ride stiffness.</li>
       <li><a href="../tools/load-transfer/" data-site-link>Load transfer calculator</a>: how roll center height splits cornering load.</li>
@@ -429,8 +451,23 @@ export function pageHtml(st, fromPlan) {
 export function mount(root) {
   const st = load();
   const fromPlan = new URLSearchParams(location.search).get('from') === 'plan';
+  const activeId = getActive()?.setup.id;
+  const active = activeId ? vehicleList().find(vehicle => vehicle.id === activeId) : null;
   st.ui = { front: {}, rear: {} };
   let handles = [];
+  installCatalog(document, { allowedIds: vehicleList().map(vehicle => vehicle.id), label: 'Choose a suspension reference', templates: false });
+  root.addEventListener('ess:vehicle-selected', ev => {
+    if (ev.target.matches('[data-open-catalog]')) selectVehicle(ev.detail.id);
+  });
+  function selectVehicle(id) {
+    st.vehicle = id;
+    const v = id && vehicleChoice(id);
+    if (v?.front && v.front !== st.front.arch) st.front = defaultEnd(v.front);
+    if (v?.rear && v.rear !== st.rear.arch) st.rear = defaultEnd(v.rear);
+    persist();
+    renderAll();
+    root.querySelector('[data-open-catalog]').focus({preventScroll: true});
+  }
   const announce = t => { const live = root.querySelector('[data-share-msg]'); if (live) live.textContent = t; };
 
   function derive(end, opts) {
@@ -440,17 +477,12 @@ export function mount(root) {
   function persist() { save(st); }
 
   function renderAll() {
-    root.innerHTML = pageHtml(st, fromPlan);
+    root.innerHTML = pageHtml(st, fromPlan, active);
     bindUnitControls(root);
     const base = root.dataset.siteBase;
     if (base) for (const a of root.querySelectorAll('[data-site-link]')) { a.href = base; a.target = '_blank'; a.rel = 'noopener'; }
-    root.querySelector('[data-vehicle]').addEventListener('change', ev => {
-      st.vehicle = ev.target.value || null;
-      const v = st.vehicle && vehicleChoice(st.vehicle);
-      if (v?.front && v.front !== st.front.arch) st.front = defaultEnd(v.front);
-      if (v?.rear && v.rear !== st.rear.arch) st.rear = defaultEnd(v.rear);
-      persist(); renderAll();
-    });
+    root.querySelector('[data-v2-active]')?.addEventListener('click', () => selectVehicle(active.id));
+    root.querySelector('[data-v2-clear]')?.addEventListener('click', () => selectVehicle(null));
     for (const b of root.querySelectorAll('[data-tab]')) b.addEventListener('click', () => { st.tab = b.dataset.tab; persist(); renderAll(); });
     root.querySelector('.v2-tabs').addEventListener('keydown', ev => {
       if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
@@ -469,7 +501,9 @@ export function mount(root) {
     const end = st.tab, panel = root.querySelector('[data-panel]');
     const a = architectures[end][st[end].arch];
     const D = derive(end);
-    panel.innerHTML = `<h2 class="v2-h2">${end === 'front' ? 'Front' : 'Rear'} suspension type</h2>${galleryHtml(st, end)}
+    const focusType = focusSel?.startsWith('[data-arch');
+    panel.innerHTML = `<details class="v2-types" data-v2-types ${focusType ? 'open' : ''}>
+      <summary>Suspension type · ${esc(a.name)}</summary>${galleryHtml(st, end)}</details>
       <div class="v2-model" data-model><h2 class="v2-h2">${esc(a.long)}</h2>${a.model === 'planar' ? planarHtml(st, end, D) : a.model === 'live' ? liveHtml(st, end, D) : illustrationHtml(st, end)}</div>`;
     panel.querySelector('[data-model]').classList.add('v2-enter');
     requestAnimationFrame(() => panel.querySelector('[data-model]')?.classList.remove('v2-enter'));
@@ -481,6 +515,7 @@ export function mount(root) {
   function refresh(end, { charts = true, fast = false } = {}) {
     const a = architectures[end][st[end].arch], D = derive(end, { fast });
     const panel = root.querySelector('[data-panel]');
+    panel.querySelector('[data-figure-result]').innerHTML = figureResult(D, a.model === 'live');
     if (a.model === 'planar') {
       panel.querySelector('[data-stage="main"] svg').outerHTML = planarPicture(st, end, D);
       panel.querySelector('[data-v2-banner]').innerHTML = planarBanner(D);
@@ -520,9 +555,14 @@ export function mount(root) {
     const panel = root.querySelector('[data-panel]');
     const e = st[end];
     for (const b of panel.querySelectorAll('[data-arch]')) b.addEventListener('click', () => {
-      if (b.dataset.arch === e.arch) return;
+      if (b.dataset.arch === e.arch) {
+        const disclosure = b.closest('details');
+        disclosure.open = false;
+        disclosure.querySelector('summary').focus();
+        return;
+      }
       st[end] = defaultEnd(b.dataset.arch); st.ui[end] = {};
-      persist(); renderPanel(`[data-arch="${b.dataset.arch}"]`);
+      persist(); renderPanel('[data-v2-types] summary');
       panel.querySelector('[data-model]')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     });
     panel.querySelector('.v2-gallery').addEventListener('keydown', ev => {

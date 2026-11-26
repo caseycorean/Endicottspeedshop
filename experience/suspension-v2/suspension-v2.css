@@ -160,3 +160,34 @@
 .v2-sym small { display: block; color: var(--ess-subtle, #5b5b59); }
 /* skip link hidden until focused (this page does not load ess-reference.css) */
 .vr-skip { position: absolute; left: -9999px; top: 0; } .vr-skip:focus { left: 8px; z-index: 50; background: #fff; padding: 6px 10px; }
+
+
+/* Keep the diagram, travel and its interpretation in the primary work area. */
+.v2-vehicle-context { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.v2-vehicle-context p { flex-basis: 100%; margin: 0; }
+.v2-types { margin: .35rem 0 .5rem; }
+.v2-types summary { min-height: 44px; align-content: center; font-weight: 650; cursor: pointer; }
+.v2-tabs { position: static; }
+.v2-utilities { margin-block: 1rem; }
+[data-model] { scroll-margin-top: 5rem; }
+@media (max-width: 620px) {
+  .v2-page { padding-top: .75rem; }
+  .v2-head .kicker { margin-block: .15rem .3rem; }
+  .v2-head .lede { font-size: 1rem; line-height: 1.35; }
+  .v2-work, .v2-side { gap: .5rem; }
+  .v2-side .v2-travel { padding-block: .38rem; }
+  .v2-types + .v2-model > .v2-h2 { margin-top: .35rem; }
+}
+@media (min-width: 1000px) {
+  .v2-gallery { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+}
+
+.v2-figure-result {
+  grid-column: 1 / -1;
+  margin: 0 0 .35rem;
+  padding: .45rem .6rem;
+  background: var(--ess-soft, #f4f7fa);
+  border: 1px solid var(--v2-line);
+  border-radius: 6px;
+  font-size: .9rem;
+}

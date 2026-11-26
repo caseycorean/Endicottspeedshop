@@ -8,9 +8,10 @@
 .perf-grid { display: grid; gap: .7rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) {
   .perf-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .perf-results { position: sticky; top: .5rem; grid-row: span 3; }
+  .perf-grid > .perf-controls { grid-area: 1 / 2; }
+  .perf-grid > .perf-summary { grid-area: 1 / 1; }
 }
-.perf-results { display: grid; gap: .6rem; min-width: 0; }
+.perf-reference-picks summary { min-height: 40px; align-content: center; cursor: pointer; font-size: .9rem; }
 .perf-summary { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: .6rem .7rem; }
 .perf-sticky { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5rem; }
 .perf-sticky > span:first-child { color: var(--muted); font-size: .85rem; font-weight: 700; }
@@ -65,3 +66,11 @@
 .perf-controls input[type="range"] { min-height: 44px; width: 100%; }
 /* R2: finishing place as a badge; card order stays A, B, C */
 .performance-name .result-place { margin-left: auto; font-size: .8rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+
+
+@media (max-width: 899px) {
+  .ig .perf-workspace .page-title { padding-block: .65rem .3rem; }
+  .ig .perf-workspace .page-title h1 { font-size: clamp(1.75rem, 6.5vw, 2.6rem) !important; }
+  .ig .perf-workspace .ig-car { gap: .2rem; margin-block: .25rem; }
+  .ig .perf-workspace .perf-run-note { margin-block: .3rem 0; }
+}
