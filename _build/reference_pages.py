@@ -297,22 +297,57 @@ def archive_groups(item, source_key):
                                             item[key], 'label', 'historical', source_key))
     return groups
 
-def catalogue(page, entries, history=False):
-    cards = ''.join(f'<li data-reference-entry data-reference-search="{h((title+" "+variant).lower())}">'
+CATALOGUE_FEATURES = (
+    ('1990-mazda-mx-5-miata-1-6-base-manual-m5-us/', 'Lightweight roadster', 'See how a modest engine works with low curb weight.'),
+    ('2023-honda-civic-type-r-six-speed-manual-m6-us/', 'Modern hot hatch', 'Explore how a front-drive car puts 315 hp to the ground.'),
+    ('1970-dodge-challenger-r-t-hemi-automatic-drum-brakes-a3-us/', 'Classic muscle', 'Compare period road-test figures with a stock-model estimate.'),
+    ('2005-ford-gt-six-speed-manual/', 'Supercar archive', 'Explore the factory six-speed configuration.'),
+)
+
+
+def catalogue(page, entries, history=False, published_ids=None):
+    ids = published_ids or {}
+    entries = sorted(entries, key=lambda x: (re.sub(r'^\d{4}\s+', '', x[0]).lower(), x[0]))
+    cards = ''.join(f'<li data-reference-entry data-reference-id="{h(ids.get(href, ""))}" '
+                    f'data-reference-search="{h((title + " " + variant).lower())}">'
                     f'<a href="{h(href)}"><strong>{h(title)}</strong><span>{h(variant)}</span></a></li>'
-                    for title, variant, href, *_ in sorted(entries, key=lambda x: (re.sub(r'^\d{4}\s+', '', x[0]).lower(), x[0])))
-    archive_link = ('<p><a href="archive-review/">Open the historical source review</a></p>'
-                    if os.environ.get('ESS_PRIVATE_REVIEW') == '1' and not history else '')
+                    for title, variant, href, *_ in entries)
     title = 'Supercar X source review' if history else 'Vehicle specifications'
-    lede = ('Historical records under review. Figures remain explicitly attributed to the original archive.'
-            if history else 'Find sourced vehicle specifications for a specific year, trim or configuration. The library emphasizes historical vehicles and difficult-to-find engineering data. More contemporary performance vehicles will be added over time.')
-    body = f'''<main id="main" class="page vr-page"><section class="vr-hero"><p class="vr-eyebrow">Endicott Speed Shop</p>
-    <h1>{title}</h1><p class="vr-variant">{lede}</p>
-    <label class="vr-filter" hidden>Find a vehicle <input type="search" data-reference-filter placeholder="Try Civic, Miata or Raptor"></label>
-    <p data-reference-count role="status">{len(entries)} configurations</p>
-    {'<p><a href="compare/">Compare two vehicles</a></p>' if not history else ''}</section>
-    <ul class="vr-catalogue">{cards}</ul>{archive_link}
-    {discovery(rel="../../" if history else "../")}</main>'''
+    if history:
+        lede = 'Historical records under review. Figures remain explicitly attributed to the original archive.'
+        body = f'''<main id="main" class="page vr-page"><section class="vr-hero">
+        <h1>{title}</h1><p class="vr-variant">{lede}</p>
+        <label class="vr-filter" hidden>Find a vehicle <input type="search" data-reference-filter></label>
+        <p data-reference-count role="status">{len(entries)} configurations</p></section>
+        <ul class="vr-catalogue">{cards}</ul>{discovery(rel="../../")}</main>'''
+    else:
+        lede = 'Search by year, make or model, or browse to find a car worth exploring.'
+        titles = {href: name for name, _, href, *_ in entries}
+        featured = ''.join(
+            f'<li><a href="{h(href)}"><span>{h(category)}</span>'
+            f'<strong>{h(titles[href])}</strong><small>{h(note)}</small></a></li>'
+            for href, category, note in CATALOGUE_FEATURES if href in titles)
+        archive_link = ('<p><a href="archive-review/">Open the historical source review</a></p>'
+                        if os.environ.get('ESS_PRIVATE_REVIEW') == '1' else '')
+        body = f'''<main id="main" class="page vr-page vehicle-library">
+        <section class="vr-library-intro">
+          <h1>{title}</h1><p>{lede}</p>
+          <div class="vr-library-actions">
+            <label class="vr-filter" hidden>Find a vehicle <input type="search" data-reference-filter placeholder="Try Civic, Miata or 1970"></label>
+            <a class="vr-button" href="compare/">Compare two vehicles</a>
+          </div>
+          <div class="vr-category-picks" data-reference-categories role="group" aria-label="Browse vehicle categories" hidden></div>
+          <p data-reference-count role="status">{len(entries)} configurations</p>
+        </section>
+        <section class="vr-featured" data-reference-featured aria-labelledby="vr-featured-title">
+          <h2 id="vr-featured-title">Featured vehicles</h2><ul>{featured}</ul>
+        </section>
+        <details class="vr-library-results" data-reference-results>
+          <summary>Browse all {len(entries)} configurations</summary>
+          <ul class="vr-catalogue">{cards}</ul>
+          <button class="vr-button" data-reference-more type="button" hidden>Show more vehicles</button>
+        </details>{archive_link}
+        {discovery(rel="../")}</main>'''
     page('vehicles/' + ('archive-review/' if history else '') + 'index.html',
          f'{title} | Endicott Speed Shop', lede, body, 'Vehicles',
          f'<script type="module" src="{"../../" if history else "../"}experience/reference-page.mjs"></script>', indexable=not history)
@@ -439,7 +474,7 @@ def build(page):
     pending, _PENDING = _PENDING, None
     import spec_page
     spec_page.render_all(page, pending, data, runtime, private, reference_page)
-    catalogue(page, entries)
+    catalogue(page, entries, published_ids={r[6].removeprefix("/vehicles/"): r[1] for r in coverage if r[4] == "candidate"})
     build_comparison(page, entries, GROUPS)
     if private:
         catalogue(page, historical, history=True)

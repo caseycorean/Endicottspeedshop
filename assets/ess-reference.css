@@ -124,3 +124,60 @@
 .vr-compare th:first-child { width:30%; }
 .vr-compare small { display:block; color:var(--vr-subtle); margin-top:.25rem; }
 .vr-section-invitation { margin:.65rem 0; }
+
+/* Catalogue: searchable first, with a handpicked entry into the existing reference library. */
+.vr-library-intro {
+  padding: clamp(1rem, 3vw, 1.8rem);
+  background: var(--vr-sheet);
+  border: 1px solid var(--vr-rule);
+  border-radius: .6rem;
+}
+.vr-library-intro h1 { margin-bottom: .4rem; }
+.vr-library-intro p { margin: 0; color: var(--vr-subtle); }
+.vr-library-actions { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .65rem; margin-top: .8rem; }
+.vr-library-actions .vr-filter { flex: 1 1 15rem; margin: 0; font-weight: 650; }
+.vr-category-picks { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .85rem .55rem; }
+.vr-category-picks button {
+  min-height: 44px;
+  padding: .3rem .65rem;
+  border: 1px solid var(--ess-edge);
+  border-radius: .35rem;
+  background: var(--vr-sheet);
+  color: var(--vr-type);
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.vr-category-picks button[aria-pressed="true"] { background: var(--vr-signal); border-color: var(--vr-signal); color: white; }
+.vr-library-intro [data-reference-count] { font-size: .88rem; margin-top: .6rem; }
+.vr-featured h2 { margin-bottom: .5rem; }
+.vr-featured ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .6rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.vr-featured a {
+  display: grid;
+  align-content: start;
+  gap: .3rem;
+  height: 100%;
+  padding: .8rem;
+  background: var(--vr-sheet);
+  border: 1px solid var(--vr-rule);
+  border-top: 3px solid var(--vr-signal);
+  border-radius: .4rem;
+  text-decoration: none;
+}
+.vr-featured a:hover { background: var(--vr-soft); }
+.vr-featured a strong { color: var(--vr-type); font-size: 1.02rem; }
+.vr-featured a small { color: var(--vr-subtle); font-size: .87rem; }
+.vr-featured a span { color: var(--vr-signal); font-size: .82rem; font-weight: 650; }
+.vr-library-results { margin: 1rem 0 1.5rem; border-block: 1px solid var(--vr-rule); padding-block: .25rem .55rem; }
+.vr-library-results summary { min-height: 44px; padding-block: .6rem; font-weight: 650; cursor: pointer; }
+.vr-library-results .vr-catalogue { margin-top: .2rem; }
+@media (max-width: 600px) {
+  .vr-featured ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

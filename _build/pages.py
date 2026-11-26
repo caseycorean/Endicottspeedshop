@@ -63,7 +63,7 @@ def article(page, path, title, kicker, desc, meta, body):
 from home import homepage, grip_entrance
 
 def build(page):
-    page("index.html", "Endicott Speed Shop | Run it before you buy it.",
+    page("index.html", "Endicott Speed Shop | Measure. Test. Improve.",
          "Choose your car, compare builds and use engineering tools to test changes in weight, grip, gearing and suspension.",
          homepage().replace('<section class="ig-section home-fieldnotes"', discovery() + '<section class="ig-section home-fieldnotes"'), extra_head='<script type="module" src="experience/home.mjs"></script>')
     page("grip/index.html", "Tire Load Experiment | Endicott Speed Shop",

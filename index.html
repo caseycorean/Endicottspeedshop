@@ -27,7 +27,7 @@
 <link rel="icon" type="image/png" href="logo-round.png">
 <link rel="stylesheet" href="assets/ess-reference.css">
 <script type="module" src="experience/measurement.mjs"></script>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#242823">
 <script type="module" src="experience/home.mjs"></script>
 <link rel="stylesheet" href="assets/candidate-a/ess-a-theme.css">
 </head>
@@ -45,31 +45,34 @@
 <main class="page home-page ig-home" id="main">
 <section class="ig-hero" aria-labelledby="home-title">
   <div class="ig-hero-inner">
-    <div>
+    <div class="home-intro">
       <p class="ig-eyebrow">Measure. Test. Improve.</p>
       <h1 id="home-title">Your car.<br><em>Your experiment.</em></h1>
-      <p class="ig-lede">Pick a car. Change a gear, a tire or a part. See what it does to grip, balance and acceleration before you buy anything.</p>
-      <p class="ig-invite">Engineering models, sourced numbers and honest ranges.</p>
+      <p class="ig-lede">Change a gear, a tire or a part. See what it does to grip, balance and acceleration before you buy.</p>
       <div class="ig-hero-actions hero-actions" data-home-vehicle data-lab-root="experience/">
         <button type="button" data-open-catalog aria-haspopup="dialog" class="hero-button">Choose your car</button>
         <a href="vehicles/">Vehicle specifications</a>
-        <a href="experience/#garage">My Garage</a>
       </div>
       <noscript><p><a href="tools/">Browse calculators</a></p></noscript>
+      <section class="home-intentions" aria-labelledby="intent-title">
+        <h2 id="intent-title">What are you working on?</h2>
+        <div class="ig-paths intent-choices">
+          <a class="ig-path intent-choice" href="experience/#build"><strong>Improve my car</strong><span>Try a part, a gear or a chassis change.</span></a>
+          <a class="ig-path intent-choice" href="experience/#compare"><strong>Compare vehicles</strong><span>See how two cars or two setups stack up.</span></a>
+          <a class="ig-path intent-choice" href="plan/"><strong>Plan my next build</strong><span>Set a goal, record a baseline and plan your tests.</span></a>
+          <a class="ig-path intent-choice" href="learn/"><strong>Understand the engineering</strong><span>Explore what makes the numbers move.</span></a>
+        </div>
+      </section>
     </div>
-    <div class="ig-live" data-home-live aria-live="polite">
-      <p class="ig-live-cap">Example · ESS model estimate</p>
+    <div class="home-example">
+      <div class="ig-live" data-home-live aria-live="polite">
+        <p class="ig-live-cap">Example · ESS model estimate</p>
+      </div>
+      <div class="home-direct">
+        <a href="experience/#performance">Gearing &amp; traction</a>
+        <a href="suspension-v2/">Suspension geometry</a>
+      </div>
     </div>
-  </div>
-</section>
-<div class="a-sims" aria-label="Simulators"><a href="experience/#performance"><strong>Performance simulator</strong><span>0–60, quarter mile, gearing and tires, side by side</span></a><a href="experience/#build"><strong>Build a car</strong><span>Engine, transmission, weight and balance</span></a><a href="suspension-v2/"><strong>Suspension</strong><span>Move the pivots: camber, roll center and anti-squat through travel</span></a><a href="vehicles/"><strong>Vehicle specifications</strong><span>116 cars with sources and live experiments</span></a></div>
-<section class="ig-section home-intentions" aria-labelledby="intent-title">
-  <h2 id="intent-title">What are you working on?</h2>
-  <div class="ig-paths intent-choices">
-    <a class="ig-path intent-choice" href="experience/#build"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 7v18M16 7v18M24 7v9M8 16h16"/><circle cx="24" cy="23" r="3" fill="#f2a81d" stroke="none"/></svg><strong>Improve my car</strong><span>Try a part, a gear or a chassis change.</span></a>
-    <a class="ig-path intent-choice" href="experience/#compare"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M11 4v24M21 4v24" opacity=".45"/><circle cx="11" cy="10" r="3.4" fill="currentColor" stroke="none"/><circle cx="21" cy="17" r="3.4" fill="#f2a81d" stroke="none"/></svg><strong>Compare vehicles</strong><span>See how two cars or two setups stack up.</span></a>
-    <a class="ig-path intent-choice" href="plan/"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l2.5 2.5L12 6M5 17l2.5 2.5L12 15"/><path d="M16 9h11M16 18h11M16 26h11"/><circle cx="8" cy="26" r="2.6" fill="#f2a81d" stroke="none"/></svg><strong>Plan my next build</strong><span>Work from a goal to a list you can test.</span></a>
-    <a class="ig-path intent-choice" href="learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-width="2"/><path d="M12 4.5v15M4.5 12h15" stroke-width="1" opacity=".5"/><circle cx="18.7" cy="5.3" r="2.7" fill="#f2a81d" stroke="none"/></svg><strong>Understand the engineering</strong><span>Explore what makes the numbers move.</span></a>
   </div>
 </section>
 <section class="vr-discovery" aria-labelledby="vr-discover-title"><h2 id="vr-discover-title">Which change matters?</h2><p>Pick a question and watch the model respond.</p><div class="vr-action-grid"><article class="vr-action"><h3><a href="experience/#compare" data-ess-capability="strip">What happens at the launch?</a></h3><p>Watch two setups launch and see how gearing or tire grip changes the run.</p></article><article class="vr-action"><h3><a href="experience/?event=oval#compare" data-ess-capability="oval">Which setup carries more corner speed?</a></h3><p>Watch the same cars brake, turn and accelerate on a synthetic course.</p></article><article class="vr-action"><h3><a href="grip/" data-ess-capability="load-transfer">Where does load move under braking?</a></h3><p>Brake and turn together to see what each tire is carrying.</p></article></div><p><a href="experiments/">Explore the experiments →</a></p></section><section class="ig-section home-fieldnotes" aria-labelledby="field-title">
@@ -78,7 +81,7 @@
     <svg viewBox="0 0 220 220" role="img" aria-label="Traction circles growing from a period bias-ply tire to a modern extreme-performance tire"><g data-home-circles></g></svg>
     <div><h3>The traction circle</h3>
       <p>Every tire has one limit, shared between braking, turning and accelerating. Modern tires made it far bigger. Read why, then brake into a corner and watch which tire goes light first.</p>
-      <a class="ig-btn" href="articles/traction-circle/">Read the article</a> <a class="section-link" href="experience/#tools">Explore tire loads</a></div>
+      <a class="ig-btn" href="articles/traction-circle/">Read the article</a> <a class="section-link" href="grip/">Explore tire loads</a></div>
   </div>
   <div class="ig-more home-reading">
     <a href="tools/"><strong>Calculators</strong><span>Weight, balance, load transfer and spring rates</span></a>
@@ -86,7 +89,6 @@
     <a href="build/"><strong>Engineering research</strong><span>How ESS measures and tests a change</span></a>
   </div>
 </section>
-<p class="review-entrance"><a href="grip/">Try the tire-load entrance</a></p>
 </main>
 <footer class="footer"><div class="line"><span class="ig-sign">Measure. Test. Improve.</span><span>© 2026 Endicott Speed Shop · Beta — <a href="contact/?from=/">Give feedback</a></span><span><a href="privacy/">Privacy</a> · <a href="contact/">Contact</a></span><label class="ess-units"><span>Units</span><select data-units-pref aria-label="Measurement units"><option value="us">US customary</option><option value="metric">Metric</option><option value="dual">Both</option></select></label></div></footer>
 <script src="assets/site.js"></script>

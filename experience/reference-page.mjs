@@ -1,23 +1,68 @@
 import { newSetup } from './models.mjs';
 import { saveToGarage, shareResult } from './configuration.mjs';
 import { track } from './measurement.mjs';
+import { findVehicles, normalizeVehicleSearch, vehicleInterests } from './catalog.mjs';
 
 const input = document.querySelector('[data-reference-filter]');
 if (input) {
   const entries = [...document.querySelectorAll('[data-reference-entry]')];
   const count = document.querySelector('[data-reference-count]');
+  const categories = document.querySelector('[data-reference-categories]');
+  const featured = document.querySelector('[data-reference-featured]');
+  const results = document.querySelector('[data-reference-results]');
+  const summary = results?.querySelector('summary');
+  const more = document.querySelector('[data-reference-more]');
+  const pageSize = 12;
+  let limit = pageSize;
+  let interest = 'all';
+  let categoryIds = null;
   input.closest('label').hidden = false;
   const search = () => {
-    const tokens = input.value.toLowerCase().trim().split(/\s+/);
-    let visible = 0;
+    const tokens = normalizeVehicleSearch(input.value).split(' ').filter(Boolean);
+    const filtered = tokens.length > 0 || interest !== 'all';
+    let matches = 0;
     for (const item of entries) {
-      item.hidden = !tokens.every(token => item.dataset.referenceSearch.includes(token));
-      if (!item.hidden) visible++;
+      const text = normalizeVehicleSearch(item.dataset.referenceSearch);
+      const match = (!categoryIds || categoryIds.has(item.dataset.referenceId)) &&
+        tokens.every(token => text.includes(token));
+      if (match) matches++;
+      item.hidden = !match || (more !== null && matches > limit);
     }
-    count.textContent = visible === 0 ? 'No matching vehicles. Try a make, model or year.' :
-      visible + (visible === 1 ? ' configuration' : ' configurations');
+    const label = matches + (matches === 1 ? ' configuration' : ' configurations');
+    count.textContent = matches ? label : 'No matching vehicles. Try another search or category.';
+    if (!results) return;
+    featured.hidden = filtered;
+    summary.textContent = filtered ? `Search results · ${label}` : `Browse all ${label}`;
+    if (filtered) results.open = true;
+    more.hidden = matches <= limit;
+    if (!more.hidden) more.textContent = `Show ${Math.min(pageSize, matches - limit)} more vehicles`;
   };
-  input.addEventListener('input', search);
+  if (categories) {
+    categories.hidden = false;
+    for (const [id, label] of vehicleInterests) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.textContent = label;
+      chip.dataset.referenceCategory = id;
+      chip.setAttribute('aria-pressed', String(id === interest));
+      chip.addEventListener('click', () => {
+        interest = id;
+        categoryIds = id === 'all' ? null : new Set(findVehicles({interest: id}));
+        for (const button of categories.children) button.setAttribute('aria-pressed', String(button === chip));
+        limit = pageSize;
+        results.open = true;
+        search();
+      });
+      categories.append(chip);
+    }
+  }
+  input.addEventListener('input', () => { limit = pageSize; search(); });
+  more?.addEventListener('click', () => {
+    const firstNew = entries.filter(item => !item.hidden).length;
+    limit += pageSize;
+    search();
+    entries.filter(item => !item.hidden)[firstNew]?.querySelector('a')?.focus();
+  });
   search();
 }
 

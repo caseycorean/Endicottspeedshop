@@ -25,6 +25,9 @@ const interests = {
   all: ['All vehicles', () => true],
 };
 
+export const vehicleInterests = Object.entries(interests).map(([id, [label]]) => [id, label]);
+export const normalizeVehicleSearch = normalize;
+
 export function findVehicles({query = '', category = '', layout = '', make = '', generation = '', model = '', interest = ''} = {}) {
   const words = normalize(query).split(' ').filter(Boolean);
   return browseIds.filter(id => {
@@ -94,7 +97,7 @@ export function installCatalog(root = document) {
     el.innerHTML = `<div class="catalog-top"><h2 id="ess-catalog-title">Choose your car</h2><button type="button" data-catalog-close aria-label="Close vehicle catalogue">×</button></div>
       <label><span>Search by make, model or year</span><input type="search" data-catalog-query placeholder="e.g. 2004 Mustang, Civic, AWD"></label>
       <div class="catalog-categories" role="group" aria-label="Browse vehicle types">
-        ${Object.entries(interests).map(([value,[label]]) => `<button type="button" data-catalog-category="${value}" aria-pressed="false">${label}</button>`).join('')}
+        ${vehicleInterests.map(([value, label]) => `<button type="button" data-catalog-category="${value}" aria-pressed="false">${label}</button>`).join('')}
       </div>
       <div class="catalog-identity">
         <label><span>Make</span><select name="make">${option('', 'Any make')}${optionsFor('make').map(i => option(i)).join('')}</select></label>
