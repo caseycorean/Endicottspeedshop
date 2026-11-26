@@ -405,10 +405,10 @@ function illustrationHtml(st, end) {
 }
 
 // ---------------------------------------------------------------- page
-export function pageHtml(st) {
+export function pageHtml(st, fromPlan) {
   const v = st.vehicle && vehicleChoice(st.vehicle);
   return `<section class="v2" data-v2>
-    <header class="v2-head"><p class="kicker">Engineering experiments</p><h1>Suspension</h1>
+    <header class="v2-head">${fromPlan ? '<p class="v2-small"><a href="../plan/#model-before-you-spend" data-site-link>Back to your plan</a></p>' : ''}<p class="kicker">Engineering experiments</p><h1>Suspension</h1>
       <p class="lede">Pick a suspension type. The drawing becomes the model: drag its pivots, move the wheel through its travel, and see what changes and why.</p></header>
     <div class="v2-top">
       <label class="v2-pick"><span>Start from a car (sets the suspension type only)</span><select data-vehicle><option value="">No car: choose types yourself</option>${vehicleList().map(x => `<option value="${esc(x.id)}" ${x.id === st.vehicle ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
@@ -428,6 +428,7 @@ export function pageHtml(st) {
 
 export function mount(root) {
   const st = load();
+  const fromPlan = new URLSearchParams(location.search).get('from') === 'plan';
   st.ui = { front: {}, rear: {} };
   let handles = [];
   const announce = t => { const live = root.querySelector('[data-share-msg]'); if (live) live.textContent = t; };
@@ -439,7 +440,7 @@ export function mount(root) {
   function persist() { save(st); }
 
   function renderAll() {
-    root.innerHTML = pageHtml(st);
+    root.innerHTML = pageHtml(st, fromPlan);
     bindUnitControls(root);
     const base = root.dataset.siteBase;
     if (base) for (const a of root.querySelectorAll('[data-site-link]')) { a.href = base; a.target = '_blank'; a.rel = 'noopener'; }
