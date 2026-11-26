@@ -33,7 +33,7 @@ export function home(state, saved) {
       ${choice('build', 'Improve my car', 'Change parts, gearing or balance.')}
       ${choice('compare', 'Compare vehicles', 'Run a stock or modified matchup.')}
       <a class="route-card" href="../plan/"><strong>Plan my next build</strong><span>Turn a goal into a practical sequence.</span></a>
-      ${choice('learn', 'Understand the engineering', 'Try the relationships behind the results.')}
+      <a class="route-card" href="../learn/"><strong>Understand the engineering</strong><span>Explore experiments and the physics behind your results.</span></a>
     </div>
     <div class="actions"><a class="button secondary" href="#performance">Test gearing and traction</a>
     <a class="button secondary" href="#tools">Explore tire loads and ride</a>
@@ -276,8 +276,10 @@ export function learn() {
     <div class="actions"><a class="button secondary" href="../articles/">Browse all articles</a>
     <a class="button secondary" href="#tools">Try tire loads</a>
     <a class="button secondary" href="../suspension-v2/">Explore suspension geometry</a></div>
+    <details class="explain"><summary>Basic camber demonstrations</summary>
     ${camberDemo()}
     ${frontGeometry()}
+    </details>
     <div class="tool-grid">
       <section class="panel content-panel"><h2>Balance and response</h2>
       ${concept('moments')}${concept('inertia', `

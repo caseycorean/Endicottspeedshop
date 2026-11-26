@@ -420,10 +420,9 @@ export function pageHtml(st) {
     <div class="v2-tabs" role="tablist" aria-label="Suspension end"><button type="button" role="tab" data-tab="front" aria-selected="${st.tab === 'front'}">Front suspension</button><button type="button" role="tab" data-tab="rear" aria-selected="${st.tab === 'rear'}">Rear suspension</button></div>
     <div class="v2-panel" data-panel></div>
     <section class="v2-more"><h2>Keep going</h2><ul>
-      <li><a href="../experience/#suspension" data-site-link>Springs, ride frequency and roll balance</a> in the Vehicle Lab use the same car.</li>
+      <li><a href="../tools/spring-rate/" data-site-link>Spring Rate &amp; Ride Frequency</a>: use spring rate and installation geometry to understand ride stiffness.</li>
       <li><a href="../tools/load-transfer/" data-site-link>Load transfer calculator</a>: how roll center height splits cornering load.</li>
-      <li><a href="../articles/traction-circle/" data-site-link>The traction circle</a>: why tire load and camber decide grip.</li></ul>
-      <p class="v2-small" data-compare-line>Compare with the current suspension lab: <a href="../experience/#suspension" data-site-link data-compare>Vehicle Lab → Suspension</a>.</p></section>
+      <li><a href="../articles/traction-circle/" data-site-link>The traction circle</a>: why tire load and camber decide grip.</li></ul></section>
   </section>`;
 }
 
