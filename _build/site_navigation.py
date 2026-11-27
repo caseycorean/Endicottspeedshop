@@ -2,39 +2,22 @@
 from html import escape
 
 TEST_TOPICS = (
-    ("replays", "Graphical simulations"),
+    ("replays", "Vehicle simulators"),
     ("handling", "Suspension and handling"),
-    ("drivetrain", "Engine and drivetrain"),
+    ("drivetrain", "Powertrain and gearing"),
     ("grip", "Tires and grip"),
     ("balance", "Weight and balance"),
 )
 
 SECTIONS = (
-    ("Vehicles", "vehicles/", (
-        ("Find a vehicle", "vehicles/#find-vehicle"),
-        ("Browse by category", "vehicles/#browse-categories"),
-        ("Compare factory specifications", "vehicles/compare/"),
-    )),
+    ("Vehicles", "vehicles/", ()),
     ("Test", "improve/", (
-        *((label, "improve/#" + key) for key, label in TEST_TOPICS[:3]),
-        ("Gearing and traction", "experience/#performance"),
-        *((label, "improve/#" + key) for key, label in TEST_TOPICS[3:]),
+        *((label, "improve/#" + key) for key, label in TEST_TOPICS if key != "grip"),
+        ("Engineering calculators", "tools/"),
     )),
-    ("Plan", "plan/", (
-        ("Set a build goal", "plan/#build-goal"),
-        ("Compare build approaches", "plan/#build-approaches"),
-        ("Model before you spend", "plan/#model-before-you-spend"),
-    )),
-    ("Learn", "learn/", (
-        ("Engineering foundations", "learn/#engineering-foundations"),
-        ("Articles and technical guides", "articles/"),
-        ("Interactive tire loads", "grip/"),
-        ("Calculators", "tools/"),
-    )),
-    ("My Garage", "experience/#garage", (
-        ("Edit the current build", "experience/#build"),
-        ("Enter a custom vehicle", "experience/?custom=1#build"),
-    )),
+    ("Plan", "plan/", ()),
+    ("Learn", "learn/", ()),
+    ("My Garage", "experience/#garage", ()),
 )
 
 SECONDARY = (
@@ -53,10 +36,14 @@ def primary_link(rel, label, path, active, css=""):
 def directory(rel, active):
     groups = []
     for label, path, children in SECTIONS:
+        link = primary_link(rel, label, path, active, "ess-directory-section")
+        if not children:
+            groups.append(f'<li class="ess-directory-group">{link}</li>')
+            continue
         key = "directory-" + label.lower().replace(" ", "-")
         links = ''.join(f'<li><a href="{url(rel, to)}">{escape(name)}</a></li>' for name, to in children)
         groups.append(f'''<li class="ess-directory-group">
-          {primary_link(rel, label, path, active, "ess-directory-section")}
+          {link}
           <button type="button" class="ess-directory-expand" aria-label="{escape(label)} links"
                   aria-expanded="false" aria-controls="{key}" data-directory-expand>
             <span class="ess-chevron" aria-hidden="true"></span>

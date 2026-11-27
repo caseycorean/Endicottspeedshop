@@ -15,6 +15,7 @@ FEATURED = (
     ("How much grip is left when you brake?", "Start with the traction circle, then try it yourself.", "articles/traction-circle/#try-it", "traction", "Interactive explanation"),
 )
 DISCOVERY = (
+    ("The corner-entry project", "See how a car, an objective and an experiment fit together in a Garage.", "experience/?demo=garage#garage", "entry", "ESS-created example Garage"),
     ("Follow a Miata through the esses", "Watch a prescribed corner sequence, then change the setup.", "replay/?car=miata#sequence", "sequence", "Graphical simulation"),
     ("Z06 and ZL1, fifteen years apart", "Compare the lightweight C5 Corvette with a supercharged Camaro.", MUSCLE_MATCHUP, "compare", "Published specifications"),
     ("Move a suspension pivot", "Follow what changes about wheel angle and roll center.", "suspension-v2/", "suspension", "Geometry experiment"),

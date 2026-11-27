@@ -8,7 +8,7 @@ const maxRecent = 6;
 export const palettes = {neutral:'Neutral', sage:'Sage', graphite:'Graphite blue'};
 export const vehicleRoles = {owned:'Owned vehicle', reference:'Reference vehicle', aspirational:'Wish list'};
 const study = 'articles/traction-circle/';
-const blank = () => ({version:1, saved:[], recent:[], projects:{}, palette:'neutral', showRecent:true, photo:''});
+const blank = () => ({version:1, saved:[], recent:[], projects:{}, name:null, palette:'neutral', showRecent:true, photo:''});
 
 function short(value, limit) {
   return typeof value === 'string' ? value.trim().slice(0, limit) : '';
@@ -48,7 +48,7 @@ function read() {
   const projects = Object.fromEntries(Object.entries(data.projects ?? {}).slice(0,50).filter(([id]) => validKey(id)).map(([id, p]) => [
     id, {role:Object.hasOwn(vehicleRoles,p?.role) ? p.role : 'reference', title:short(p?.title,60), note:short(p?.note,220)}
   ]));
-  return {version:1, saved:cleanItems(data.saved,maxSaved), recent:cleanItems(data.recent,maxRecent), projects,
+  return {version:1, name:data.name == null ? null : short(data.name,44), saved:cleanItems(data.saved,maxSaved), recent:cleanItems(data.recent,maxRecent), projects,
     palette:Object.hasOwn(palettes,data.palette) ? data.palette : 'neutral', showRecent:data.showRecent !== false,
     photo:validPhoto(data.photo) ? data.photo : ''};
 }
@@ -61,6 +61,7 @@ function update(fn) {
   try {
     const data = read();
     const issue = fn(data);
+    if (issue === false) return {ok:true};
     if (issue) return {ok:false, issue};
     const json = JSON.stringify(data);
     if (json.length > maxStorage) return {ok:false, issue:'Garage storage limit reached. Remove an activity or the photo and try again.'};
@@ -79,7 +80,7 @@ export function saveActivity(kind, title, href, recent = false) {
   if (!path || !label) return {ok:false, issue:'This activity could not be saved.'};
   const list = recent ? 'recent' : 'saved';
   return update(data => {
-    if (recent && !data.showRecent) return;
+    if (recent && !data.showRecent) return false;
     const existing = data[list].find(item => item.path === path);
     if (!recent && !existing && data.saved.length >= maxSaved) return '20 activities saved. Remove one in My Garage to make room.';
     const rows = data[list].filter(item => item.path !== path);
@@ -104,14 +105,14 @@ export function forgetProject(id) {
   return update(data => { delete data.projects[id]; });
 }
 
-export function updatePreferences({palette, showRecent, photo}) {
+export function updatePreferences({name, palette, showRecent, photo}) {
   if (!Object.hasOwn(palettes,palette) || (photo !== undefined && photo !== '' && !validPhoto(photo))) {
     return {ok:false, issue:'The Garage preferences could not be used.'};
   }
   return update(data => {
+    data.name = short(name,44);
     data.palette = palette;
     data.showRecent = showRecent;
-    if (!showRecent) data.recent = [];
     if (photo !== undefined) data.photo = photo;
   });
 }
@@ -127,6 +128,7 @@ export async function localPhoto(file) {
     try { await photo.decode(); }
     catch { throw new Error('This image could not be opened. Try another photo.'); }
     if (!photo.naturalWidth || !photo.naturalHeight) throw new Error('This photo has no usable dimensions.');
+    if (photo.naturalWidth * photo.naturalHeight > 32000000) throw new Error('Choose a photo under 32 megapixels.');
     const scale = Math.min(1,720 / Math.max(photo.naturalWidth,photo.naturalHeight));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1,Math.round(photo.naturalWidth * scale));
