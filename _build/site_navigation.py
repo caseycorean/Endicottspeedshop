@@ -40,7 +40,7 @@ def primary_link(rel, label, path, active, css=""):
 
 def directory(rel, active):
     groups = []
-    for label, path, children in SECTIONS:
+    for label, path, children in (SECTIONS[-1], *SECTIONS[:-1]):
         link = primary_link(rel, label, path, active, "ess-directory-section")
         if not children:
             groups.append(f'<li class="ess-directory-group">{link}</li>')

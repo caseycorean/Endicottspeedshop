@@ -10,8 +10,7 @@ STANDALONE = {"experience/index.html": "Test", "replay/index.html": "Test",
               "weight-distribution-calculator/index.html": "Learn"}
 
 def header(rel, active=""):
-    links = ''.join(primary_link(rel, label, path, active) for label, path, _ in SECTIONS[:-1])
-    garage, garage_path, _ = SECTIONS[-1]
+    links = ''.join(primary_link(rel, label, path, active) for label, path, _ in SECTIONS)
     return f'''<!-- ess-shell:start -->
 <header class="site-header ess-global" data-ess-current="{active}">
   <div class="header-inner">
@@ -19,7 +18,6 @@ def header(rel, active=""):
       <img class="a-logo" src="{rel}logo-horizontal-tight.png" width="611" height="192" alt="Endicott Speed Shop">
     </a>
     <nav class="ess-primary-nav" aria-label="Main navigation">{links}</nav>
-    {primary_link(rel, garage, garage_path, active, "ess-garage-link")}
     <button class="ess-directory-open" type="button" data-directory-open aria-haspopup="dialog"
             aria-label="Menu" aria-expanded="false" aria-controls="ess-site-directory" hidden>
       <span class="ess-menu-icon" aria-hidden="true"></span>

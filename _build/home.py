@@ -42,7 +42,8 @@ def homepage(rel=""):
     <p class="ess-overline">Measure. Test. Improve.</p>
     <h1 id="home-title">Your car.<br>Your experiment.</h1>
     <p class="ess-home-lede">Real vehicle specs and engineering tools for the car you have or the build you’re considering.</p>
-    <div class="ess-intents">{choices}<a href="{rel}experience/?view=garage#garage" class="ess-intent ess-home-garage"><strong>My Garage</strong><span>Return to your vehicle, plans and saved tests.</span></a></div>
+    <div class="ess-intents">{choices}</div>
+    <a href="{rel}experience/?view=garage#garage" class="ess-intent ess-home-garage"><strong>My Garage</strong><span>Return to your vehicle, plans and saved tests.</span></a>
   </div>
   {showcase('ess-featured','Featured experience',FEATURED,rel)}
 </section>
