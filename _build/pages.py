@@ -80,7 +80,7 @@ def build(page):
          "Engineering explanations, free calculators and interactive experiments from Endicott Speed Shop, and how ESS measures and tests.",
          '<main class="page"><div class="kicker">Learn</div><h1>Understand what makes the numbers move.</h1>'
          '<p class="lede">Plain-language explanations, working experiments and calculators for your car.</p>'
-         '<div class="action-row"><a class="btn primary" href="../suspension-v2/">Explore suspension geometry</a><a class="btn secondary" href="../grip/">Experiment with tire loads</a></div>'
+         '<div class="action-row"><a class="btn primary" href="../suspension-v2/">Explore suspension geometry</a><a class="btn secondary" href="../grip/">Experiment with tire loads</a> <a class="btn secondary" href="../replay/#entry">Watch corner entry</a></div>'
          '<h2>Explanations</h2><div class="grid">' + cards(ARTICLES, "../") + '</div>'
          '<h2>Calculators</h2><div class="grid">' + cards(TOOLS, "../") + '</div>'
          '<h2>Interactive experiments</h2><div class="grid">'

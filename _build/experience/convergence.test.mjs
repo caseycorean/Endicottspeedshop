@@ -48,18 +48,21 @@ test('every vehicle page uses the Candidate A guided template with the shared na
     if (!html.includes('id="ess-spec-data"')) continue; // library index and compare page
     assert.match(html, /class="page sg-page"/, s);
     assert.match(html, /logo-horizontal-tight\.png/, s);
-    assert.match(html, /<nav class="topnav"[^>]*>.*>Vehicles<.*>Test<.*>Plan<.*>Learn<.*>My Garage<\/a><\/nav>/s, `${s}: approved global navigation (26 Nov)`);
+    assert.match(html, /<nav class="topnav"[^>]*>.*>Explore<.*>Test<.*>Plan<.*>Learn<.*>My Garage<\/a><\/nav>/s, `${s}: approved global navigation (26 Nov)`);
     assert.doesNotMatch(html, /data-sg-hero/, `${s}: generic side-view drawing removed`);
   }
 });
 
-test('generated pages and the Lab carry the Candidate A skin', () => {
+test('generated pages and the Lab carry the shared skin and approved entrances', () => {
   for (const p of ['index.html', 'tools/index.html', 'articles/traction-circle/index.html', 'experience/index.html']) {
     const html = readFileSync(new URL(p, root), 'utf8');
     assert.match(html, /data-ess-skin="candidate-a"/, p);
     assert.match(html, /candidate-a\/ess-a-theme\.css/, p);
     assert.match(html, /logo-horizontal-tight\.png/, p);
   }
-  assert.match(readFileSync(new URL('index.html', root), 'utf8'), /Your car\.<br><em>Your experiment\.<\/em>/);
+  const home = readFileSync(new URL('index.html', root), 'utf8');
+  assert.equal((home.match(/class="intent-choice"/g) ?? []).length, 4);
+  assert.equal((home.match(/data-home-rotation/g) ?? []).length, 2);
+  assert.match(home, /Your car\.\s*<em>Your experiment\.<\/em>/);
   assert.match(readFileSync(new URL('experience/index.html', root), 'utf8'), /href="#performance" data-view="performance"/);
 });
