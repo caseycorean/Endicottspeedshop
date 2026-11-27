@@ -91,6 +91,7 @@ export function installCatalog(root = document, { allowedIds, label = 'Choose yo
   const choices = allowedIds ? [...allowedIds].filter(id => id !== 'custom' && Object.hasOwn(vehicles, id)) : browseIds;
   let origin;
   let dialog;
+  let refreshResults;
   let visible = 12;
   const makeDialog = () => {
     const el = document.createElement('dialog');
@@ -168,7 +169,7 @@ export function installCatalog(root = document, { allowedIds, label = 'Choose yo
       }
     });
     root.body.append(el);
-    refresh();
+    refreshResults = refresh;
     return el;
   };
   root.addEventListener('click', event => {
@@ -176,6 +177,7 @@ export function installCatalog(root = document, { allowedIds, label = 'Choose yo
     if (!button) return;
     origin = button;
     if (!dialog) dialog = makeDialog();
+    refreshResults();
     dialog.showModal();
   });
 }
