@@ -4,7 +4,7 @@
 // Colours come from CSS custom properties on the canvas (--replay-*), so the site palette can change without code.
 import { buildPath } from '../../engine/path-geometry.mjs';
 import { drawCar, laneColors } from '../replay.mjs';
-import { sampleAt } from './runs.mjs';
+import { sampleAt, LETTERS } from './runs.mjs';
 
 const LANE_KEYS = ['a', 'b', 'c'];
 export const laneColor = i => laneColors[LANE_KEYS[i]] ?? '#ffffff';
@@ -49,25 +49,49 @@ export function paint(ctx, scene, t, rect, opts = {}) {
   ctx.restore();
 }
 
+const PLACE = ['1st', '2nd', '3rd'];
+const PHASE = { braking: 'braking', 'cornering limit': 'at the grip limit', accelerating: 'accelerating' };
 function hud(ctx, scene, lanes, r, th, t) {
   const size = Math.max(11, Math.min(14, r.w / 46));
   ctx.font = `600 ${size}px ${th.font}`;
   ctx.textBaseline = 'middle';
+  // leader by distance covered (not for the steady circle, where everyone just circles at their own speed)
+  const lead = Math.max(...lanes.filter(x => x.run.ok && !x.run.cruise).map(x => x.q.s), 0);
   lanes.forEach(({ run, i, q }) => {
     const y = r.y + 8 + i * (size + 5) + size / 2;
-    ctx.fillStyle = laneColor(i); ctx.fillRect(r.x + 10, y - size / 2 + 2, 10, size - 4);
+    // letter badge: the lane is identified by its letter and position, not only by colour
+    ctx.fillStyle = laneColor(i); ctx.fillRect(r.x + 8, y - size / 2 - 1, size + 4, size + 2);
+    ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.fillText(LETTERS[i], r.x + 10 + size / 2, y + 1);
     ctx.fillStyle = th.text; ctx.textAlign = 'left';
     const name = scene.labels[i] ?? '';
-    const right = !run.ok ? 'no run' : `${fmt(q.mph)} mph · ${fmt(Math.min(t, run.cruise ? t : run.time), 2)} s`;
+    const done = run.ok && !run.cruise && t >= run.time;
+    const place = done && scene.order?.length ? PLACE[scene.order.indexOf(i)] : '';
+    let right;
+    if (!run.ok) right = 'no run';
+    else if (done) right = `${place ? place + ' · ' : ''}${scene.key === 'brake' ? `stopped in ${fmt(run.distance)} ft` : `${fmt(run.time, 2)} s`}`;
+    else {
+      const gap = run.cruise ? 0 : lead - q.s;
+      const phase = q.phase && PHASE[q.phase] ? ` · ${PHASE[q.phase]}` : '';
+      right = `${fmt(q.mph)} mph${gap >= 1 ? ` · −${fmt(gap)} ft` : ''}${r.w > 520 ? phase : ''}`;
+    }
     const rw = ctx.measureText(right).width;
     let label = name;
-    while (label.length > 4 && ctx.measureText(label).width > r.w - rw - 52) label = label.slice(0, -2);
+    while (label.length > 4 && ctx.measureText(label).width > r.w - rw - 60) label = label.slice(0, -2);
     if (label !== name) label = label.slice(0, -1) + '…';
-    ctx.fillText(label, r.x + 26, y);
-    ctx.textAlign = 'right'; ctx.fillStyle = run.ok && t >= run.time && !run.cruise ? laneColor(i) : th.text;
+    ctx.fillText(label, r.x + size + 20, y);
+    ctx.textAlign = 'right'; ctx.fillStyle = done ? laneColor(i) : th.text;
     ctx.fillText(right, r.x + r.w - 10, y);
   });
   ctx.textAlign = 'left';
+}
+
+/** Letter tag beside a car on the road (non-colour cue). */
+function tag(ctx, x, y, i, th) {
+  ctx.save();
+  ctx.font = `700 11px ${th.font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(LETTERS[i], x, y + .5);
+  ctx.restore();
 }
 
 function strip(ctx, scene, lanes, r, th, t) {
@@ -97,6 +121,7 @@ function strip(ctx, scene, lanes, r, th, t) {
       ctx.strokeStyle = laneColor(i); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(run.distance), y - laneH / 2 + 3); ctx.lineTo(X(run.distance), y + laneH / 2 - 3); ctx.stroke();
     }
     drawCar(ctx, X(q.s), y, 0, laneColor(i), q.mph, Math.min(1, laneH / 34));
+    tag(ctx, X(q.s) - 30 * Math.min(1, laneH / 34), y, i, th);
   });
 }
 
@@ -161,7 +186,12 @@ function path(ctx, scene, lanes, r, th, t) {
   lanes.forEach(({ run, i, q }) => {
     if (!run.ok) return;
     const n = normal(q.s);
-    drawCar(ctx, n.x + n.nx * off(i), n.y + n.ny * off(i), n.a, laneColor(i), q.mph, Math.max(.5, Math.min(.8, roadPx / 30)));
+    const cx = n.x + n.nx * off(i), cy = n.y + n.ny * off(i);
+    drawCar(ctx, cx, cy, n.a, laneColor(i), q.mph, Math.max(.5, Math.min(.8, roadPx / 30)));
+    // letter on the outside of the road, so overlapping cars stay distinguishable
+    const side = off(i) >= 0 ? 1 : -1;
+    const away = roadPx / 2 + 12 + (lanes.length === 3 && i === 1 ? 16 : 0);
+    tag(ctx, n.x + n.nx * side * away, n.y + n.ny * side * away, i, th);
   });
 }
 

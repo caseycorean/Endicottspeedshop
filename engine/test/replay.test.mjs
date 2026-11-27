@@ -105,7 +105,7 @@ test('share state round-trips and rejects junk without throwing', () => {
 });
 
 test('records without the needed inputs get no run, never a number; matchups all run', async () => {
-  const { MATCHUPS, readiness, readyIds } = await import('../../experience/replay/runs.mjs');
+  const { MATCHUPS, readiness, readyIds, fullyReadyIds, readyFor } = await import('../../experience/replay/runs.mjs');
   const { browseIds } = await import('../../experience/vehicles.mjs');
   // e.g. 1987 Grand National: weight 0 in its record → previously a 0.85 g corner and a 2.4e12 s corner sequence
   const gn = browseIds.find(id => id.startsWith('buick-regal-g-body'));
@@ -115,8 +115,11 @@ test('records without the needed inputs get no run, never a number; matchups all
     const r = runLane(key, EXPERIMENTS[key].params, { id });
     if (r.ok) { const mph = r.distance / r.time / MPH; assert.ok(mph > 5 && mph < 250, `${id} ${key} ${mph}`); }
   }
-  const ready = readyIds(browseIds);
-  assert.ok(ready.length >= 80 && !ready.includes(gn));
+  const ready = fullyReadyIds(browseIds), some = readyIds(browseIds);
+  assert.ok(ready.length >= 80 && !ready.includes(gn) && !some.includes(gn));
+  // tool-specific readiness: a car with brake/corner data but no drivetrain data stays available for those tests
+  const partial = some.filter(id => !ready.includes(id));
+  assert.ok(partial.length > 0 && partial.every(id => readyFor(id).length > 0 && readyFor(id).length < EXPERIMENT_KEYS.length));
   for (const [key, list] of Object.entries(MATCHUPS)) for (const m of list) {
     const p = { ...EXPERIMENTS[key].params, ...(m.params ?? {}) };
     const runs = m.lanes.map(l => runLane(key, p, l));

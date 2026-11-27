@@ -2,7 +2,7 @@
 // Pick an experiment and two cars (or one car and a change); the shared engine runs each lane, the stage replays the
 // calculated traces, and the visitor can share a link that reopens the same comparison or save a picture of it.
 // Reads the visitor's active Garage car; never writes to the Garage.
-import { EXPERIMENTS, EXPERIMENT_KEYS, REPLAY_NOTE, NO_CHANGE, MATCHUPS, readyIds, quickChanges, runLane, road, summarize, replayDuration, laneLabel, laneVehicle, vehicleName, changeLabel, isChanged } from './runs.mjs';
+import { EXPERIMENTS, EXPERIMENT_KEYS, REPLAY_NOTE, NO_CHANGE, MATCHUPS, readyIds, nextExperiments, publishedCompare, USUAL_ERROR_PCT, estimatedInputs, LETTERS, quickChanges, runLane, road, summarize, replayDuration, laneLabel, laneTags, laneVehicle, vehicleName, changeLabel, isChanged } from './runs.mjs';
 import { encodeState, decodeState, cleanParams } from './share-state.mjs';
 import { createStage, laneColor } from './stage.mjs';
 import { drawShareCard } from './share-card.mjs';
@@ -77,7 +77,7 @@ function applyMatchup(x, i) {
 function lanes() {
   if (S.sharedLanes) return S.sharedLanes;   // exactly what the sender saw, until the visitor changes something
   const A = { id: S.a.id, setup: S.a.setup, change: S.aChange ?? NO_CHANGE };
-  if (S.mode === 'change') return [A, { ...A, change: S.change ?? quickChanges(S.x, laneVehicle(A))[0][0] }];
+  if (S.mode === 'change') return [A, { ...A, change: S.change ?? quickChanges(S.x, laneVehicle(A))[0][0], ...(S.bDiff ? { diff: S.bDiff } : {}) }];
   if (S.mode === 'technique') return [{ ...A, technique: 'trail' }, { ...A, technique: 'straight' }];
   if (S.mode === 'diff') return [{ ...A, diff: 'open' }, { ...A, diff: 'lsd' }, { ...A, diff: 'locked' }];
   return [A, { id: S.bId, setup: S.bSetup, change: S.bChange ?? NO_CHANGE }];
@@ -87,8 +87,9 @@ const userChanged = () => { S.sharedLanes = null; S.shared = false; };
 // ---------------------------------------------------------------- page skeleton (built once; the stage canvas persists)
 root.innerHTML = `<div class="rp">
   <header class="rp-head"><p class="kicker">Test · Simulations</p><h1>Watch it happen.</h1>
-    <p class="lede">Pick a test, then two cars or one change. The cars move exactly as the ESS model calculates.</p></header>
+    <p class="lede">Two cars, one test. Every move comes from the ESS model.</p></header>
   <div class="rp-exps" role="tablist" aria-label="Simulation">${EXPERIMENT_KEYS.map(k => `<button type="button" role="tab" data-x="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg><span>${esc(EXPERIMENTS[k].label)}</span></button>`).join('')}</div>
+  <section class="rp-compare" data-compare aria-label="What to compare"></section>
   <div class="rp-presets" data-presets></div>
   <figure class="rp-stage">
     <canvas data-stage role="img" aria-label="Replay"></canvas>
@@ -100,7 +101,7 @@ root.innerHTML = `<div class="rp">
     </div>
   </figure>
   <section class="rp-result" data-result aria-live="polite"></section>
-  <section class="rp-compare" data-compare aria-label="What to compare"></section>
+  <section class="rp-next" data-next aria-label="Try next"></section>
   <section class="rp-share" aria-label="Share">
     <button type="button" class="button primary small" data-share>Share this comparison</button>
     <button type="button" class="button secondary small" data-copy>Copy link</button>
@@ -122,7 +123,7 @@ const stage = createStage(canvas, {
     b.setAttribute('aria-label', playing ? 'Pause' : t >= d && d > 0 ? 'Replay' : 'Play');
   },
 });
-const READY = readyIds(browseIds);   // records with everything the six tests need
+const READY = readyIds(browseIds);   // records that can run at least one test (tool-specific readiness)
 installCatalog(document, { allowedIds: READY, label: 'Choose a car', templates: false });
 
 // ---------------------------------------------------------------- render
@@ -158,8 +159,22 @@ function customFields(c = NO_CHANGE) {
 function renderResult(summary, runs) {
   const e = EXPERIMENTS[S.x];
   const badge = e.evidence === 'checked' ? `<span class="rp-badge ok" title="${esc(e.check)}">✓ Model checked against published tests</span>` : `<span class="rp-badge est" title="${esc(e.check)}">◐ Model estimate</span>`;
+  const place = i => summary.order?.length ? ['1st', '2nd', '3rd'][summary.order.indexOf(i)] : '';
+  const laneExtra = i => {
+    const lane = lastLanes[i], run = runs[i], out = [];
+    const cmp = run.ok && !lane.setup && !isChanged(lane.change) ? publishedCompare(S.x, S.params[S.x], run, S.published?.[lane.id]) : null;
+    if (cmp) {
+      const big = Math.abs(cmp.pct) > 2 * (USUAL_ERROR_PCT[S.x] ?? 5);
+      out.push(`<small class="rp-pub">${esc(cmp.text)} (${cmp.pct >= 0 ? '+' : '−'}${Math.abs(cmp.pct).toFixed(1)}%) · <a href="${esc(cmp.url)}" rel="noreferrer" target="_blank">${esc(cmp.source ?? 'source')}</a>${big ? ` · <span class="rp-big">larger than the model’s usual error: test conditions, tires and press cars varied, especially in period tests</span>` : ''}</small>`);
+    }
+    const est = run.ok ? estimatedInputs(S.x, lane) : '';
+    if (est) out.push(`<small class="rp-est">Estimated inputs: ${esc(est)}</small>`);
+    return out.join('');
+  };
   $('[data-result]').innerHTML = `<p class="rp-what">${esc(summary.what)} ${badge}</p><h2 class="rp-headline">${esc(summary.headline)}</h2>
-    <ul class="rp-lanes-out">${summary.lanes.map((l, i) => `<li><i style="background:${laneColor(i)}"></i><div><b>${esc(l.name)}</b><span class="rp-fig">${l.ok ? esc(l.figures.join(' · ')) : 'no run'}</span><small>${esc(l.why)}</small></div></li>`).join('')}</ul>`;
+    ${summary.caveat ? `<p class="rp-caveat">${esc(summary.caveat)}</p>` : ''}
+    <ul class="rp-lanes-out">${summary.lanes.map((l, i) => `<li><span class="rp-letter" style="background:${laneColor(i)}" aria-hidden="true">${LETTERS[i]}</span><div><b><span class="rp-sr">Car ${LETTERS[i]}: </span>${esc(l.name)}${place(i) ? ` <em class="rp-place">${place(i)}</em>` : ''}</b><span class="rp-fig">${l.ok ? esc(l.figures.join(' · ')) : 'no run'}</span><small>${esc(l.why)}</small>${laneExtra(i)}</div></li>`).join('')}</ul>`;
+  renderNext(runs);
   canvas.setAttribute('aria-label', `${summary.what}. ${summary.headline} ${summary.lanes.map(l => `${l.name}: ${l.figures.join(', ')}`).join('. ')}`);
   const pub = S.x === 'accelerate' && S.params.accelerate.ft === 1320 ? runs.map((r, i) => r.ok && r.quarter?.et ? `${vehicleName(lastLanes[i].id)}: ${r.quarter.et.toFixed(2)} s @ ${r.quarter.trap.toFixed(1)} mph` : null).filter(Boolean) : [];
   $('[data-about]').innerHTML = `<details><summary>What this shows and how sure it is</summary>
@@ -171,6 +186,20 @@ function renderResult(summary, runs) {
     <p><a href="../simulate/?car=${encodeURIComponent(S.a.id)}#${S.x}">Numbers and charts for this test →</a> · <a href="../learn/">How ESS models and tests</a></p></details>`;
 }
 
+let nextList = [];
+function renderNext(runs) {
+  const base = lastLanes[0];
+  nextList = runs[0]?.ok && S.mode !== 'diff' && S.mode !== 'technique' ? nextExperiments(S.x, S.params[S.x], base, runs[0]) : [];
+  const unit = u => u === 's' ? 's quicker' : u === 'ft' ? 'ft shorter' : 'mph faster';
+  const fmtGain = x => `${x.unit === 's' ? x.gain.toFixed(2) : x.unit === 'ft' ? Math.round(x.gain) : x.gain.toFixed(1)} ${unit(x.unit)}`;
+  $('[data-next]').innerHTML = !runs[0]?.ok ? '' : nextList.length
+    ? `<h3>Try next on car A <small>(${esc(vehicleName(base.id).split(' · ')[0])})</small></h3><div class="rp-next-list">${nextList.map((x, i) => `<button type="button" data-next-i="${i}"><b>${esc(x.label)}</b><span>${esc(fmtGain(x))} in the model</span></button>`).join('')}</div>`
+    : (S.mode === 'diff' || S.mode === 'technique' ? '' : `<p class="rp-note">No single quick change moves car A’s result beyond the model’s noise in this test.</p>`);
+}
+async function loadPublished() {
+  try { S.published = await (await fetch(new URL('../../simulate/published.json', import.meta.url))).json(); } catch { S.published = null; }
+}
+
 function run({ autoplay = true } = {}) {
   renderPresets();
   const ls = lanes();
@@ -179,8 +208,8 @@ function run({ autoplay = true } = {}) {
   const runs = ls.map(l => runLane(S.x, p, l));
   const summary = summarize(S.x, p, ls, runs);
   lastRuns = runs; lastLanes = ls; lastSummary = summary;
-  const labels = ls.map(l => laneLabel(l, ls));
-  lastScene = { key: S.x, road: road(S.x, p), runs, labels, duration: replayDuration(runs) };
+  const labels = laneTags(ls);
+  lastScene = { key: S.x, road: road(S.x, p), runs, labels, order: summary.order, duration: replayDuration(runs) };
   stage.set(lastScene);
   if (S.x === 'accelerate' && p.ft >= 2640) setRate(2); else if (S.x === 'corner' && lastScene.duration > 14) setRate(2); else setRate(1);
   renderResult(summary, runs);
@@ -203,8 +232,16 @@ root.addEventListener('click', async e => {
     if (!modesFor(S.x).includes(S.mode) || ['technique', 'diff'].includes(S.mode)) S.mode = S.x === 'entry' ? 'technique' : S.x === 'exit' ? 'diff' : 'car'; return run(); }
   if (d.matchup != null) { userChanged(); applyMatchup(S.x, +d.matchup); return run(); }
   if (d.preset != null) { S.matchup = null; const k = presetValue(S.x); S.params[S.x] = cleanParams(S.x, { ...S.params[S.x], [k]: k === 'key' ? d.preset : +d.preset }); userChanged(); return run(); }
-  if (d.mode) { S.mode = d.mode; S.matchup = null; userChanged(); return run(); }
-  if (d.change) { S.change = JSON.parse(d.change); S.matchup = null; userChanged(); return run(); }
+  if (d.mode) { S.mode = d.mode; S.bDiff = undefined; S.matchup = null; userChanged(); return run(); }
+  if (d.change) { S.change = JSON.parse(d.change); S.bDiff = undefined; S.matchup = null; userChanged(); return run(); }
+  if (d.nextI != null) {
+    const x = nextList[+d.nextI]; if (!x) return;
+    const base = lastLanes[0];
+    userChanged(); S.matchup = null; S.mode = 'change'; S.picked = true;
+    S.a = { id: base.id, setup: base.setup, change: NO_CHANGE }; S.aChange = base.change;
+    S.change = x.lane.change; S.bDiff = x.lane.diff && x.lane.diff !== (base.diff ?? 'open') ? x.lane.diff : undefined;
+    run(); $('[data-stage]').scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); return;
+  }
   if ('play' in d) return stage.toggle();
   if (d.rate) return setRate(+d.rate);
   if ('copy' in d) return copyLink();
@@ -273,5 +310,13 @@ async function share() {
   copyLink();
 }
 
+// a plain #brake / #corner link opened on top of this page switches the test (shared #r= links reload state)
+addEventListener('hashchange', () => {
+  const k = location.hash.slice(1);
+  if (EXPERIMENTS[k] && k !== S.x) root.querySelector(`[data-x="${k}"]`)?.click();
+  else { const st = decodeState(location.hash); if (st && encodeState(st) !== encodeState({ x: S.x, p: S.params[S.x], lanes: lastLanes })) location.reload(); }
+});
+
 initialState();
 run({ autoplay: true });
+loadPublished().then(() => { if (lastSummary) renderResult(lastSummary, lastRuns); });

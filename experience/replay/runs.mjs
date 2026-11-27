@@ -7,7 +7,7 @@ import { circleSegments } from '../../engine/path-geometry.mjs';
 import { tireGrip } from '../../engine/acceleration.mjs';
 import { resolve, newSetup, cleanSetup, usableSetup } from '../models.mjs';
 import { vehicles } from '../vehicles.mjs';
-import { missingFor, missingText } from '../readiness.mjs';
+import { missingFor, missingText, estimatedFor } from '../readiness.mjs';
 
 // ---------------------------------------------------------------- what the visitor can say about the evidence
 export const EVIDENCE = {
@@ -128,6 +128,7 @@ export function laneVehicle(lane) {
   return applyChange(base, lane.change ?? NO_CHANGE);
 }
 export const vehicleName = id => vehicles[id]?.name ?? id;
+export const LETTERS = ['A', 'B', 'C'];
 export function laneLabel(lane, others = []) {
   const name = vehicleName(lane.id);
   const bits = [];
@@ -138,6 +139,17 @@ export function laneLabel(lane, others = []) {
   if (lane.technique === 'trail' && others.some(o => o.technique === 'straight')) bits.push('trail braking');
   if (lane.diff === 'open' && others.some(o => o.diff && o.diff !== 'open')) bits.push('open differential');
   return bits.length ? `${name} · ${bits.join(', ')}` : name;
+}
+
+/** Short on-stage labels: the difference when it is the same car, otherwise the car's short name. */
+export function laneTags(lanes) {
+  const same = new Set(lanes.map(l => l.id)).size === 1;
+  return lanes.map(l => {
+    if (!same) return vehicleName(l.id).split(' · ')[0];
+    const full = laneLabel(l, lanes), name = vehicleName(l.id);
+    const rest = full.startsWith(name + ' · ') ? full.slice(name.length + 3) : '';
+    return rest ? rest[0].toUpperCase() + rest.slice(1) : 'As set';
+  });
 }
 
 // ---------------------------------------------------------------- the road each experiment is drawn on
@@ -165,7 +177,7 @@ export function sampleAt(run, t) {
   // constant acceleration between samples, scaled so the interval still ends exactly at b.s
   const raw = va * tau + acc * tau * tau / 2, full = va * dt + acc * dt * dt / 2;
   const s = a.s + (full > 0 ? raw / full : f) * (b.s - a.s);
-  return { t, s, mph: a.mph + f * (b.mph - a.mph) };
+  return { t, s, mph: a.mph + f * (b.mph - a.mph), phase: a.phase };
 }
 
 function accelerateRun(v, p) {
@@ -219,9 +231,22 @@ export function readiness(key, v) {
   return [...new Set([...positive, ...missingFor(v, study)])];
 }
 
-/** Catalogue cars that can run every experiment (the replay's car picker offers only these). */
-export function readyIds(ids) {
-  return ids.filter(id => { const v = laneVehicle({ id }); return v && EXPERIMENT_KEYS.every(k => !readiness(k, v).length); });
+/** Experiments a catalogue car has enough data for (tool-specific readiness, owner direction 26 Nov). */
+export function readyFor(id) {
+  const v = laneVehicle({ id });
+  return v ? EXPERIMENT_KEYS.filter(k => !readiness(k, v).length) : [];
+}
+/** Catalogue cars that can run at least one experiment (the picker offers these; a car missing data for one test
+ *  stays available for the tests it can run, and says what it lacks for the others). */
+export function readyIds(ids) { return ids.filter(id => readyFor(id).length); }
+/** Cars ready for every experiment (used for demonstration matchups). */
+export function fullyReadyIds(ids) { return ids.filter(id => readyFor(id).length === EXPERIMENT_KEYS.length); }
+
+/** Inputs the model had to estimate for this lane in this experiment (shown beside the result). */
+export function estimatedInputs(key, lane) {
+  const v = laneVehicle(lane); if (!v) return '';
+  const keys = estimatedFor(v, key === 'brake' || key === 'corner' ? 'load-transfer' : 'quarter');
+  return keys.length ? missingText(keys).replace(/ \([^)]*\)/g, '') : '';
 }
 
 /** Run one lane of an experiment. Returns {ok, samples, time, distance, …} or {ok:false, reason}. */
@@ -229,7 +254,10 @@ export function runLane(key, params, lane) {
   const v = laneVehicle(lane);
   if (!v) return { ok: false, reason: 'vehicle' };
   const missing = readiness(key, v);
-  if (missing.length) return { ok: false, reason: 'missing', text: `This car’s record is missing ${missingText(missing).toLowerCase()}, so it cannot run this test yet.` };
+  if (missing.length) {
+    const can = lane.id ? readyFor(lane.id).map(k => EXPERIMENTS[k].label.toLowerCase()) : [];
+    return { ok: false, reason: 'missing', text: `This car’s record is missing ${missingText(missing).toLowerCase()}, so it cannot run this test yet.${can.length ? ` It can run: ${can.join(', ')}.` : ''}` };
+  }
   const diff = lane.diff ?? 'open', trailBraking = lane.technique !== 'straight';
   try {
     if (key === 'accelerate') return accelerateRun(v, params);
@@ -272,12 +300,21 @@ export function summarize(key, params, lanes, runs) {
     exit: () => `Powering out of a ${params.radius} ft corner`,
     sequence: () => `${MANEUVERS[params.key]?.label ?? 'Corner sequence'}`,
   })[key]();
-  let headline = '';
+  let headline = '', caveat = '', diffCaveat = false;
   if (ok.length >= 2) {
     const better = key === 'corner' ? (a, b) => b.r.mph - a.r.mph : key === 'brake' ? (a, b) => a.r.distance - b.r.distance : (a, b) => a.r.time - b.r.time;
-    const sorted = [...ok].sort(better), w = sorted[0];
+    let sorted = [...ok].sort(better), w = sorted[0];
     // two lanes: winner against the other; three (differentials): winner against the first lane, the baseline
-    const l = ok.length > 2 ? (ok[0] === w ? sorted[1] : ok[0]) : sorted[1];
+    let l = ok.length > 2 ? (ok[0] === w ? sorted[1] : ok[0]) : sorted[1];
+    // Differentials: the quasi-steady model cannot see a locked axle's push on turn-in or its tire scrub, so it
+    // would always crown "locked". Headline limited-slip against open instead, and say why locked is not a verdict.
+    const diffLanes = ok.filter(x => x.lane.diff);
+    if (diffLanes.length === ok.length && diffLanes.some(x => x.lane.diff === 'locked')) {
+      const open = ok.find(x => x.lane.diff === 'open'), lsd = ok.find(x => x.lane.diff === 'lsd');
+      if (open && lsd) { w = lsd.r.time <= open.r.time ? lsd : open; l = w === lsd ? open : lsd; }
+      diffCaveat = true;
+      caveat = 'Locked is shown for reference only: the model leaves out how a locked axle resists turning in and scrubs the tires, so it is not a recommendation.';
+    }
     const vs = ok.length > 2 ? ` than ${same ? bit(l.i).toLowerCase() : short[l.i]}` : '';
     const lead = same ? `${short[0]}: ` : '';
     if (key === 'brake') {
@@ -292,7 +329,9 @@ export function summarize(key, params, lanes, runs) {
       headline = d < .005 ? 'A dead heat.' : `${lead}${who(w.i)} is ${f2(d)} s quicker${vs}${gapFt >= 1 ? `, ${Math.round(gapFt)} ft ahead at the line` : ''}.`;
     }
   } else if (ok.length === 1) headline = `${who(ok[0].i)}: ${figure(ok[0].r).join(' · ')}`;
-  return { what, headline, lanes: runs.map((r, i) => ({ name: names[i], short: short[i], ok: r.ok, figures: r.ok ? figure(r) : [], why: r.ok ? r.why : missingWhy(r) })) };
+  // finishing order (shown on the stage as 1st/2nd/3rd: a cue that does not rely on colour)
+  const order = ok.length >= 2 && !diffCaveat ? [...ok].sort(key === 'corner' ? (a, b) => b.r.mph - a.r.mph : key === 'brake' ? (a, b) => a.r.distance - b.r.distance : (a, b) => a.r.time - b.r.time).map(x => x.i) : [];
+  return { what, headline, caveat, order, lanes: runs.map((r, i) => ({ name: names[i], short: short[i], ok: r.ok, figures: r.ok ? figure(r) : [], why: r.ok ? r.why : missingWhy(r) })) };
 }
 function missingWhy(r) {
   if (r.reason === 'drivetrain') return 'This car’s record has no gearing or redline yet, so it cannot run this test.';
@@ -301,3 +340,65 @@ function missingWhy(r) {
   if (r.reason === 'missing') return r.text;
   return 'The model could not complete this run.';
 }
+
+// ---------------------------------------------------------------- what to try next (model-driven)
+const TRY = {
+  accelerate: [[{ tire: '+1' }, 'Stickier tires'], [{ tire: 'dragRadial' }, 'Drag radials on a prepped strip'], [{ power: 15 }, '15% more power'], [{ weight: -150 }, '150 lb lighter']],
+  brake: [[{ tire: '+1' }, 'Stickier tires'], [{ weight: -150 }, '150 lb lighter'], [{ cg: -1 }, 'CG 1 in lower']],
+  corner: [[{ tire: '+1' }, 'Stickier tires'], [{ cg: -1 }, 'CG 1 in lower'], [{ weight: -150 }, '150 lb lighter']],
+  entry: [[{ tire: '+1' }, 'Stickier tires'], [{ weight: -150 }, '150 lb lighter'], [{ cg: -1 }, 'CG 1 in lower']],
+  exit: [[{ diff: 'lsd' }, 'A limited-slip differential'], [{ tire: '+1' }, 'Stickier tires'], [{ power: 15 }, '15% more power']],
+  sequence: [[{ tire: '+1' }, 'Stickier tires'], [{ power: 15 }, '15% more power'], [{ weight: -150 }, '150 lb lighter'], [{ diff: 'lsd' }, 'A limited-slip differential']],
+};
+const metric = (key, r) => key === 'corner' ? -r.mph : key === 'brake' ? r.distance : r.time;
+/**
+ * Model-driven suggestions for one lane: run each relevant single change on top of it, keep those that help, best
+ * first. Returns [{lane, label, gain, unit}] with gain in the experiment's own unit (s, ft or mph).
+ */
+export function nextExperiments(key, params, lane, base) {
+  if (!base?.ok) return [];
+  const v = laneVehicle(lane); if (!v) return [];
+  const out = [];
+  for (const [c, label] of TRY[key] ?? []) {
+    let next = { ...lane, change: { ...(lane.change ?? NO_CHANGE) } };
+    if (c.diff) { if ((lane.diff ?? 'open') !== 'open') continue; next.diff = c.diff; }
+    if (c.tire === '+1') {
+      const up = Object.entries(tireGrip).filter(([k, t]) => k !== 'dragRadial' && t.mu > v.grip + .02).sort((a, b) => a[1].mu - b[1].mu)[0];
+      if (!up) continue; next.change.tire = up[0];
+    } else if (c.tire) { if (v.grip >= tireGrip[c.tire].mu) continue; next.change.tire = c.tire; }
+    if (c.power) next.change.power = (next.change.power || 0) + c.power;
+    if (c.weight) next.change.weight = (next.change.weight || 0) + c.weight;
+    if (c.cg) next.change.cg = (next.change.cg || 0) + c.cg;
+    const r = runLane(key, params, next);
+    if (!r.ok) continue;
+    const gain = metric(key, base) - metric(key, r);
+    const unit = key === 'brake' ? 'ft' : key === 'corner' ? 'mph' : 's';
+    if (gain >= (unit === 's' ? .05 : unit === 'ft' ? 2 : .3)) out.push({ lane: next, label, gain, unit });   // smaller than this is within model noise
+  }
+  return out.sort((a, b) => b.gain - a.gain).slice(0, 3);
+}
+
+// ---------------------------------------------------------------- published tests beside the model
+/**
+ * Compare a lane's result with a published road test for the same car and test, when one exists.
+ * pub = the car's entry in simulate/published.json. Returns {text, pct, source, url, large} or null.
+ */
+export function publishedCompare(key, params, run, pub) {
+  if (!pub || !run?.ok) return null;
+  const pct = (m, p) => (m / p - 1) * 100;
+  if (key === 'accelerate' && params.ft === 1320 && pub.et?.[0] && run.quarter?.et) {
+    const p = pub.et[0];
+    return { text: `Published ¼ mile ${p.s.toFixed(2)} s · ESS model ${run.quarter.et.toFixed(2)} s on the same drag-strip clock`, pct: pct(run.quarter.et, p.s), source: p.pub, url: p.url };
+  }
+  if (key === 'brake') {
+    const p = (pub.stops ?? []).find(x => x.mph === params.from);
+    if (p) return { text: `Published ${p.mph}–0 mph ${Math.round(p.ft)} ft · ESS model ${Math.round(run.distance)} ft`, pct: pct(run.distance, p.ft), source: p.pub, url: p.url };
+  }
+  if (key === 'corner' && pub.skidpad?.[0] && (params.radius === 100 || params.radius === 150)) {
+    const p = pub.skidpad[0];
+    return { text: `Published skidpad ${p.g.toFixed(2)} g · ESS model ${run.ay.toFixed(2)} g`, pct: pct(run.ay, p.g), source: p.pub, url: p.url };
+  }
+  return null;
+}
+/** Usual model error per test (from the hold-out validations): beyond about twice this, say why a gap can be large. */
+export const USUAL_ERROR_PCT = { accelerate: 3.1, brake: 6.1, corner: 5.5 };
