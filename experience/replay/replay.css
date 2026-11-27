@@ -59,3 +59,8 @@
   .rp-stage canvas{height:440px}
 }
 @media (prefers-reduced-motion:reduce){.rp *{scroll-behavior:auto}}
+.rp-out{flex-basis:100%}
+.rp-out img{display:block;width:100%;max-width:600px;height:auto;border-radius:8px;border:1px solid var(--rp-line)}
+.rp-out figcaption{font-size:.85rem;color:var(--rp-muted);margin-top:4px}
+.rp-out label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem}
+.rp-out input{font:inherit;font-size:16px;padding:8px;border:1px solid var(--rp-line);border-radius:8px;width:100%}

@@ -90,6 +90,7 @@ root.innerHTML = `<div class="rp">
     <button type="button" class="button secondary small" data-copy>Copy link</button>
     <button type="button" class="button secondary small" data-save>Save image</button>
     <span class="rp-msg" data-msg aria-live="polite"></span>
+    <div class="rp-out" data-out hidden></div>
   </section>
   <section class="rp-about" data-about></section>
 </div>`;
@@ -217,17 +218,27 @@ const msg = t => { const m = $('[data-msg]'); m.textContent = t; clearTimeout(ms
 async function copyLink() {
   const url = shareUrl();
   try { await navigator.clipboard.writeText(url); msg('Link copied. It opens this comparison and replay.'); }
-  catch { prompt('Copy this link:', url); }
+  catch { showLink(url); }
 }
 function cardBlob() {
   return new Promise(res => drawShareCard(document.createElement('canvas'), lastScene, lastSummary, { checked: EXPERIMENTS[S.x].evidence === 'checked' }).toBlob(res, 'image/png'));
 }
 const fileName = () => `ess-${S.x}-${lastLanes.map(l => l.id).filter((v, i, a) => a.indexOf(v) === i).join('-vs-')}.png`.replace(/[^a-z0-9.-]+/gi, '-').slice(0, 90);
+// Clipboard refused (some embedded viewers): show the link to copy by hand instead of a blocked prompt().
+function showLink(url) {
+  const out = $('[data-out]'); out.hidden = false;
+  out.innerHTML = '<label>Copy this link<input type="text" readonly data-link-out></label>';
+  const input = out.querySelector('input'); input.value = url; input.focus(); input.select();
+}
 async function saveImage() {
   const blob = await cardBlob(); if (!blob) return msg('Could not make the image in this browser.');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  msg('Image saved.');
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = href; a.download = fileName();
+  document.body.append(a); a.click(); a.remove();
+  // Also show the picture: where downloads are blocked (embedded viewers) it can be saved by long-press or right-click.
+  const out = $('[data-out]'); out.hidden = false;
+  out.innerHTML = `<figure><img src="${href}" alt="${esc(lastSummary.what)}: ${esc(lastSummary.headline)}" width="1200" height="630"><figcaption>Saved as ${esc(fileName())}. If your browser did not download it, press and hold (or right-click) the picture to save it.</figcaption></figure>`;
+  msg('Image ready.');
 }
 async function share() {
   const url = shareUrl(), title = `${lastSummary.what}: ${lastSummary.headline}`;
