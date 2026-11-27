@@ -48,8 +48,9 @@ test('every vehicle page keeps the guided facts and uses shared Neutral Performa
     if (!html.includes('id="ess-spec-data"')) continue; // library index and compare page
     assert.match(html, /class="page sg-page"/, s);
     assert.match(html, /logo-horizontal-tight\.png/, s);
-    assert.match(html, /<nav class="ess-primary-nav" aria-label="Main navigation">.*?>Vehicles<.*?>Test<.*?>Plan<.*?>Learn<\/a><\/nav>/s, `${s}: shared sections`);
-    assert.match(html, /class="ess-garage-link"[^>]*>My Garage<\/a>/);
+    assert.match(html, /<nav class="ess-primary-nav" aria-label="Main navigation">.*?>Vehicles<.*?>Test<.*?>Plan<.*?>Learn<.*?>My Garage<\/a><\/nav>/s, `${s}: shared sections`);
+    assert.match(html, /class="ess-directory-section" data-ess-section="My Garage"[^>]*>My Garage<\/a>/);
+    assert.doesNotMatch(html, /class="ess-garage-link"/);
     assert.match(html, /<script src="\.\.\/\.\.\/assets\/site\.js">/);
     assert.doesNotMatch(html, /data-sg-hero/, `${s}: generic side-view drawing removed`);
   }
