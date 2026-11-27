@@ -12,6 +12,16 @@ import { vehicles, browseIds } from '../vehicles.mjs';
 import { saveActivity } from '../garage-workspace.mjs';
 
 const root = document.querySelector('[data-replay]');
+const returnProject = new URLSearchParams(location.search).get('plan');
+if (returnProject && /^[a-zA-Z0-9-]{1,80}$/.test(returnProject)) {
+  const nav = document.createElement('p');
+  nav.className = 'rp-plan-return';
+  const link = document.createElement('a');
+  link.href = '../plan/?project=' + encodeURIComponent(returnProject);
+  link.textContent = 'Return to your development plan';
+  nav.append(link);
+  root?.before(nav);
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 

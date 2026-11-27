@@ -5,13 +5,13 @@ from capability_landing import MATCHUP, MUSCLE_MATCHUP, feature
 INTENTS = (
     ("Improve", "See what a change could do.", "improve/"),
     ("Compare", "Find and compare real cars.", "vehicles/"),
-    ("Plan", "Decide what to do first.", "plan/"),
+    ("Plan", "Set an objective and decide what to change.", "plan/"),
     ("Learn", "Find out why it works.", "learn/"),
 )
 FEATURED = (
     ("Two Camaros, two generations", "Watch a 1991 Z28 and a 2002 SS launch on the modeled strip.", "replay/?car=camaro#accelerate", "accelerate", "Acceleration replay"),
     ("How does a Miata measure up to a Type R?", "Put two different approaches to performance next to each other.", MATCHUP, "compare", "Published specifications"),
-    ("What is worth changing first?", "Take a build objective from baseline measurement to the first experiment.", "plan/#model-before-you-spend", "plan", "Build guide"),
+    ("What is worth changing first?", "Start with one goal and take it from experiment to decision.", "plan/", "plan", "Development plan"),
     ("How much grip is left when you brake?", "Start with the traction circle, then try it yourself.", "articles/traction-circle/#try-it", "traction", "Interactive explanation"),
 )
 DISCOVERY = (

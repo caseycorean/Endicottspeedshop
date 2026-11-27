@@ -13,11 +13,27 @@ const text = (v, n) => typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace
 const line = (v, n) => text(v, n).replace(/\n+/g, ' ');
 const id = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 const cleanId = v => typeof v === 'string' && /^[A-Za-z0-9-]{1,80}$/.test(v) ? v : null;
+export function planHref(id, prefix = '../plan/') {
+  return cleanId(id) ? prefix + '?project=' + encodeURIComponent(id) : prefix;
+}
+
+export function projectsForVehicle(projects, entry) {
+  return projects.filter(({vehicle}) => {
+    if (!vehicle || vehicle.id !== entry.setup.id) return false;
+    if (vehicle.garageKey === entry.key) return true;
+    if (vehicle.garageKey) return false;
+    if (vehicle.setup) {
+      return vehicle.mode === entry.mode && JSON.stringify(vehicle.setup) === JSON.stringify(entry.setup);
+    }
+    return entry.mode === 'before' && entry.setup.id !== 'custom' && !entry.setup.name &&
+      Object.keys(entry.setup.base).length === 0;
+  });
+}
 const cleanDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
 const today = () => new Date().toISOString().slice(0, 10);
 
 export function cleanVehicle(raw) {
-  if (!raw || typeof raw !== 'object' || !Object.hasOwn(vehicles, raw.id) || raw.id === 'custom') return null;
+  if (!raw || typeof raw !== 'object' || !Object.hasOwn(vehicles, raw.id) ) return null;
   const out = { id: raw.id };
   const garageKey = cleanId(raw.garageKey);
   if (garageKey) out.garageKey = garageKey;
@@ -25,7 +41,7 @@ export function cleanVehicle(raw) {
     try { const s = cleanSetup(raw.setup); if (s && s.id === raw.id && usableSetup(s)) out.setup = s; } catch { /* drop */ }
     if (out.setup) out.mode = raw.mode === 'after' ? 'after' : 'before';
   }
-  return out;
+  return raw.id === 'custom' && !out.setup ? null : out;
 }
 
 export function cleanObjective(raw) {
@@ -51,6 +67,7 @@ export function cleanProject(raw) {
     .filter(o => o && !seen.has(o.key) && seen.add(o.key));
   return { id: cleanId(raw.id) ?? id(), name: line(raw.name, LIMITS.name), vision: text(raw.vision, LIMITS.vision),
     vehicle: cleanVehicle(raw.vehicle), objectives,
+    ...(objectives.some(o => o.key === raw.focus) ? { focus: raw.focus } : {}),
     created: cleanDate(raw.created) || today(), updated: cleanDate(raw.updated) || today() };
 }
 
@@ -137,7 +154,8 @@ export function encodePlan(project) {
   const p = cleanProject(project);
   if (!p) return '';
   const vehicle = p.vehicle ? { id: p.vehicle.id, ...(p.vehicle.setup ? { setup: p.vehicle.setup, mode: p.vehicle.mode } : {}) } : null;
-  return 'p=' + toB64(JSON.stringify({ name: p.name, vision: p.vision, vehicle, objectives: p.objectives }));
+  const payload = toB64(JSON.stringify({ name: p.name, vision: p.vision, vehicle, objectives: p.objectives }));
+  return payload.length <= 24000 ? 'p=' + payload : '';
 }
 
 /** Decode a shared fragment to a fresh project (new id), or null. Never throws. */

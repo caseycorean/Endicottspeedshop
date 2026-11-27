@@ -17,6 +17,10 @@ export function laneFor(vehicle, change = NO_CHANGE) {
   if (!vehicle) return null;
   const lane = { id: vehicle.id, change: { ...NO_CHANGE, ...change } };
   if (vehicle.setup && vehicle.mode === 'after') lane.setup = vehicle.setup;
+  else if (vehicle.setup && Object.keys(vehicle.setup.base).length) {
+    const { id, base, name } = vehicle.setup;
+    lane.setup = { id, base, ...(name ? { name } : {}), tune: {}, parts: [] };
+  }
   return lane;
 }
 

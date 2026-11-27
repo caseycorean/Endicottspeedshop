@@ -32,3 +32,12 @@ Progress is the list of completed steps and decisions (`completed()`, `stage()`,
 
 ## Sharing
 `encodePlan()` → `#p=…` on `/plan/`: name, vision, car (no Garage key) and objectives including notes. The recipient sees a read-only copy and can save it as a new project; their own plans and Garage are unchanged.
+
+## Integrated behavior (Work, November 26)
+
+- Garage lists the canonical Plan records from `loadStore()`. Local project links use `planHref(id)` and reopen that exact project and its last selected objective. `focus` is optional in existing records and is local only.
+- Configuration cards associate via the saved Garage entry key first. A project with no Garage key can match the same configuration and mode, or a stock catalogue plan can match a stock baseline. Shared copies have no sender-side Garage key.
+- A contextual start from a vehicle reference (`?car=<catalogue id>`) or saved Garage setup (`?garage=<local key>`) proposes that baseline. The visitor chooses an objective before a project is created. An existing active Garage configuration stays active.
+- Garage owns the vehicle nickname and its vehicle notes. Project name, vision and development objectives belong to Plan. Saved replay/compare activities use the existing Garage activity store and the existing replay/compare share formats.
+- Custom configurations can be attached from Garage. The Plan replay model continues to use supported catalogue configurations. The custom reference and qualitative planning workflow remain available.
+- Shared links stay read-only on arrival. The recipient can inspect objectives and steps. Saving a copy writes only a new Plan record, with its own project ID; an at-capacity store keeps the read-only preview open and explains how to make space.

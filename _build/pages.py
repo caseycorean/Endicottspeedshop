@@ -121,9 +121,10 @@ def build(page):
     # PLAN YOUR BUILD (owner desktop review, 24 Nov 2026): first version of the Build Planning Guide.
     page("plan/index.html", "Plan Your Build | Endicott Speed Shop",
          "Build a development plan for your car: several objectives, each from an engineering question through learning, model experiments, approaches and components to a decision and a measured result.",
-         f"""<main class="page narrow article"><div class="kicker">Plan</div><h1>Develop your car.</h1>
-<p class="lede">Turn a vision for your car into informed engineering and purchasing decisions. One plan holds every objective — handling, weight, power, braking, comfort — and each moves from a question to a measured result, at its own pace.</p>
-<div class="plan-app" data-ess-plan aria-live="off"><noscript><p>The interactive plan needs JavaScript. The method below works without it.</p></noscript></div>
+         f"""<main class="page plan-page"><h1>Plan your build.</h1>
+<p class="lede">Set a goal, try a change and decide what to do first.</p>
+<div class="plan-app" data-ess-plan><noscript><p>Enable JavaScript to use the interactive plan, or follow the guide below.</p></noscript></div>
+<section class="article plan-guide" aria-labelledby="method">
 <h2 class="plan-guide-intro" id="method">The method behind the plan</h2>
 <p>The interactive plan follows the same seven steps ESS uses on its own cars. Save a baseline in <a href="../experience/#garage">My Garage</a> and use a measured baseline when you have one.</p>
 <h2 id="build-goal">1 · Name the goal</h2>
@@ -154,7 +155,7 @@ def build(page):
 <h2>7 · Build in stages, and measure each one</h2>
 <p>Make the reversible decisions first. After each stage, weigh, test and compare against your baseline — that is how you find out whether a change did what you expected, and it's how the ESS cars are developed too.</p>
 <p><a href="../build/">How ESS measures and tests</a> · <a href="../contact/">Questions or suggestions for this guide</a></p>
-</main>""", active="Plan", journey=False,
+</section></main>""", active="Plan", journey=False,
          extra_head='<link rel="stylesheet" href="../experience/plan/plan.css"><link rel="stylesheet" href="../experience/catalog.css">'
                     '<script type="module" src="../experience/plan/plan-app.mjs"></script>')
 

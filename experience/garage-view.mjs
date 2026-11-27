@@ -1,3 +1,5 @@
+import { loadStore, planHref, projectsForVehicle, summary } from './plan/plan-store.mjs';
+import { OBJECTIVES } from './plan/objectives.mjs';
 import { resolve } from './models.mjs';
 import { setupName } from './matchup.mjs';
 import { escape, fmt, vehicleSelector } from './ui.mjs';
@@ -37,7 +39,7 @@ function preferences(workspace, name) {
     </form></details>`;
 }
 
-function savedConfiguration(item, project = {}) {
+function savedConfiguration(item, project = {}, plans = []) {
   const {key,setup,mode} = item;
   const vehicle = setupName(setup);
   const v = resolve(setup, mode === 'after');
@@ -47,28 +49,51 @@ function savedConfiguration(item, project = {}) {
     <h3>${escape(name)}</h3>${name !== vehicle ? `<p>${escape(vehicle)}</p>` : ''}
     <p>${mode === 'after' ? 'Modified' : 'Original'} · ${fmt(v.weight)} lb · ${fmt(v.hp)} hp</p>
     ${project.note ? `<p class="garage-objective">${escape(project.note)}</p>` : ''}
+    ${plans.length ? `<p class="garage-objective">Development plans: ${plans.map(plan =>
+      `<a href="${planHref(plan.id)}">${escape(planName(plan))}</a>`).join(' · ')}</p>` :
+      `<p><a href="../plan/?garage=${encodeURIComponent(key)}">Plan a build with this setup</a></p>`}
     <div class="actions"><button class="button primary" data-garage-use="${key}">Use this configuration</button>
       <button class="button secondary" data-garage-open="${key}">Open to edit</button></div>
-    <details class="garage-project" data-details="project-${key}"><summary>Project details</summary>
+    <details class="garage-project" data-details="project-${key}"><summary>Vehicle details</summary>
       <form data-garage-project="${key}">
         <label>Vehicle role<select name="role">${options(vehicleRoles,project.role || 'reference')}</select></label>
-        <label>Project name<input name="title" maxlength="60" value="${escape(project.title || '')}"></label>
-        <label>Development objective<textarea name="note" rows="3" maxlength="220">${escape(project.note || '')}</textarea></label>
-        <div class="actions"><button type="submit" class="button secondary">Save project details</button>
+        <label>Vehicle nickname<input name="title" maxlength="60" value="${escape(project.title || '')}"></label>
+        <label>Vehicle notes<textarea name="note" rows="3" maxlength="220">${escape(project.note || '')}</textarea></label>
+        <div class="actions"><button type="submit" class="button secondary">Save vehicle details</button>
           <button type="button" class="button plain" data-garage-remove="${key}">Remove configuration</button></div>
         <p data-garage-project-status role="status"></p>
       </form></details></article>`;
 }
 
+function planName(plan) {
+  return plan.name || (plan.vehicle?.setup ? setupName(plan.vehicle.setup) :
+    plan.vehicle ? setupName({id:plan.vehicle.id}) : 'Untitled plan');
+}
+
+function garagePlans(plans) {
+  return `<section class="panel content-panel" aria-labelledby="garage-plans">
+    <h2 id="garage-plans">Development plans</h2>
+    ${plans.length ? `<ul class="garage-activities">${plans.map(plan => {
+      const progress = summary(plan);
+      const name = planName(plan);
+      const goals = plan.objectives.map(o => OBJECTIVES[o.key].short).join(', ');
+      return `<li><div><strong>${escape(name)}</strong><span class="quiet">${escape(goals || 'Choose your first objective')}
+        ${progress.decisions ? ` · ${progress.decisions} decided` : ''}${progress.blockers ? ` · ${progress.blockers} open` : ''}</span></div>
+        <a href="${planHref(plan.id)}">Resume<span class="garage-sr"> ${escape(name)}</span></a></li>`;
+    }).join('')}</ul>` : '<p>Choose something to improve, then track your tests and decisions.</p><a href="../plan/">Start a development plan</a>'}
+    </section>`;
+}
+
 export function garageView(items, active) {
   const workspace = getWorkspace();
   const name = garageName(workspace);
-  const fresh = !items.length && !workspace.saved.length && !active;
+  const plans = loadStore().projects;
+  const fresh = !items.length && !workspace.saved.length && !active && !plans.length;
   const canSaveActive = active && !items.some(item => item.mode === active.mode && JSON.stringify(item.setup) === JSON.stringify(active.setup));
   return `<section class="shell workspace garage-page" data-garage-palette="${workspace.palette}">
     <header class="page-title ess-garage-title">
       <div>${name ? '<p class="eyebrow">My Garage</p>' : ''}<h1>${escape(name || 'My Garage')}</h1>
-        <p class="lede">${fresh ? 'Try a car, save a change and pick up where you left off.' : 'Pick a vehicle or pick up a test you saved.'}</p>
+        <p class="lede">${fresh ? 'Try a car, save a change and pick up where you left off.' : 'Pick up a plan, a saved test or a vehicle build.'}</p>
       </div>${workspace.photo ? `<img class="garage-photo" src="${escape(workspace.photo)}" alt="Your Garage photo">` : ''}
     </header>
     ${preferences(workspace,name)}
@@ -81,12 +106,13 @@ export function garageView(items, active) {
         ${canSaveActive ? '<button class="button secondary" type="button" data-action="save-active-garage">Save active vehicle</button>' : ''}</div></section>
       ${fresh ? '<section class="panel content-panel garage-starter"><h2>See what a change does</h2><p>Brake into a corner and compare two approaches in the same car. Save the test if you want to return to it.</p><a href="../replay/#entry">Try corner-entry braking</a> <a href="?demo=garage#garage">View an ESS example Garage</a></section>' : ''}
     </div>
+    ${garagePlans(plans)}
     ${workspace.saved.length || !fresh ? `<section class="panel content-panel"><h2 id="garage-saved" tabindex="-1">Saved activities</h2>
       ${workspace.saved.length ? activities(workspace.saved,true) : '<p>Save a simulation or comparison to pick up where you left off.</p><a href="../replay/">Try a graphical simulation</a>'}</section>` : ''}
     ${items.length ? '<section><h2>Vehicles and configurations</h2><div class="garage-grid">' +
-      items.map(item => savedConfiguration(item,workspace.projects[item.key])).join('') + '</div></section>' : ''}
+      items.map(item => savedConfiguration(item, workspace.projects[item.key], projectsForVehicle(plans, item))).join('') + '</div></section>' : ''}
     ${workspace.showRecent && workspace.recent.length ? '<section class="panel content-panel"><h2>Recently explored</h2>' + activities(workspace.recent) + '</section>' : ''}
-    ${active ? '<section class="panel content-panel garage-next"><h2>What will you test next?</h2><p>Pick one change and write down what you would measure before and after.</p><a href="../plan/#build-goal">Work through the build guide</a> <a href="../articles/traction-circle/#try-it">Understand braking and cornering grip</a></section>' : ''}
+    ${active ? '<section class="panel content-panel garage-next"><h2>What will you test next?</h2><p>Pick one change and write down what you would measure before and after.</p><a href="../replay/">Try a vehicle experiment</a> <a href="../articles/traction-circle/#try-it">Understand braking and cornering grip</a></section>' : ''}
   </section>`;
 }
 

@@ -1,9 +1,10 @@
 // ESS Plan: record validation, progress, share codec and model-backed effects.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanProject, cleanStore, newObjective, setStep, nextStep, completed, summary, stage, encodePlan, decodePlan, upsert, remove, LIMITS, loadStore, saveStore, PLAN_KEY } from '../../experience/plan/plan-store.mjs';
+import { cleanProject, cleanStore, newObjective, setStep, nextStep, completed, summary, stage, encodePlan, decodePlan, upsert, remove, LIMITS, loadStore, saveStore, PLAN_KEY, projectsForVehicle, planHref } from '../../experience/plan/plan-store.mjs';
 import { OBJECTIVES, OBJECTIVE_KEYS, STEPS, relationsFor } from '../../experience/plan/objectives.mjs';
 import { baseline, crossEffects, resolveChange, replayHref } from '../../experience/plan/effects.mjs';
+import { newSetup } from '../../experience/models.mjs';
 import { decodeState } from '../../experience/replay/share-state.mjs';
 
 const mem = () => { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), m }; };
@@ -85,4 +86,29 @@ test('effects run the shared engines on the plan car', () => {
   const st = decodeState(href.split('#')[1]);
   assert.equal(st.lanes.length, 2); assert.equal(st.lanes[1].change.weight, -200);
   assert.equal(baseline(null), null);
+});
+
+test('Garage resumes the canonical plan against the correct saved setup and mode', () => {
+  const stock = newSetup('firebird');
+  const modified = { ...stock, tune: { hp: 240 } };
+  const stockPlan = cleanProject({ id: 'stock', vehicle: { id: 'firebird' } });
+  const modifiedPlan = cleanProject({ id: 'modified', vehicle: { id: 'firebird', setup: modified, mode: 'after' } });
+  const named = cleanProject({ id: 'linked', vehicle: { id: 'firebird', garageKey: 'keep', setup: stock, mode: 'before' } });
+  const plans = [stockPlan, modifiedPlan, named];
+  assert.deepEqual(projectsForVehicle(plans, { key: 'a', setup: stock, mode: 'before' }), [stockPlan]);
+  assert.deepEqual(projectsForVehicle(plans, { key: 'b', setup: modified, mode: 'after' }), [modifiedPlan]);
+  assert.deepEqual(projectsForVehicle(plans, { key: 'keep', setup: stock, mode: 'before' }), [stockPlan, named]);
+  assert.equal(planHref('linked'), '../plan/?project=linked');
+  assert.equal(planHref('../wrong'), '../plan/');
+});
+
+test('an original Garage configuration keeps owner-entered baseline inputs in Plan and replay', () => {
+  const setup = { ...newSetup('firebird'), base: { weight: 3500 }, tune: { hp: 240 } };
+  const vehicle = { id: 'firebird', setup, mode: 'before' };
+  assert.equal(baseline(vehicle).v.weight, 3500);
+  assert.equal(baseline(vehicle).v.hp, 200);
+  const hash = replayHref(vehicle, { weight: -200 }, 'accelerate').split('#')[1];
+  const decoded = decodeState('#' + hash);
+  assert.equal(decoded.lanes[0].setup.base.weight, 3500);
+  assert.equal(decoded.lanes[1].change.weight, -200);
 });
