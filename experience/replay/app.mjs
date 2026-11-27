@@ -194,7 +194,7 @@ root.addEventListener('keydown', e => {   // arrow keys move between experiment 
   root.querySelector(`[data-x="${n}"]`).click(); root.querySelector(`[data-x="${n}"]`).focus();
 });
 root.addEventListener('input', e => {
-  if (e.target.matches('[data-scrub]')) { stage.pause(); stage.seek(+e.target.value / 1000 * stage.duration); }
+  if (e.target.matches('[data-scrub]')) { const f = +e.target.value / 1000; stage.pause(); stage.seek(f * stage.duration); }   // read before pause redraws the slider
 });
 root.addEventListener('change', e => {
   const t = e.target;
