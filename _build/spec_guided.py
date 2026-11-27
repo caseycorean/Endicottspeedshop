@@ -113,7 +113,20 @@ def render(page, r, private):
     if 'torque' in k: figs.append(fig('Torque', round(k['torque']['value']), 'lb-ft', f'at {inputs["torqueRpm"]["value"]:,} rpm' if inputs.get('torqueRpm') else ''))
     w = k.get('weight') or (inputs.get('weight') and {'value': inputs['weight']['value'], 'evidence': inputs['weight']['evidence']})
     if w: figs.append(fig('Weight', f'<span data-q="weight" data-v="{w["value"]}" data-bare>{round(w["value"]):,}</span>', 'lb', short((k.get('weight') or inputs.get('weight') or {}).get('basis')), w.get('evidence')))
-    if w and 'power' in k: figs.append(fig('Weight per hp', fx1(w["value"] / k["power"]["value"]), 'lb/hp', 'from the two figures above'))
+    if w and w['value'] > 0 and k.get('power', {}).get('value', 0) > 0: figs.append(fig('Weight per hp', fx1(w["value"] / k["power"]["value"]), 'lb/hp', 'from the two figures above'))
+    if not w: figs.append(fig('Weight', 'Unavailable', '', 'Needed for weight-based estimates'))
+    model_weight = inputs.get('weight', {})
+    public_weight = k.get('weight', {})
+    weight_note = ''
+    if public_weight.get('value', 0) > 0 and model_weight.get('value', 0) > 0:
+        a, b = public_weight['value'], model_weight['value']
+        if abs(a - b) >= max(10, 0.005 * a):
+            published_note = h(public_weight.get('basis') or 'published specification')
+            model_note = h(model_weight.get('basis') or model_weight.get('evidence') or 'recorded input')
+            weight_note = (f'<p class="sg-note sg-weight-basis"><strong>Weight basis.</strong> The specification lists '
+                           f'<span data-q="weight" data-v="{a}">{round(a):,} lb</span> ({published_note}). '
+                           f'The ESS baseline model uses <span data-q="weight" data-v="{b}">{round(b):,} lb</span> '
+                           f'({model_note}). <a href="#model-inputs">See model inputs</a>.</p>')
     if inputs.get('gears'): figs.append(fig('Transmission', f'{len(inputs["gears"]["value"])}-speed', 'manual' if inputs.get('transmission', {}).get('value') == 'manual' else '', f'overdrive {inputs["gears"]["value"][-1]:g}' if inputs['gears']['value'][-1] < 1 else ''))
     if inputs.get('finalDrive'): figs.append(fig('Axle ratio', f'{inputs["finalDrive"]["value"]:.2f}', ':1', short(inputs['finalDrive'].get('basis')) if inputs['finalDrive']['evidence'] == 'estimate' else '', inputs['finalDrive']['evidence']))
 
@@ -157,7 +170,7 @@ def render(page, r, private):
 <a class="ess-skip" href="#main">Skip to content</a>
 {header}
 <main class="page sg-page" id="main">
-<nav class="sg-crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Vehicle specifications</a></nav>
+<nav class="sg-crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Vehicle specifications</a> / <span aria-current="page">{h(name)}</span></nav>
 <section class="sg-hero" aria-labelledby="sg-title"><div class="sg-hero-copy">
 <div class="kicker">Vehicle specification · {h(ident.get("category") or "")}</div>
 <h1 id="sg-title">{h(name)}</h1>
@@ -166,6 +179,7 @@ def render(page, r, private):
 <div class="action-row">{('<a class="btn primary" href="#explore">Explore this car</a>' if runs else '')}<a class="btn secondary" href="#specifications">Specifications</a></div>
 </div>
 <dl class="sg-figs" aria-label="Key figures">{"".join(figs)}</dl></section>
+{weight_note}
 {(f'<p class="sg-private note">Private review build. Model results are ESS estimates and labeled as such; nothing on this page is published.</p>' if private else '')}
 {explore}
 <section class="section sg-specs" id="specifications" aria-labelledby="specs-h">

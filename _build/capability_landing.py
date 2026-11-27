@@ -38,7 +38,7 @@ def split_section(key, title, intro, art, items):
             f'<div class="ess-band-art">{drawing(art, "../")}</div></div>{links(items)}</section>')
 
 def improve():
-    replays = "".join(feature(title, desc, f"replay/?{params}#{key}", key, "../", lazy=i>=3)
+    replays = "".join(feature(title, desc, f"replay/?{params.replace('car=', 'example=', 1)}#{key}", key, "../", lazy=i>=3)
                       for i, (key, title, desc, params) in enumerate(REPLAYS))
     return f'''<main class="page ess-capabilities">
   <header class="ess-section-intro">

@@ -7,7 +7,7 @@ import { loadStore, saveStore, upsert, remove, newProject, newObjective, cleanPr
 import { baseline, crossEffects, resolveChange, replayHref, METRICS, METRIC_KEYS } from './effects.mjs';
 import { EXPERIMENTS } from '../replay/runs.mjs';
 import { componentExamplesFor } from '../../engine/component-reference.mjs';
-import { getActive, getGarage, useConfig, shareResult } from '../configuration.mjs';
+import { getActive, getGarage, useConfig, shareResult, readFragment } from '../configuration.mjs';
 import { newSetup, resolve } from '../models.mjs';
 import { vehicles } from '../vehicles.mjs';
 import { setupName } from '../matchup.mjs';
@@ -20,9 +20,12 @@ const root = document.querySelector('[data-ess-plan]');
 const query = new URLSearchParams(location.search);
 const requested = query.get('project');
 const garageEntry = getGarage().find(g => g.key === query.get('garage'));
+const incomingId = query.get('car');
+const carried = incomingId ? readFragment(location.hash).state : null;
+const carriedSetup = carried?.a?.id === incomingId ? { setup: carried.a, mode: carried.aMode } : {};
 const incoming = garageEntry ? cleanVehicle({
   id: garageEntry.setup.id, setup: garageEntry.setup, mode: garageEntry.mode, garageKey: garageEntry.key,
-}) : cleanVehicle({ id: query.get('car') });
+}) : cleanVehicle({ id: incomingId, ...carriedSetup });
 const S = { store: loadStore(), open: null, step: null, shared: decodePlan(location.hash),
   status: '', fresh: !!incoming, transient: false,
   // Exploration: an objective's model result before anything is saved. Nothing here writes storage or the active car.
