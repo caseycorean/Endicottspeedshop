@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { newSetup, resolve, engineSwapMass } from '../../experience/models.mjs';
+import { cleanSetup, newSetup, resolve, engineSwapMass, presets } from '../../experience/models.mjs';
 import { swapMassLine } from '../../experience/drivetrain-view.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -75,4 +75,14 @@ test('generated pages and the Lab carry the shared skin and approved entrances',
     assert.match(improve, new RegExp('replay/[^"]*#' + mode));
   }
   assert.match(readFileSync(new URL('experience/index.html', root), 'utf8'), /href="#performance" data-view="performance"/);
+});
+
+test('legacy driveline changes remain readable without advertising an owner-specific preset', () => {
+  const setup = { ...newSetup('firebird'), parts: [
+    { label: 'Existing swap record', preset: 'driveline', oldWeight: 650, newWeight: 590, oldX: 18, newX: 18 },
+  ] };
+  assert.equal(presets.driveline, undefined);
+  const restored = cleanSetup(setup);
+  assert.equal(restored.parts[0].preset, 'driveline');
+  assert.equal(Math.round(resolve(restored).weight - resolve(newSetup('firebird')).weight), -60);
 });
