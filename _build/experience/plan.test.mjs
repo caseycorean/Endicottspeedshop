@@ -112,3 +112,53 @@ test('an original Garage configuration keeps owner-entered baseline inputs in Pl
   assert.equal(decoded.lanes[0].setup.base.weight, 3500);
   assert.equal(decoded.lanes[1].change.weight, -200);
 });
+
+// ------------------------------------------------------------------ Claude 26 Nov: expectation → prediction → measurement
+import { predictionFrom, compareLoop, signature, accomplishments, suggestion, progress, LOOP_METRIC } from '../../experience/plan/outcomes.mjs';
+
+test('prediction is a frozen snapshot of the shared model, attributable to its configuration', () => {
+  const v = { id: 'firebird' };
+  const change = resolveChange({ weight: -200 }, v);
+  const pr = predictionFrom('weight', v, change, crossEffects(v, change), { vname: '1977 Firebird Trans Am', label: '200 lb lighter', on: '2026-11-26' });
+  assert.equal(pr.metric, 'accelerate');
+  assert.equal(Number(pr.before.toFixed(2)), 16.65); assert.equal(Number(pr.after.toFixed(2)), 16.47);
+  assert.equal(pr.sig, signature(v)); assert.deepEqual(pr.change, { weight: -200 });
+  // round trip through the store and the share codec keeps it unchanged
+  const p = cleanProject({ vehicle: v, objectives: [{ key: 'weight', prediction: pr }] });
+  assert.deepEqual(p.objectives[0].prediction, pr);
+  assert.deepEqual(decodePlan('#' + encodePlan(p)).objectives[0].prediction, pr);
+  // a prediction for the wrong metric or impossible values is dropped
+  assert.equal(cleanProject({ objectives: [{ key: 'weight', prediction: { ...pr, metric: 'brake' } }] }).objectives[0].prediction, undefined);
+  assert.equal(cleanProject({ objectives: [{ key: 'weight', prediction: { ...pr, after: 9999 } }] }).objectives[0].prediction, undefined);
+});
+
+test('loop comparison only compares like with like', () => {
+  const v = { id: 'firebird' }, sig = signature(v);
+  const prediction = { metric: 'accelerate', before: 16.65, after: 16.47, vehicle: v, sig };
+  const base = { key: 'weight', prediction, blockers: [], done: {} };
+  const std = { metric: 'accelerate', before: 16.9, after: 16.7, method: 'standard', sig };
+  let c = compareLoop({ ...base, measurement: std }, sig);
+  assert.equal(c.measured.kind, 'compare'); assert.equal(c.measured.basis, 'change');
+  assert.ok(Math.abs(c.measured.measured - -0.2) < 1e-9 && Math.abs(c.measured.predicted - -0.18) < 1e-9);
+  assert.equal(compareLoop({ ...base, measurement: { ...std, before: undefined } }, sig).measured.basis, 'value');
+  assert.equal(compareLoop({ ...base, measurement: { ...std, method: 'other' } }, sig).measured.kind, 'different-basis');
+  const other = signature({ id: 'miata' });
+  assert.equal(compareLoop({ ...base, measurement: { ...std, sig: other } }, sig).measured.kind, 'different-config');
+  assert.equal(compareLoop(base, other).configChanged, true, 'a later car change is flagged, never rewritten');
+  c = compareLoop({ ...base, expectation: { metric: 'accelerate', value: 16.2, afterReveal: false } }, sig);
+  assert.equal(c.expected.verdict, 'more optimistic');
+});
+
+test('progress is accomplishments, not ticked steps; Garage summary unchanged', () => {
+  const o = cleanProject({ objectives: [{ key: 'handling', done: { question: true, learn: true } }] }).objectives[0];
+  assert.deepEqual(accomplishments(o), [], 'reading the question or the lesson is not an accomplishment');
+  assert.equal(suggestion(o, { hasCar: false, modeled: true }).view, 'car');
+  assert.equal(suggestion(o, { hasCar: true, modeled: true }).view, 'experiment');
+  const done = cleanProject({ objectives: [{ key: 'handling', approach: 'setup', done: { approaches: true, decision: true }, decisionNote: 'Tires first',
+    measurement: { metric: 'corner', after: 0.86, method: 'standard' } }] });
+  assert.deepEqual(accomplishments(done.objectives[0]).map(a => a.key), ['approach', 'decision', 'measured']);
+  assert.equal(progress(done).measured, 1);
+  assert.deepEqual(Object.keys(summary(done)), ['objectives', 'decisions', 'measured', 'blockers', 'activities']);
+  for (const k of Object.keys(LOOP_METRIC)) assert.ok(OBJECTIVES[k].experiment, k);
+  for (const k of OBJECTIVE_KEYS) assert.ok(OBJECTIVES[k].checklist?.length >= 3, k);
+});
