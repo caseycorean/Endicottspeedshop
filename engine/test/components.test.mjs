@@ -25,7 +25,7 @@ test('tire sizes: metric, LT, flotation and letter series', () => {
 
 test('every library gearbox is well-formed and sourced', () => {
   for (const [id, t] of Object.entries(transmissions)) {
-    assert.ok(['manual', 'automatic'].includes(t.type), id);
+    assert.ok(['manual', 'automatic', 'dual-clutch'].includes(t.type), id);
     assert.ok(t.gears.length >= 2 && t.gears.every((g, i) => i === 0 || g <= t.gears[i - 1]), `${id} ratios descend`);
     assert.ok(t.sources?.length, `${id} has a source`);
     assert.ok(['manufacturer', 'published'].includes(t.evidence), id);
