@@ -17,7 +17,7 @@ SECTIONS = (
     )),
     ("Plan", "plan/", ()),
     ("Learn", "learn/", ()),
-    ("My Garage", "experience/#garage", ()),
+    ("My Garage", "experience/?view=garage#garage", ()),
 )
 
 SECONDARY = (

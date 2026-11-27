@@ -67,7 +67,7 @@ test('generated pages and the Lab carry the shared skin and approved entrances',
   const home = readFileSync(new URL('index.html', root), 'utf8');
   assert.equal((home.match(/class="ess-intent"/g) ?? []).length, 4);
   assert.equal((home.match(/data-showcase=/g) ?? []).length, 2);
-  assert.match(home, />Improve<.*>Compare<.*>Plan<.*>Learn</s);
+  assert.match(home, />Test a change<.*>Compare<.*>Plan<.*>Learn</s);
   assert.doesNotMatch(home, /home-index-search/);
   const improve = readFileSync(new URL("improve/index.html", root), "utf8");
   assert.match(improve, /<h1>Test<\/h1>/);

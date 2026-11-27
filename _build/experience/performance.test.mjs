@@ -12,7 +12,7 @@ test('default tire class equals the vehicle grip input, so the page matches Comp
     const v = resolve(newSetup(id));
     assert.equal(matchedClass(v), cls);
     const m = perfModel(newSetup(id), perf());
-    assert.equal(m.accel.et, straightLine(v).finish.t, id); // same μ → identical to the Compare run
+    assert.equal(m.accel.et, straightLine(v).magazine.et, id); // same μ → identical to the Compare run
     assert.equal(m.base.et, m.accel.et);
   }
 });
@@ -32,8 +32,8 @@ test('tire and surface change the run only through the friction cap, with a low/
   const v = resolve(setup);
   const m = perfModel(setup, perf({ tire: 'maxSummer', surface: 'wetAsphalt' }));
   const f = frictionFor({ tire: 'maxSummer', surface: 'wetAsphalt' });
-  assert.equal(m.accel.et, straightLine(v, { mu: f.typical }).finish.t);
-  assert.deepEqual(m.accel.etRange, [straightLine(v, { mu: f.high }).finish.t, straightLine(v, { mu: f.low }).finish.t]);
+  assert.equal(m.accel.et, straightLine(v, { mu: f.typical }).magazine.et);
+  assert.deepEqual(m.accel.etRange, [straightLine(v, { mu: f.high }).magazine.et, straightLine(v, { mu: f.low }).magazine.et]);
   assert.ok(m.accel.et > m.base.et, 'wet is slower than dry');
 });
 

@@ -3,7 +3,7 @@ from html import escape
 from capability_landing import MATCHUP, MUSCLE_MATCHUP, feature
 
 INTENTS = (
-    ("Improve", "See what a change could do.", "improve/"),
+    ("Test a change", "See what it could do.", "improve/"),
     ("Compare", "Find and compare real cars.", "vehicles/"),
     ("Plan", "Set an objective and decide what to change.", "plan/"),
     ("Learn", "Find out why it works.", "learn/"),

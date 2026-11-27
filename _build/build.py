@@ -14,7 +14,7 @@ GA_TAGS = """<script async src="https://www.googletagmanager.com/gtag/js?id=G-GG
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GGJVMS8CZD',{page_location:location.origin+location.pathname,page_referrer:document.referrer?new URL(document.referrer).origin:''});</script>"""
 GA = GA_TAGS if os.environ.get("ESS_PRIVATE_REVIEW") != "1" else ""
 SITE = "https://endicottspeedshop.com/"
-URLS = ["weight-distribution-calculator/"]  # hand-made page, not generated here (experience/ is noindex: kept out of the sitemap, R13)
+URLS = ["weight-distribution-calculator/", "replay/"]  # hand-made page, not generated here (experience/ is noindex: kept out of the sitemap, R13)
 
 def share_tags(title, desc, url):
     """Link-preview tags (Facebook, iMessage, forums, X) so a shared link shows the logo, title and summary."""

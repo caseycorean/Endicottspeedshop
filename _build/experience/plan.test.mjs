@@ -121,7 +121,8 @@ test('prediction is a frozen snapshot of the shared model, attributable to its c
   const change = resolveChange({ weight: -200 }, v);
   const pr = predictionFrom('weight', v, change, crossEffects(v, change), { vname: '1977 Firebird Trans Am', label: '200 lb lighter', on: '2026-11-26' });
   assert.equal(pr.metric, 'accelerate');
-  assert.equal(Number(pr.before.toFixed(2)), 16.65); assert.equal(Number(pr.after.toFixed(2)), 16.47);
+  assert.equal(Number(pr.before.toFixed(2)), 16.27); assert.equal(Number(pr.after.toFixed(2)), 16.08);
+  assert.equal(pr.clock, 'timeslip');
   assert.equal(pr.sig, signature(v)); assert.deepEqual(pr.change, { weight: -200 });
   // round trip through the store and the share codec keeps it unchanged
   const p = cleanProject({ vehicle: v, objectives: [{ key: 'weight', prediction: pr }] });
