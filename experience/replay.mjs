@@ -13,6 +13,9 @@ export function replayFrame(entries, time) {
   return samples.map(s => ({...s, gap: ahead - s.x}));
 }
 
+/** Top-view car symbol (shared with the graphical simulations, experience/replay/stage.mjs). */
+export function drawCar(ctx, x, y, angle, color, mph, scale = 1) { car(ctx, x, y, angle, color, mph, scale); }
+
 function car(ctx, x, y, angle, color, mph, scale = 1) {
   ctx.save();
   ctx.translate(x, y);

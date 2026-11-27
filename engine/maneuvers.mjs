@@ -241,6 +241,12 @@ export function runPath(v0, segments, o = {}) {
 }
 
 // Presets: original synthetic layouts (not real circuits). Lengths and radii are typical of autocross/track corners.
+// `turn` (left/right) is drawing metadata only: runPath's curvature is unsigned (engine/path-geometry.mjs uses it).
+/** Braking into a corner: 700 ft approach, 120 ft entry spiral, 45° arc (Simulations tab 4 and the replay). */
+export const entrySegments = (radiusFt, deg = 45) => [{ type: 'straight', ft: 700 }, { type: 'spiral', ft: 120, fromRadiusFt: null, toRadiusFt: radiusFt }, { type: 'arc', radiusFt, deg }];
+/** Powering out: from the apex (20° of arc) the corner opens over 300 ft, then a 600 ft straight. */
+export const exitSegments = radiusFt => [{ type: 'arc', radiusFt, deg: 20 }, { type: 'spiral', ft: 300, fromRadiusFt: radiusFt, toRadiusFt: null }, { type: 'straight', ft: 600 }];
+
 export const MANEUVERS = {
   corner90: { label: '90° corner', note: 'Brake from a straight, turn in, hold a 100 ft radius, unwind and power out.', startMph: 70,
     segments: [{ type: 'straight', ft: 500 }, { type: 'spiral', ft: 60, fromRadiusFt: null, toRadiusFt: 100 }, { type: 'arc', radiusFt: 100, deg: 56 },
@@ -252,8 +258,8 @@ export const MANEUVERS = {
     segments: [{ type: 'straight', ft: 400 }, { type: 'spiral', ft: 120, fromRadiusFt: null, toRadiusFt: 400 }, { type: 'arc', radiusFt: 400, deg: 103 },
       { type: 'spiral', ft: 120, fromRadiusFt: 400, toRadiusFt: null }, { type: 'straight', ft: 600 }] },
   esses: { label: 'S-curve', note: 'Left then right on 150 ft radii. Quasi-steady: the change of direction itself (yaw response) is not modelled.', startMph: 60,
-    segments: [{ type: 'straight', ft: 400 }, { type: 'spiral', ft: 50, fromRadiusFt: null, toRadiusFt: 150 }, { type: 'arc', radiusFt: 150, deg: 40 },
-      { type: 'spiral', ft: 100, fromRadiusFt: 150, toRadiusFt: null }, { type: 'arc', radiusFt: 150, deg: 40 }, { type: 'spiral', ft: 50, fromRadiusFt: 150, toRadiusFt: null }, { type: 'straight', ft: 600 }] },
+    segments: [{ type: 'straight', ft: 400 }, { type: 'spiral', ft: 50, fromRadiusFt: null, toRadiusFt: 150 }, { type: 'arc', radiusFt: 150, deg: 40, turn: 'left' },
+      { type: 'spiral', ft: 100, fromRadiusFt: 150, toRadiusFt: null }, { type: 'arc', radiusFt: 150, deg: 40, turn: 'right' }, { type: 'spiral', ft: 50, fromRadiusFt: 150, toRadiusFt: null }, { type: 'straight', ft: 600 }] },
   exit: { label: 'Corner exit under power', note: 'From the apex of a 75 ft radius: the corner opens over 300 ft, then a 600 ft straight. Traction and the differential matter here.', startMph: null,
     segments: [{ type: 'arc', radiusFt: 75, deg: 20 }, { type: 'spiral', ft: 300, fromRadiusFt: 75, toRadiusFt: null }, { type: 'straight', ft: 600 }] },
   entry: { label: 'Braking into a corner', note: 'From 80 mph, brake and turn into a 150 ft radius. Compare trail braking with braking only in a straight line.', startMph: 80,

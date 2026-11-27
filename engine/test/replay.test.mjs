@@ -1,0 +1,105 @@
+// Graphical simulations: the replay must be the model. Claude, 26 Nov 2026.
+// For every experiment and preset, on several cars: the replay ends at the model's time and distance, distance never
+// runs backwards, speeds match the trace, and the drawn road is the road the path solver used (length, turns, S-curve
+// direction). Run: node --test engine/test/replay.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildPath, pathLength, circleSegments, turnSigns } from '../path-geometry.mjs';
+import { MANEUVERS, runPath, entrySegments, exitSegments, accelerationProfile, brakeBetween, steadyCorner, MPH } from '../maneuvers.mjs';
+import { EXPERIMENTS, EXPERIMENT_KEYS, runLane, sampleAt, road, laneVehicle, summarize, replayDuration, NO_CHANGE } from '../../experience/replay/runs.mjs';
+import { encodeState, decodeState } from '../../experience/replay/share-state.mjs';
+
+const cars = ['camaro', 'mustang', 'corvette', 'miata', 'fiero'];
+const deg = r => r * 180 / Math.PI;
+
+test('road geometry: same length as the path solver, turns as designed', () => {
+  const expected = { corner90: 90, hairpin: 180, sweeper: 120, esses: 19, entry: 68, exit: 135 };
+  const all = { ...Object.fromEntries(Object.entries(MANEUVERS).map(([k, m]) => [k, m.segments])) };
+  for (const [k, segs] of Object.entries(all)) {
+    const p = buildPath(segs);
+    assert.ok(Math.abs(p.length - pathLength(segs)) < 1e-6, `${k} length`);
+    const run = runPath(laneVehicle({ id: 'camaro' }), segs, { startMph: 60 });
+    assert.ok(Math.abs(run.lengthFt - p.length) < 1e-6, `${k}: runPath length ${run.lengthFt} vs road ${p.length}`);
+    assert.ok(Math.abs(deg(p.points.at(-1).heading) - expected[k]) < 1, `${k} heading ${deg(p.points.at(-1).heading)}`);
+  }
+  const c = buildPath(circleSegments(100));
+  assert.ok(Math.hypot(c.points.at(-1).x, c.points.at(-1).y) < 0.01, 'circle closes');
+  assert.ok(Math.abs(c.length - 2 * Math.PI * 100) < 1e-6);
+});
+
+test('S-curve: turns left, then right (signed direction), as the preset says', () => {
+  const segs = MANEUVERS.esses.segments, p = buildPath(segs), signs = turnSigns(segs);
+  assert.deepEqual(signs, [0, 1, 1, 1, -1, -1, 0]);
+  const at = i => p.points.filter(q => q.seg === i).at(-1).heading;
+  assert.ok(at(3) > at(0) + 0.5, 'heading rises through the left-hand part');
+  assert.ok(at(5) < at(3) - 0.5, 'heading falls through the right-hand part');
+  // curvature signs on the drawn road
+  assert.ok(p.points.filter(q => q.seg === 2).every(q => q.k > 0));
+  assert.ok(p.points.filter(q => q.seg === 4).every(q => q.k < 0));
+  // every other preset is one-directional
+  for (const k of ['corner90', 'hairpin', 'sweeper']) assert.ok(turnSigns(MANEUVERS[k].segments).every(x => x >= 0));
+});
+
+test('replay ends at the model time and distance for every experiment, preset and car', () => {
+  for (const key of EXPERIMENT_KEYS) {
+    for (const [value] of EXPERIMENTS[key].presets) {
+      const params = { ...EXPERIMENTS[key].params, ...(key === 'accelerate' ? { ft: value } : key === 'brake' ? { from: value } : key === 'corner' ? { radius: value } : key === 'entry' ? { mph: value } : key === 'exit' ? { radius: value } : { key: value }) };
+      for (const id of cars) {
+        const run = runLane(key, params, { id, change: NO_CHANGE });
+        if (!run.ok) continue;
+        const end = sampleAt(run, run.time);
+        assert.ok(Math.abs(end.s - run.distance) < 0.5, `${key} ${value} ${id}: ends at ${end.s} ft, model ${run.distance}`);
+        // monotonic distance, finite speeds
+        let last = -1;
+        for (let t = 0; t <= run.time; t += run.time / 200) {
+          const q = sampleAt(run, t);
+          assert.ok(q.s >= last - 1e-6 && Number.isFinite(q.mph), `${key} ${id} t=${t}`);
+          last = q.s;
+        }
+        // independent model call agrees with the replay figure
+        const v = laneVehicle({ id });
+        if (key === 'accelerate') assert.ok(Math.abs(accelerationProfile(v, { distanceFt: params.ft }).distance.t - run.time) < 1e-9);
+        if (key === 'brake') assert.ok(Math.abs(brakeBetween(v, params.from, 0, { convention: 'roadTest', abs: true }).distance - run.distance) < 1e-9);
+        if (key === 'corner') assert.ok(Math.abs(steadyCorner(v, { radiusFt: params.radius }).mph * MPH * run.time - 2 * Math.PI * params.radius) < 1e-6);
+        if (key === 'entry') assert.ok(Math.abs(runPath(v, entrySegments(params.radius), { startMph: params.mph, vmaxMph: params.mph }).time - run.time) < 1e-9);
+        if (key === 'exit') assert.ok(Math.abs(runPath(v, exitSegments(params.radius), {}).time - run.time) < 1e-9);
+      }
+    }
+  }
+});
+
+test('replay position matches the trace between samples (speed consistent within 1 mph, distance within 1 ft)', () => {
+  const run = runLane('accelerate', { ft: 1320 }, { id: 'camaro', change: NO_CHANGE });
+  const tr = accelerationProfile(laneVehicle({ id: 'camaro' }), { distanceFt: 1320 }).trace;
+  for (const q of tr.filter((_, i) => i % 7 === 3 && _.x < 1300)) {
+    const r = sampleAt(run, q.t);
+    assert.ok(Math.abs(r.s - q.x) < 1 && Math.abs(r.mph - q.speed / MPH) < 1, `t=${q.t}`);
+  }
+  const path = runLane('sequence', { key: 'hairpin' }, { id: 'corvette', change: NO_CHANGE });
+  for (let i = 5; i < path.samples.length; i += 37) {
+    const q = path.samples[i], r = sampleAt(path, q.t);
+    assert.ok(Math.abs(r.s - q.s) < 0.01, 'path sample');
+  }
+});
+
+test('changes act through the model, and the summary names the winner', () => {
+  const lanes = [{ id: 'camaro', change: NO_CHANGE }, { id: 'camaro', change: { ...NO_CHANGE, tire: 'track200' } }];
+  const runs = lanes.map(l => runLane('brake', { from: 60 }, l));
+  assert.ok(runs[1].distance < runs[0].distance, 'stickier tires stop shorter');
+  const s = summarize('brake', { from: 60 }, lanes, runs);
+  assert.match(s.headline, /stops \d+ ft shorter/);
+  assert.match(s.headline, /track tire/);
+  assert.equal(replayDuration(runs), Math.max(runs[0].time, runs[1].time));
+  const tech = [{ id: 'mustang', technique: 'trail' }, { id: 'mustang', technique: 'straight' }].map(l => runLane('entry', { mph: 80, radius: 150 }, l));
+  assert.ok(tech[0].time < tech[1].time, 'trail braking is quicker in the model');
+});
+
+test('share state round-trips and rejects junk without throwing', () => {
+  const st = { x: 'sequence', p: { key: 'esses' }, lanes: [{ id: 'camaro', change: { ...NO_CHANGE, power: 20 } }, { id: 'mustang', change: NO_CHANGE, diff: 'lsd' }] };
+  const back = decodeState(encodeState(st));
+  assert.equal(back.x, 'sequence'); assert.equal(back.p.key, 'esses'); assert.equal(back.lanes[0].change.power, 20); assert.equal(back.lanes[1].diff, 'lsd');
+  for (const junk of ['', 'r=%%%', 'r=e30', 'r=' + Buffer.from('{"x":"nope","lanes":[{"id":"zzz"}]}').toString('base64url')]) assert.equal(decodeState(junk), null);
+  // values are clamped to the experiment's ranges
+  const wild = decodeState(encodeState({ x: 'brake', p: { from: 9999 }, lanes: [{ id: 'camaro', change: { weight: 1e6, power: -500 } }] }));
+  assert.ok(wild.p.from <= 200 && wild.lanes[0].change.weight <= 2000 && wild.lanes[0].change.power >= -50);
+});

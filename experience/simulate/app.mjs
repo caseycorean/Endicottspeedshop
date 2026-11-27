@@ -1,7 +1,7 @@
 // ESS Test → Simulations. One page, six progressive maneuvers on the shared engine (engine/maneuvers.mjs).
 // Each result compares the car as it is (stock or the visitor's active configuration) with one change the visitor
 // tries. Results are ESS model estimates (quasi-steady), labelled as such; published tests are shown beside them.
-import { accelerationProfile, brakeBetween, BRAKING_CONVENTIONS, steadyCorner, runPath, MANEUVERS, DIFFS, rollDefaults, brakeAvailable, MPH } from '../../engine/maneuvers.mjs';
+import { accelerationProfile, brakeBetween, BRAKING_CONVENTIONS, steadyCorner, runPath, MANEUVERS, DIFFS, rollDefaults, brakeAvailable, MPH, entrySegments, exitSegments } from '../../engine/maneuvers.mjs';
 import { tireGrip } from '../../engine/acceleration.mjs';
 import { vehicles, browseIds } from '../vehicles.mjs';
 import { missingFor, missingText } from '../readiness.mjs';
@@ -157,11 +157,12 @@ function corner(v0, v1) {
 }
 
 // ---------------------------------------------------------------- 4 · brake into a corner (friction ellipse)
-const entrySegs = (radius, deg = 45) => [{ type: 'straight', ft: 700 }, { type: 'spiral', ft: 120, fromRadiusFt: null, toRadiusFt: radius }, { type: 'arc', radiusFt: radius, deg }];
+const entrySegs = entrySegments;
 function entry(v0, v1) {
   const e = S.ent, segs = entrySegs(e.radius), opt = pathOpts();
-  const trail = runPath(v0, segs, { startMph: e.mph, ...opt }), straight = runPath(v0, segs, { startMph: e.mph, ...opt, trailBraking: false });
-  const mod = anyChange() ? runPath(v1, segs, { startMph: e.mph, ...pathOpts(true) }) : null;
+  // hold the approach speed down the straight (vmaxMph), so 'arrive at' means the speed at the brake point
+  const trail = runPath(v0, segs, { startMph: e.mph, vmaxMph: e.mph, ...opt }), straight = runPath(v0, segs, { startMph: e.mph, vmaxMph: e.mph, ...opt, trailBraking: false });
+  const mod = anyChange() ? runPath(v1, segs, { startMph: e.mph, vmaxMph: e.mph, ...pathOpts(true) }) : null;
   const zone = r => r.brakingZones[0];
   const turnIn = 700;
   const ell = gg(v0, trail);
@@ -192,7 +193,7 @@ function gg(v, run) {
 }
 
 // ---------------------------------------------------------------- 5 · power out (differentials)
-const exitSegs = radius => [{ type: 'arc', radiusFt: radius, deg: 20 }, { type: 'spiral', ft: 300, fromRadiusFt: radius, toRadiusFt: null }, { type: 'straight', ft: 600 }];
+const exitSegs = exitSegments;
 function exit(v0, v1) {
   const x = S.ext, segs = exitSegs(x.radius), base = { ...pathOpts(), diff: undefined };
   const runs = Object.keys(DIFFS).map(k => [k, runPath(v0, segs, { ...base, diff: k })]);
