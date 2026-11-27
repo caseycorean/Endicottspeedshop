@@ -53,3 +53,9 @@ Progress is the list of completed steps and decisions (`completed()`, `stage()`,
 - **Progress** is accomplishments (`accomplishments()`, `progress()`): prediction saved, expectation recorded, approach chosen, decision recorded, result measured, open questions. Question/Learn/Experiment/Components no longer have checkboxes. Old `done` flags are kept in stored records but no longer count.
 - **Garage unchanged.** `summary()`, `projectsForVehicle()`, `planHref()` and the `?project=` deep link behave as before. Plan still never writes `ess.garage.v1`. After a measurement, the owner is pointed to My Garage to update the car's setup themselves. Recording completed modifications into Garage history with explicit confirmation is future work.
 - The share codec carries the new fields. A recipient sees them read-only and can save a copy.
+
+## Comparison-basis correction (Claude, November 26, after Work QA)
+- `expectation` is now `{ metric, gain, on, afterReveal, note }`: the expected improvement (positive = quicker, shorter or more grip). Earlier absolute `value` entries are kept and shown, but never compared.
+- `measurement.method` is a timing or test convention: quarter mile `standstill` | `timeslip` | `other`; stop and skidpad `standard` | `other`. The earlier quarter-mile `standard` ("timeslip or timing gear") is ambiguous and is read as `other`.
+- New `sameConditions`, `sameChange`, `sameConfig` booleans. They default to false (not confirmed).
+- `compareLoop` gives a numeric finding only for: the model's convention (`MODEL_TIMING`: standstill quarter mile, 60–0 stop, steady 200 ft circle); a measured before and after; the same configuration signature; and all three confirmations. It compares the measured improvement with the predicted improvement, never absolute values. Otherwise it returns `{ kind: 'shown', reasons }`, and the page lists those reasons (`NOT_COMPARED`).

@@ -132,21 +132,33 @@ test('prediction is a frozen snapshot of the shared model, attributable to its c
   assert.equal(cleanProject({ objectives: [{ key: 'weight', prediction: { ...pr, after: 9999 } }] }).objectives[0].prediction, undefined);
 });
 
-test('loop comparison only compares like with like', () => {
+test('loop comparison only compares like with like, and only when confirmed', () => {
   const v = { id: 'firebird' }, sig = signature(v);
   const prediction = { metric: 'accelerate', before: 16.65, after: 16.47, vehicle: v, sig };
   const base = { key: 'weight', prediction, blockers: [], done: {} };
-  const std = { metric: 'accelerate', before: 16.9, after: 16.7, method: 'standard', sig };
-  let c = compareLoop({ ...base, measurement: std }, sig);
-  assert.equal(c.measured.kind, 'compare'); assert.equal(c.measured.basis, 'change');
-  assert.ok(Math.abs(c.measured.measured - -0.2) < 1e-9 && Math.abs(c.measured.predicted - -0.18) < 1e-9);
-  assert.equal(compareLoop({ ...base, measurement: { ...std, before: undefined } }, sig).measured.basis, 'value');
-  assert.equal(compareLoop({ ...base, measurement: { ...std, method: 'other' } }, sig).measured.kind, 'different-basis');
-  const other = signature({ id: 'miata' });
-  assert.equal(compareLoop({ ...base, measurement: { ...std, sig: other } }, sig).measured.kind, 'different-config');
-  assert.equal(compareLoop(base, other).configChanged, true, 'a later car change is flagged, never rewritten');
-  c = compareLoop({ ...base, expectation: { metric: 'accelerate', value: 16.2, afterReveal: false } }, sig);
-  assert.equal(c.expected.verdict, 'more optimistic');
+  const ok = { metric: 'accelerate', before: 16.9, after: 16.7, method: 'standstill', sameConditions: true, sameChange: true, sameConfig: true, sig };
+  let c = compareLoop({ ...base, measurement: ok }, sig);
+  assert.equal(c.measured.kind, 'compare');
+  assert.ok(Math.abs(c.measured.measured - 0.2) < 1e-9 && Math.abs(c.measured.predicted - 0.18) < 1e-9, 'improvements, positive = quicker');
+  const reasons = m => compareLoop({ ...base, measurement: { ...ok, ...m } }, sig).measured.reasons;
+  // Work QA 26 Nov: different tires/surface with a "standard" method must not produce a numeric verdict.
+  assert.deepEqual(reasons({ sameConditions: false, conditions: 'dry before, wet after, different tire' }), ['conditions']);
+  assert.deepEqual(reasons({ method: 'timeslip' }), ['timing'], 'a timeslip (rollout) is not the model’s standstill clock');
+  assert.deepEqual(reasons({ method: 'other' }), ['timing-unknown']);
+  assert.deepEqual(reasons({ before: undefined }), ['before'], 'no absolute after-vs-predicted claims');
+  assert.deepEqual(reasons({ sameChange: false }), ['change']);
+  assert.deepEqual(reasons({ sameConfig: false }), ['config']);
+  assert.deepEqual(reasons({ sig: signature({ id: 'miata' }) }), ['config-differs']);
+  // defaults are "not confirmed": a bare record never compares
+  const bare = cleanProject({ objectives: [{ key: 'weight', measurement: { metric: 'accelerate', before: 16.9, after: 16.7 } }] }).objectives[0].measurement;
+  assert.deepEqual([bare.method, bare.sameConditions, bare.sameChange, bare.sameConfig], ['other', false, false, false]);
+  // the earlier quarter-mile 'standard' ("timeslip or timing gear") is ambiguous and becomes unknown
+  assert.equal(cleanProject({ objectives: [{ key: 'weight', measurement: { metric: 'accelerate', after: 16.7, method: 'standard' } }] }).objectives[0].measurement.method, 'other');
+  assert.equal(compareLoop(base, signature({ id: 'miata' })).configChanged, true, 'a later car change is flagged, never rewritten');
+  // expectation is an expected improvement, compared with the predicted improvement
+  c = compareLoop({ ...base, expectation: { metric: 'accelerate', gain: 0.3, afterReveal: false } }, sig);
+  assert.ok(Math.abs(c.expected.expected - 0.3) < 1e-9 && Math.abs(c.expected.predicted - 0.18) < 1e-9);
+  assert.equal(compareLoop({ ...base, expectation: { metric: 'accelerate', value: 16.2 } }, sig).expected, null, 'old absolute entries are not compared');
 });
 
 test('progress is accomplishments, not ticked steps; Garage summary unchanged', () => {
