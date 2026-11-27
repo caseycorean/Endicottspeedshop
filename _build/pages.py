@@ -12,7 +12,7 @@ ARTICLES = [
 ]
 TOOLS = [
  ("tools/cg-builder/", "Balance & CG Builder", "New",
-  "Start from your scale numbers, add, remove or move parts, and watch front %, side-to-side balance and center of gravity move. Includes ESS-measured part weights."),
+  "Start from your scale numbers, add, remove or move parts, and watch front %, side-to-side balance and center of gravity move. Includes illustrative parts and positions."),
  ("weight-distribution-calculator/", "Weight Distribution Calculator", "Original",
   "The quick version: move or change components and see the front-to-rear balance change."),
  ("tools/load-transfer/", "Load Transfer Calculator", "New",

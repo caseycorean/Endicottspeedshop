@@ -12,7 +12,7 @@ What it does:
   * marks every page noindex,nofollow, writes robots.txt "Disallow: /" and no sitemap;
   * adds a fixed banner to every page: development preview, exact website commit, build time, link to the live site;
   * writes VERSION.json (commit, branch, build time) and .nojekyll;
-  * leaves out unapproved imagery (palouse-run.webp, awaiting owner approval) exactly as the private previews do.
+  * leaves out unapproved or unreferenced Palouse imagery.
 Nothing here changes the production build.
 """
 from pathlib import Path
@@ -20,7 +20,7 @@ import argparse, datetime, json, re, shutil, subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_TOP = {'.git', 'CNAME', 'sitemap.xml', 'robots.txt'}
-SKIP_FILES = {'palouse-run.webp'}
+SKIP_FILES = {'palouse-run.webp', 'palouse-pony.webp'}
 
 def git(*args):
     try:
