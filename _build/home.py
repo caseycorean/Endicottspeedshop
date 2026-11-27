@@ -4,9 +4,9 @@ from capability_landing import MATCHUP, MUSCLE_MATCHUP, feature
 
 INTENTS = (
     ("Test a change", "See what it could do.", "improve/"),
-    ("Compare", "Find and compare real cars.", "vehicles/"),
-    ("Plan", "Set an objective and decide what to change.", "plan/"),
-    ("Learn", "Find out why it works.", "learn/"),
+    ("Compare vehicles", "See two cars side by side.", "vehicles/compare/"),
+    ("Plan my build", "Set a goal and decide what to change.", "plan/"),
+    ("Learn the engineering", "Find out why it works.", "learn/"),
 )
 FEATURED = (
     ("Two Camaros, two generations", "Watch a 1991 Z28 and a 2002 SS launch on the modeled strip.", "replay/?car=camaro#accelerate", "accelerate", "Acceleration replay"),
@@ -26,10 +26,11 @@ DISCOVERY = (
 def showcase(identifier, title, items, rel, size=1):
     panels = ''.join(f'<div data-showcase-item>{feature(path=path, title=name, description=detail, art=art, rel=rel, label=label, lazy=index>0)}</div>'
                      for index, (name, detail, path, art, label) in enumerate(items))
+    pause = '<button data-showcase-pause type="button">Pause slides</button>' if size == 1 else ''
     return (f'<section data-showcase="{size}" class="ess-showcase" aria-labelledby="{identifier}">'
             f'<div class="ess-showcase-heading"><h2 id="{identifier}">{title}</h2>'
             f'<div data-showcase-controls hidden><button data-showcase-step="-1" type="button" aria-label="Previous {title.lower()}">‹</button>'
-            f'<button data-showcase-step="1" type="button" aria-label="Next {title.lower()}">›</button></div></div>'
+            f'<span data-showcase-position></span><button data-showcase-step="1" type="button" aria-label="Next {title.lower()}">›</button>{pause}</div></div>'
             f'<div class="ess-showcase-items">{panels}</div></section>')
 
 def homepage(rel=""):
@@ -39,13 +40,13 @@ def homepage(rel=""):
 <section class="ess-home-front" aria-label="Start with what you want to do">
   <div class="ess-home-intro">
     <p class="ess-overline">Measure. Test. Improve.</p>
-    <h1 id="home-title">See what <br>changes.</h1>
+    <h1 id="home-title">Your car.<br>Your experiment.</h1>
     <p class="ess-home-lede">Real vehicle specs and engineering tools for the car you have or the build you’re considering.</p>
-    <div class="ess-intents">{choices}</div>
+    <div class="ess-intents">{choices}<a href="{rel}experience/?view=garage#garage" class="ess-intent ess-home-garage"><strong>My Garage</strong><span>Return to your vehicle, plans and saved tests.</span></a></div>
   </div>
   {showcase('ess-featured','Featured experience',FEATURED,rel)}
 </section>
-<div class="ess-home-discovery">{showcase('ess-more','Worth a closer look',DISCOVERY,rel,3)}</div>
+<div class="ess-home-discovery">{showcase('ess-more','Explore more',DISCOVERY,rel,3)}</div>
 </main>"""
 
 def grip_entrance():

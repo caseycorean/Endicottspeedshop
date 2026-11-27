@@ -3,7 +3,7 @@ from site_navigation import SECTIONS, directory, primary_link, url
 from pathlib import Path
 import re
 
-ACTIVE = {"Explore": "Vehicles", "Vehicle Lab": "Test", "Improve": "Test",
+ACTIVE = {"Explore": "Vehicles", "Compare vehicles": "Compare", "Vehicle Lab": "Test", "Improve": "Test",
           "Tools": "Learn", "Articles": "Learn", "Research": "Learn"}
 STANDALONE = {"experience/index.html": "Test", "replay/index.html": "Test",
               "simulate/index.html": "Test", "suspension-v2/index.html": "Test",
@@ -21,8 +21,8 @@ def header(rel, active=""):
     <nav class="ess-primary-nav" aria-label="Main navigation">{links}</nav>
     {primary_link(rel, garage, garage_path, active, "ess-garage-link")}
     <button class="ess-directory-open" type="button" data-directory-open aria-haspopup="dialog"
-            aria-expanded="false" aria-controls="ess-site-directory" hidden>
-      <span class="ess-menu-icon" aria-hidden="true"></span> Menu
+            aria-label="Menu" aria-expanded="false" aria-controls="ess-site-directory" hidden>
+      <span class="ess-menu-icon" aria-hidden="true"></span>
     </button>
   </div>
 </header>

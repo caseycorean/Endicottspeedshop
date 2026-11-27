@@ -8,6 +8,16 @@ def build(page):
     mode = 'local' if preview else 'live' if active else 'draft'
     # Owner, 26 Nov 2026: dedicated ESS inbox (branded forwarding deferred). ESS_CONTACT_EMAIL overrides.
     address = os.environ.get('ESS_CONTACT_EMAIL', 'endicottspeedshop@gmail.com').strip()
+    if not active and not preview:
+        mail = (f'<a class="button primary" href="mailto:{escape(address, quote=True)}">{escape(address)}</a>'
+                if address and address != 'pending' else '<p>Email contact is being set up.</p>')
+        page("contact/index.html", "Contact | Endicott Speed Shop",
+             "Suggest a correction, report a usability problem or request a vehicle or tool.",
+             f'<main id="main" class="page ess-capabilities"><nav class="ess-crumbs" aria-label="Breadcrumb">'
+             f'<a href="../">Home</a> / <span aria-current="page">Contact</span></nav>'
+             f'<header class="ess-section-intro"><h1>Contact</h1><p>Questions or corrections? Email the shop.</p>{mail}</header></main>',
+             "Contact")
+        return
     mail = (f'<p class="vr-mail">Or email the shop: <a href="mailto:{escape(address, quote=True)}">{escape(address)}</a></p>'
             if address and address != 'pending' and not preview else '')
     message = {'live': 'Send a note to the private ESS feedback queue. No account is required.',

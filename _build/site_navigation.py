@@ -10,13 +10,18 @@ TEST_TOPICS = (
 )
 
 SECTIONS = (
-    ("Vehicles", "vehicles/", ()),
+    ("Vehicles", "vehicles/", (("Explore vehicle specifications", "vehicles/"),)),
+    ("Compare", "vehicles/compare/", (
+        ("Compare factory specifications", "vehicles/compare/"),
+        ("Compare modeled performance", "experience/#compare"),
+    )),
     ("Test", "improve/", (
+        ("Explore all tests", "improve/"),
         *((label, "improve/#" + key) for key, label in TEST_TOPICS if key != "grip"),
         ("Engineering calculators", "tools/"),
     )),
     ("Plan", "plan/", ()),
-    ("Learn", "learn/", ()),
+    ("Learn", "learn/", (("Explore all engineering topics", "learn/"), ("Engineering articles", "articles/"), ("Calculators", "tools/"))),
     ("My Garage", "experience/?view=garage#garage", ()),
 )
 
@@ -43,10 +48,9 @@ def directory(rel, active):
         key = "directory-" + label.lower().replace(" ", "-")
         links = ''.join(f'<li><a href="{url(rel, to)}">{escape(name)}</a></li>' for name, to in children)
         groups.append(f'''<li class="ess-directory-group">
-          {link}
-          <button type="button" class="ess-directory-expand" aria-label="{escape(label)} links"
+          <button type="button" class="ess-directory-expand" data-ess-section="{escape(label)}"
                   aria-expanded="false" aria-controls="{key}" data-directory-expand>
-            <span class="ess-chevron" aria-hidden="true"></span>
+            <span>{escape(label)}</span><span class="ess-chevron" aria-hidden="true"></span>
           </button>
           <ul class="ess-directory-subnav" id="{key}" hidden>{links}</ul>
         </li>''')
