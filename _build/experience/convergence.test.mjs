@@ -16,7 +16,7 @@ test('engine swap changes installed mass and balance when both engines are in th
   assert.ok(swapped.front < stock.front, 'front share falls when a lighter engine goes in');
   assert.equal(swapped.evidence.weight, 'estimated');
   assert.equal(swapped.hp, 350, 'donor rating still applies');
-  assert.match(swapMassLine(swapped), /−151 lb installed/);
+  assert.match(swapMassLine(swapped), /−151 lb modeled/);
 });
 
 test('engine swap keeps the stock mass, and says why, when it cannot be estimated', () => {
@@ -25,7 +25,7 @@ test('engine swap keeps the stock mass, and says why, when it cannot be estimate
   assert.match(coyote.engineSwap.unchanged, /not in the component library/);
   const fiero = resolve(withEngine('fiero', 'ls1gto'));
   assert.match(fiero.engineSwap.unchanged, /mid- or rear-engine/);
-  assert.match(swapMassLine(fiero), /unchanged/);
+  assert.match(swapMassLine(fiero), /no automatic change/);
 });
 
 test('an owner-entered weight wins over the library swap estimate', () => {

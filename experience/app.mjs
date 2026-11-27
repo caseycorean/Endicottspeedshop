@@ -245,7 +245,8 @@ function commitExperiment(next, message) {
   if (view === 'build') previousBuildResult = resolve(active());
   changeFocused(next);
   render(view, true);
-  speak(message);
+  const feedback = view === 'build' ? app.querySelector('.build-feedback')?.textContent : '';
+  speak(feedback ? `${message} ${feedback}` : message);
   if (!massIssue(resolve(next))) track('experiment_result', {capability:view, outcome:'ready'});
   return true;
 }

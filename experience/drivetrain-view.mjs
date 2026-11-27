@@ -42,6 +42,7 @@ function weightComparison(vehicle) {
 export function drivetrainPanel(setup) {
   const vehicle = vehicles[setup.id];
   const baseline = resolve(setup, false);
+  const resolved = resolve(setup);
   return `<div class="modify-choices">
     ${Object.entries(components).map(([kind, list]) => {
       const selected = setup.components?.[kind];
@@ -56,10 +57,11 @@ export function drivetrainPanel(setup) {
         ${Object.entries(list).filter(([id, value]) => id === selected || (!value.hidden && eligibleComponent(kind, id, taskFor[kind]))).map(([id, value]) =>
           `<option value="${id}" ${selected === id ? 'selected' : ''}>${escape(value.name)}</option>`).join('')}</select></label>
         ${item ? `<p>${escape(item.note ?? '')}${source}</p>${massContext(kind, item)}` : ''}
+        ${kind === 'engine' ? swapMassLine(resolved) : ''}
         ${kind === 'transmission' ? weightComparison(vehicle) : ''}</details>`;
     }).join('')}
     <details class="explain" data-details="build-traction"><summary>Modeled launch grip</summary>
-      ${tractionPanel(resolve(setup))}
+      ${tractionPanel(resolved)}
       <p class="small"><a href="#performance">Compare tire classes and check every gear</a></p>
     </details>
   </div>`;
@@ -69,11 +71,12 @@ export function drivetrainPanel(setup) {
 export function swapMassLine(v) {
   const s = v?.engineSwap;
   if (!s) return '';
+  if (s.ownerInstalled) return '<p class="swap-mass" data-swap-mass><strong>Engine swap mass:</strong> using your entered installation weights and positions.</p>';
   if (s.part) {
     const d = s.part.newWeight - s.part.oldWeight;
-    return `<p class="swap-mass" data-swap-mass><strong>Engine swap mass:</strong> ${d < 0 ? '−' : '+'}${fmt(Math.abs(d))} lb installed (${escape(s.part.label.replace(/^Engine /, ''))}), so the car is now ${fmt(v.weight)} lb with ${fmt(v.front * 100, 1)}% on the front axle. <span class="quiet">Estimate: library dressed weights, engine centre of mass 8 in behind the front axle.</span></p>`;
+    return `<p class="swap-mass" data-swap-mass><strong>Engine swap mass:</strong> ${d < 0 ? '−' : '+'}${fmt(Math.abs(d))} lb modeled (${escape(s.part.label.replace(/^Engine /, ''))}), so the car is now ${fmt(v.weight)} lb with ${fmt(v.front * 100, 1)}% on the front axle. <span class="quiet">Estimate: library dressed weights, engine centre of mass 8 in behind the front axle.</span></p>`;
   }
-  return `<p class="swap-mass" data-swap-mass><strong>Engine swap mass:</strong> unchanged. <span class="quiet">${escape(s.unchanged)}</span></p>`;
+  return `<p class="swap-mass" data-swap-mass><strong>Engine swap mass:</strong> no automatic change. <span class="quiet">${escape(s.unchanged)}</span></p>`;
 }
 
 export function tractionPanel(v) {

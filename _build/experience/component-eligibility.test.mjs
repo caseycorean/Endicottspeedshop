@@ -4,6 +4,7 @@ import { eligibleComponent, factoryComponent, gearboxDryDifference, stockEngineF
 import { newSetup, cleanSetup, resolve, setComponent } from '../../experience/models.mjs';
 import { example, readFragment, shareFragment } from '../../experience/configuration.mjs';
 import { vehicles } from '../../experience/vehicles.mjs';
+import { swapMassChange } from '../../engine/resolve.mjs';
 
 test('gearbox weights require a qualified boundary separate from gearing', () => {
   assert.equal(eligibleComponent('transmission', 't56-fbody', 'gearing'), true);
@@ -12,6 +13,7 @@ test('gearbox weights require a qualified boundary separate from gearing', () =>
   assert.equal(gearboxDryDifference('tkx-287-068', 't56-magnum-266'), 36);
   assert.equal(gearboxDryDifference('t5-wc-v8', 't56-magnum-266'), null);
   assert.equal(gearboxDryDifference('ford-c6', 't56-magnum-266'), null);
+  assert.equal(swapMassChange({fromFamily:'gm-bbc',toFamily:'gm-ls-gen3'}), null);
 });
 
 test('factory lookup distinguishes an exact donor and an ambiguous original', () => {

@@ -468,6 +468,7 @@ input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: var(--
 .lab-tabs-inner a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px var(--accent); }
 
 /* Build keeps the stock/delta result beside the modification. */
+.workspace-grid > .sticky-result { top: 80px; }
 .modify-choices { display: grid; gap: .36rem; }
 .modify-choices .modify-option { margin: 0; }
 .modify-option > summary { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; min-height: 44px; }
@@ -486,6 +487,6 @@ input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: var(--
 .build-suggestions .ig-exp { padding: .45rem .55rem; }
 .build-suggestions .ig-journey-note { display: none; }
 @media (max-width: 620px) {
-  .workspace-grid .result-caption { top: 58px; }
+  .workspace-grid .result-caption { top: 64px; }
   .workspace-grid .result-caption:has(.build-feedback) strong { grid-row: 1 / span 2; }
 }

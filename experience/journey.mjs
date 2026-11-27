@@ -128,7 +128,7 @@ const generators = {
     // Say what the model did with mass (owner Plan review 26 Nov: the old text claimed mass was not modelled while the
     // weight changed): library installed-weight change when both engines are in it, otherwise stock mass kept.
     const mass = engineSwapMass(setup);
-    const massText = mass?.part ? 'installed weight change from ESS component-library weights (estimate)' : mass?.unchanged ? mass.unchanged.replace(/\.$/, '').replace(/^./, c => c.toLowerCase()) : 'stock mass kept';
+    const massText = mass?.part ? 'estimated dressed-engine weight change (installation hardware excluded)' : mass?.unchanged ? mass.unchanged.replace(/\.$/, '').replace(/^./, c => c.toLowerCase()) : 'stock mass kept';
     return { setup, perf, title: `Swap to the ${components.engine[id].name}`, what: `Donor power ratings; ${massText}`, view: 'performance' };
   },
 };

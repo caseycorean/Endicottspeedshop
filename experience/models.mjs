@@ -165,7 +165,7 @@ export function engineSwapMass(setup) {
   const id = setup.components?.engine;
   if (!id) return null;
   if (overlappingInstallation(setup.parts ?? [], 'engine'))
-    return { unchanged: 'Using the separately entered installation mass and position for this setup.' };
+    return { ownerInstalled: true };
   const v = vehicles[setup.id];
   const to = components.engine[id]?.family ?? null;
   const from = v ? stockEngineFamily(setup.id, v) : null;
@@ -175,7 +175,7 @@ export function engineSwapMass(setup) {
   if (!to || !engineFamilies[to]) return {unchanged: 'The swap engine’s installed weight is not in the component library yet, so the stock mass and balance are kept.'};
   if (from === to) return {unchanged: 'Same engine family: installed mass treated as unchanged.'};
   const part = swapMassChange({fromFamily: from, toFamily: to});
-  return part ? {part, from, to} : {unchanged: 'Engine weights incomplete; stock mass kept.'};
+  return part ? {part, from, to} : {unchanged: 'Comparable engine weights are unavailable. Enter a confirmed installed package to model mass and balance.'};
 }
 
 export function resolve(setup, modified = true) {
@@ -207,7 +207,8 @@ export function resolve(setup, modified = true) {
   const swap = modified ? engineSwapMass(setup) : null;
   const ownMass = Object.hasOwn(setup.tune ?? {}, 'weight') || Object.hasOwn(setup.tune ?? {}, 'front');
   const items = [...(swap?.part && !ownMass ? [swap.part] : []), ...(modified ? setup.parts : [])];
-  if (swap?.part && !ownMass) { evidence.weight = 'estimated'; evidence.front = 'estimated'; }
+  if (swap?.part && !ownMass) evidence.weight = evidence.front = 'estimated';
+  else if (items.length) evidence.weight = evidence.front = 'user';
   const extra = swap ? {engineSwap: ownMass && swap.part ? {unchanged: 'Your own weight or balance entry is used instead of the library estimate.'} : swap} : {};
   return {...tuned, ...(items.length ? applyItems(tuned, items) : sharedAxles(tuned)), ...extra};
 }
