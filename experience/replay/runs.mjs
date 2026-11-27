@@ -7,6 +7,7 @@ import { circleSegments } from '../../engine/path-geometry.mjs';
 import { tireGrip } from '../../engine/acceleration.mjs';
 import { resolve, newSetup, cleanSetup, usableSetup } from '../models.mjs';
 import { vehicles } from '../vehicles.mjs';
+import { missingFor, missingText } from '../readiness.mjs';
 
 // ---------------------------------------------------------------- what the visitor can say about the evidence
 export const EVIDENCE = {
@@ -37,12 +38,50 @@ export const EXPERIMENTS = {
     params: { key: 'corner90' }, presets: SEQUENCES.map(k => [k, MANEUVERS[k].label]) },
 };
 export const EXPERIMENT_KEYS = Object.keys(EXPERIMENTS);
+export const NO_CHANGE = Object.freeze({ tire: '', weight: 0, cg: 0, power: 0 });
+
+// Demonstration matchups (owner review 26 Nov: Camaro vs Mustang were too alike to teach anything). Each pairs real
+// catalogue records whose difference has a clear engineering reason; no figures are adjusted to make a point.
+const TA77 = 'firebird', FIREHAWK = 'sx-2002-pontiac-slp-firebird-firehawk', CHEVELLE = 'chevrolet-chevelle-2nd-gen--1970-ss-454-ls6-m22-coupe',
+  Z28_69 = 'chevrolet-camaro-1st-gen--1969-z28-302-m4-3.73-sport-coupe', Z28_15 = 'chevrolet-camaro-5th-gen--2015-z28-ls7-m6-coupe',
+  CIVIC = 'honda-civic-fl5--2023-type-r-k20c1-m6-hatch', MX5 = 'mazda-mx5-nd--2024-club-2.0-m6-soft-top', TRX = 'ram-1500-dt--2021-trx-6.2-a8-crew-cab-4wd',
+  GR86 = 'toyota-gr86-zn8--2022-premium-2.4-m6-coupe', PP2 = 'ford-mustang-s550--2018-gt-pp2-5.0-m6-fastback', S2000 = 'honda-s2000-ap--2005-ap2-2.2-m6-roadster';
+const car = (id, change) => ({ id, change: { ...NO_CHANGE, ...(change ?? {}) } });
+export const MATCHUPS = {
+  accelerate: [
+    { label: '’77 Trans Am vs ’02 Firehawk', note: 'Same F-body name, 25 years apart: emissions-era 200 hp against an LS1.', mode: 'car', lanes: [car(TA77), car(FIREHAWK)] },
+    { label: 'Ram TRX vs Mustang GT', note: 'A 6,350 lb truck with 702 hp and all-wheel drive against a 3,833 lb Mustang.', mode: 'car', lanes: [car(TRX), car(PP2)] },
+    { label: '’70 Chevelle 454 vs ’04 GTO', note: 'More torque on 1970 tires against less on modern rubber.', mode: 'car', lanes: [car(CHEVELLE), car('gto')] },
+  ],
+  brake: [
+    { label: '’69 vs ’15 Camaro Z/28', note: 'Same name, 46 years apart: mostly tires.', mode: 'car', lanes: [car(Z28_69), car(Z28_15)] },
+    { label: '’77 Trans Am: modern tires', note: 'One change: 1970s radials to modern summer tires, nothing else.', mode: 'change', lanes: [car(TA77), car(TA77, { tire: 'uhp' })] },
+    { label: 'Ram TRX vs Mustang GT', note: 'Mass and all-terrain tires against a light car on track-ready rubber.', mode: 'car', lanes: [car(TRX), car(PP2)] },
+  ],
+  corner: [
+    { label: '’90 Miata vs ’24 MX-5', note: 'The same idea 34 years apart.', mode: 'car', lanes: [car('miata'), car(MX5)] },
+    { label: '’77 Trans Am vs ’02 Firehawk', note: 'Tires and chassis development in one F-body family.', mode: 'car', lanes: [car(TA77), car(FIREHAWK)] },
+    { label: 'Ram TRX vs GR86', note: 'Off-road truck against a light sports coupe.', mode: 'car', lanes: [car(TRX), car(GR86)] },
+  ],
+  entry: [
+    { label: 'Civic Type R: trail braking', note: 'Keep braking as you turn in, or finish braking in a straight line.', mode: 'technique', lanes: [{ ...car(CIVIC), technique: 'trail' }, { ...car(CIVIC), technique: 'straight' }] },
+    { label: '’77 Trans Am: trail braking', note: 'The same technique on a heavier car with less grip.', mode: 'technique', lanes: [{ ...car(TA77), technique: 'trail' }, { ...car(TA77), technique: 'straight' }] },
+  ],
+  exit: [
+    { label: '’70 Chevelle 454: differentials', note: 'Big torque out of a tight corner: open, limited-slip, locked. The model leaves out how a locked axle resists turning in.', mode: 'diff', lanes: ['open', 'lsd', 'locked'].map(diff => ({ ...car(CHEVELLE), diff })) },
+    { label: '’90 Miata: differentials', note: 'A light car with modest power: compare the gap with the Chevelle’s.', mode: 'diff', lanes: ['open', 'lsd', 'locked'].map(diff => ({ ...car('miata'), diff })) },
+  ],
+  sequence: [
+    { label: 'Ram TRX vs MX-5 · 90°', note: '702 hp against 181 hp: the corner decides it.', mode: 'car', params: { key: 'corner90' }, lanes: [car(TRX), car(MX5)] },
+    { label: 'Ram TRX vs MX-5 · hairpin', note: 'Same pair; longer straights favour power.', mode: 'car', params: { key: 'hairpin' }, lanes: [car(TRX), car(MX5)] },
+    { label: 'GR86 vs S2000 · S-curve', note: 'Two light rear-drive coupes through a left-right.', mode: 'car', params: { key: 'esses' }, lanes: [car(GR86), car(S2000)] },
+  ],
+};
 
 // What the replay itself is (shown with every result): faithful in time, distance and speed; schematic in pose.
 export const REPLAY_NOTE = 'Each car moves along the road exactly as the model calculates: same time, distance and speed. The cars are symbols: body roll, slip and steering are not drawn, and the line through each corner is fixed, not an optimised racing line.';
 
 // ---------------------------------------------------------------- one change at a time (shared with the Simulations page)
-export const NO_CHANGE = Object.freeze({ tire: '', weight: 0, cg: 0, power: 0 });
 export const isChanged = c => !!c && (!!c.tire || !!c.weight || !!c.cg || !!c.power);
 /** Apply a simple change to a resolved vehicle: tire class, added/removed weight at the same balance, CG height, power %. */
 export function applyChange(base, c = NO_CHANGE) {
@@ -160,7 +199,8 @@ function cornerRun(v, p) {
 }
 function pathRun(v, segments, o) {
   const r = runPath(v, segments, o);
-  if (!finite(r.time)) return { ok: false, reason: 'path' };
+  // a path run slower than 20 mph on average means the drive model had nothing to work with: show no run, not a number
+  if (!finite(r.time) || r.lengthFt / r.time < 20 * MPH) return { ok: false, reason: 'path' };
   const samples = r.trace.map(q => ({ t: q.t, s: q.s, mph: q.mph, phase: q.phase }));
   const braking = r.trace.filter(q => q.phase === 'braking').length, limit = r.trace.filter(q => q.phase === 'cornering limit').length;
   return { ok: true, samples, time: r.time, distance: r.lengthFt, endMph: r.exitMph, minMph: r.minMph, entryMph: r.entryMph,
@@ -168,10 +208,28 @@ function pathRun(v, segments, o) {
     why: `Slowest point ${r.minMph.toFixed(1)} mph; ${Math.round(limit / r.trace.length * 100)}% of the road at the grip limit, ${Math.round(braking / r.trace.length * 100)}% braking` };
 }
 
+/**
+ * Inputs each experiment needs. A record without them gets "no run" and the missing fields, never a number:
+ * (acceptance review 26 Nov: cars with weight 0 or no drivetrain data produced 0.85 g corners and multi-day
+ * corner sequences from the path solver).
+ */
+export function readiness(key, v) {
+  const positive = ['weight', 'wheelbase', 'cg'].filter(k => !(v[k] > 0));
+  const study = key === 'brake' || key === 'corner' ? 'load-transfer' : 'quarter';
+  return [...new Set([...positive, ...missingFor(v, study)])];
+}
+
+/** Catalogue cars that can run every experiment (the replay's car picker offers only these). */
+export function readyIds(ids) {
+  return ids.filter(id => { const v = laneVehicle({ id }); return v && EXPERIMENT_KEYS.every(k => !readiness(k, v).length); });
+}
+
 /** Run one lane of an experiment. Returns {ok, samples, time, distance, …} or {ok:false, reason}. */
 export function runLane(key, params, lane) {
   const v = laneVehicle(lane);
   if (!v) return { ok: false, reason: 'vehicle' };
+  const missing = readiness(key, v);
+  if (missing.length) return { ok: false, reason: 'missing', text: `This car’s record is missing ${missingText(missing).toLowerCase()}, so it cannot run this test yet.` };
   const diff = lane.diff ?? 'open', trailBraking = lane.technique !== 'straight';
   try {
     if (key === 'accelerate') return accelerateRun(v, params);
@@ -196,9 +254,11 @@ const f1 = n => n.toFixed(1), f2 = n => n.toFixed(2);
 export function summarize(key, params, lanes, runs) {
   const ok = runs.map((r, i) => ({ r, i, lane: lanes[i] })).filter(x => x.r.ok);
   const names = lanes.map(l => laneLabel(l, lanes));
-  const short = lanes.map(l => vehicleName(l.id));
+  const short = lanes.map(l => vehicleName(l.id).split(' · ')[0]);
   const same = new Set(lanes.map(l => l.id)).size === 1;
-  const who = i => same ? names[i] : short[i];
+  // same car: name the difference ("Trail braking", "+20% power", "Stock"); different cars: the car names
+  const bit = i => { const n = names[i], c = vehicleName(lanes[i].id); const rest = n.startsWith(c + ' · ') ? n.slice(c.length + 3) : ''; return rest ? rest[0].toUpperCase() + rest.slice(1) : 'As set'; };
+  const who = i => same ? bit(i) : short[i];
   const figure = {
     accelerate: r => [`${f2(r.time)} s`, `${f1(r.endMph)} mph`],
     brake: r => [`${Math.round(r.distance)} ft`, `${f2(r.time)} s`],
@@ -215,17 +275,21 @@ export function summarize(key, params, lanes, runs) {
   let headline = '';
   if (ok.length >= 2) {
     const better = key === 'corner' ? (a, b) => b.r.mph - a.r.mph : key === 'brake' ? (a, b) => a.r.distance - b.r.distance : (a, b) => a.r.time - b.r.time;
-    const sorted = [...ok].sort(better), w = sorted[0], l = sorted[1];
+    const sorted = [...ok].sort(better), w = sorted[0];
+    // two lanes: winner against the other; three (differentials): winner against the first lane, the baseline
+    const l = ok.length > 2 ? (ok[0] === w ? sorted[1] : ok[0]) : sorted[1];
+    const vs = ok.length > 2 ? ` than ${same ? bit(l.i).toLowerCase() : short[l.i]}` : '';
+    const lead = same ? `${short[0]}: ` : '';
     if (key === 'brake') {
       const d = l.r.distance - w.r.distance;
-      headline = d < 1 ? 'They stop in the same distance.' : `${who(w.i)} stops ${Math.round(d)} ft shorter.`;
+      headline = d < 1 ? 'They stop in the same distance.' : `${lead}${who(w.i)} stops ${Math.round(d)} ft shorter${vs}.`;
     } else if (key === 'corner') {
       const d = w.r.mph - l.r.mph;
-      headline = d < .05 ? 'They corner at the same speed.' : `${who(w.i)} holds ${f1(d)} mph more around the corner.`;
+      headline = d < .05 ? 'They corner at the same speed.' : `${lead}${who(w.i)} holds ${f1(d)} mph more around the corner${vs}.`;
     } else {
       const d = l.r.time - w.r.time;
       const gapFt = Math.max(0, w.r.distance - sampleAt(l.r, w.r.time).s);
-      headline = d < .005 ? 'A dead heat.' : `${who(w.i)} is ${f2(d)} s quicker${gapFt >= 1 ? `, ${Math.round(gapFt)} ft ahead at the line` : ''}.`;
+      headline = d < .005 ? 'A dead heat.' : `${lead}${who(w.i)} is ${f2(d)} s quicker${vs}${gapFt >= 1 ? `, ${Math.round(gapFt)} ft ahead at the line` : ''}.`;
     }
   } else if (ok.length === 1) headline = `${who(ok[0].i)}: ${figure(ok[0].r).join(' · ')}`;
   return { what, headline, lanes: runs.map((r, i) => ({ name: names[i], short: short[i], ok: r.ok, figures: r.ok ? figure(r) : [], why: r.ok ? r.why : missingWhy(r) })) };
@@ -234,5 +298,6 @@ function missingWhy(r) {
   if (r.reason === 'drivetrain') return 'This car’s record has no gearing or redline yet, so it cannot run this test.';
   if (r.reason === 'brakes') return r.text ?? 'This car’s record is missing braking inputs.';
   if (r.reason === 'vehicle') return 'Unknown car.';
+  if (r.reason === 'missing') return r.text;
   return 'The model could not complete this run.';
 }

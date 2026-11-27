@@ -64,3 +64,5 @@
 .rp-out figcaption{font-size:.85rem;color:var(--rp-muted);margin-top:4px}
 .rp-out label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem}
 .rp-out input{font:inherit;font-size:16px;padding:8px;border:1px solid var(--rp-line);border-radius:8px;width:100%}
+.rp-matchups{display:flex;flex-direction:column;gap:5px}
+.rp-matchups>span{font-weight:700;font-size:.88rem}

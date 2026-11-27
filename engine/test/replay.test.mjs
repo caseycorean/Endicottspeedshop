@@ -103,3 +103,25 @@ test('share state round-trips and rejects junk without throwing', () => {
   const wild = decodeState(encodeState({ x: 'brake', p: { from: 9999 }, lanes: [{ id: 'camaro', change: { weight: 1e6, power: -500 } }] }));
   assert.ok(wild.p.from <= 200 && wild.lanes[0].change.weight <= 2000 && wild.lanes[0].change.power >= -50);
 });
+
+test('records without the needed inputs get no run, never a number; matchups all run', async () => {
+  const { MATCHUPS, readiness, readyIds } = await import('../../experience/replay/runs.mjs');
+  const { browseIds } = await import('../../experience/vehicles.mjs');
+  // e.g. 1987 Grand National: weight 0 in its record → previously a 0.85 g corner and a 2.4e12 s corner sequence
+  const gn = browseIds.find(id => id.startsWith('buick-regal-g-body'));
+  for (const key of EXPERIMENT_KEYS) assert.equal(runLane(key, EXPERIMENTS[key].params, { id: gn }).ok, false, key);
+  // every run on every catalogue car is physically plausible (average speed 5–250 mph) or explicitly not run
+  for (const id of browseIds) for (const key of EXPERIMENT_KEYS) {
+    const r = runLane(key, EXPERIMENTS[key].params, { id });
+    if (r.ok) { const mph = r.distance / r.time / MPH; assert.ok(mph > 5 && mph < 250, `${id} ${key} ${mph}`); }
+  }
+  const ready = readyIds(browseIds);
+  assert.ok(ready.length >= 80 && !ready.includes(gn));
+  for (const [key, list] of Object.entries(MATCHUPS)) for (const m of list) {
+    const p = { ...EXPERIMENTS[key].params, ...(m.params ?? {}) };
+    const runs = m.lanes.map(l => runLane(key, p, l));
+    assert.ok(runs.every(r => r.ok), `${key} ${m.label}`);
+    assert.ok(m.lanes.every(l => ready.includes(l.id)), `${m.label} uses a ready car`);
+    assert.ok(summarize(key, p, m.lanes, runs).headline.length > 10);
+  }
+});

@@ -2,7 +2,7 @@
 // Pick an experiment and two cars (or one car and a change); the shared engine runs each lane, the stage replays the
 // calculated traces, and the visitor can share a link that reopens the same comparison or save a picture of it.
 // Reads the visitor's active Garage car; never writes to the Garage.
-import { EXPERIMENTS, EXPERIMENT_KEYS, REPLAY_NOTE, NO_CHANGE, quickChanges, runLane, road, summarize, replayDuration, laneLabel, laneVehicle, vehicleName, changeLabel, isChanged } from './runs.mjs';
+import { EXPERIMENTS, EXPERIMENT_KEYS, REPLAY_NOTE, NO_CHANGE, MATCHUPS, readyIds, quickChanges, runLane, road, summarize, replayDuration, laneLabel, laneVehicle, vehicleName, changeLabel, isChanged } from './runs.mjs';
 import { encodeState, decodeState, cleanParams } from './share-state.mjs';
 import { createStage, laneColor } from './stage.mjs';
 import { drawShareCard } from './share-card.mjs';
@@ -24,7 +24,11 @@ const ICONS = {
 };
 
 // ---------------------------------------------------------------- state
-const DEFAULT_RIVAL = { camaro: 'mustang', mustang: 'camaro', firebird: 'mustang' };
+// A rival for a car the visitor brings: its own later counterpart where the catalogue has one, so the comparison shows
+// development rather than two near-identical cars (owner review 26 Nov).
+const DEFAULT_RIVAL = { camaro: 'chevrolet-camaro-4th-gen--2002-ss-ls1-m6-coupe', firebird: 'sx-2002-pontiac-slp-firebird-firehawk',
+  'sx-1977-pontiac-firebird-formula': 'sx-2002-pontiac-slp-firebird-firehawk', mustang: 'ford-mustang-s550--2018-gt-pp2-5.0-m6-fastback',
+  miata: 'mazda-mx5-nd--2024-club-2.0-m6-soft-top', fiero: 'toyota-gr86-zn8--2022-premium-2.4-m6-coupe', gto: 'chevrolet-camaro-5th-gen--2015-z28-ls7-m6-coupe' };
 const rival = id => DEFAULT_RIVAL[id] ?? (id === 'corvette' ? 'camaro' : 'corvette');
 const MODES = { car: 'Another car', change: 'Same car, one change', technique: 'Braking technique', diff: 'Differentials' };
 const modesFor = x => ['car', 'change', ...(x === 'entry' ? ['technique'] : []), ...(x === 'exit' || x === 'sequence' ? ['diff'] : [])];
@@ -39,7 +43,7 @@ function initialState() {
   const asked = qs.get('car');
   const active = getActive();
   if (shared) {
-    S.x = shared.x; S.params[shared.x] = shared.p; S.shared = true;
+    S.x = shared.x; S.params[shared.x] = shared.p; S.shared = true; S.picked = true;
     const [a, b] = shared.lanes;
     S.a = { id: a.id, setup: a.setup, change: NO_CHANGE };
     if (shared.lanes.length === 3 || (a.diff && b && b.diff && a.id === b.id && !isChanged(b.change))) S.mode = 'diff';
@@ -53,9 +57,21 @@ function initialState() {
   if (EXPERIMENTS[hashKey]) S.x = hashKey;
   if (asked && vehicles[asked]) S.a = { id: asked, change: NO_CHANGE };
   else if (active && vehicles[active.setup.id]) S.a = { id: active.setup.id, setup: active.mode === 'after' && modified(active.setup) ? active.setup : undefined, change: NO_CHANGE };
-  else S.a = { id: 'camaro', change: NO_CHANGE };
+  else { applyMatchup(S.x, 0); return; }
+  S.picked = true;
   S.bId = rival(S.a.id);
   S.mode = qs.get('compare') === 'change' ? 'change' : S.x === 'entry' ? 'technique' : S.x === 'exit' ? 'diff' : 'car';
+}
+
+/** Load a demonstration matchup into the state (the visitor's own car choice, once made, is kept instead). */
+function applyMatchup(x, i) {
+  const m = MATCHUPS[x]?.[i]; if (!m) return;
+  const [a, b] = m.lanes;
+  S.x = x; S.mode = m.mode; S.matchup = i;
+  if (m.params) S.params[x] = { ...S.params[x], ...m.params };
+  S.a = { id: a.id, change: NO_CHANGE }; S.aChange = a.change;
+  if (m.mode === 'car') { S.bId = b.id; S.bSetup = undefined; S.bChange = b.change; }
+  if (m.mode === 'change') S.change = b.change;
 }
 
 function lanes() {
@@ -106,7 +122,8 @@ const stage = createStage(canvas, {
     b.setAttribute('aria-label', playing ? 'Pause' : t >= d && d > 0 ? 'Replay' : 'Play');
   },
 });
-installCatalog(document, { allowedIds: browseIds, label: 'Choose a car', templates: false });
+const READY = readyIds(browseIds);   // records with everything the six tests need
+installCatalog(document, { allowedIds: READY, label: 'Choose a car', templates: false });
 
 // ---------------------------------------------------------------- render
 const presetValue = x => ({ accelerate: 'ft', brake: 'from', corner: 'radius', entry: 'mph', exit: 'radius', sequence: 'key' })[x];
@@ -130,7 +147,9 @@ function renderCompare(ls) {
       <div class="rp-chips" role="group" aria-label="Change to try">${quickChanges(S.x, vA).map(([c, l]) => `<button type="button" data-change='${esc(JSON.stringify(c))}' aria-pressed="${JSON.stringify(c) === JSON.stringify(cur)}">${esc(l)}</button>`).join('')}</div>
       <details class="rp-custom"><summary>Your own change</summary>${customFields(cur)}</details>`;
   } else body = `<div class="rp-lanes">${carButton('a', A.id, A.setup ? ' · your build' : '')}</div><p class="rp-note">${S.mode === 'technique' ? 'Trail braking (easing off the brakes while turning in) against braking only in a straight line, on the same car.' : 'Open, limited-slip and locked differentials on the same car.'}</p>`;
-  $('[data-compare]').innerHTML = `<div class="rp-modes" role="group" aria-label="Compare with">${modes.map(m => `<button type="button" data-mode="${m}" aria-pressed="${m === S.mode}">${MODES[m]}</button>`).join('')}</div>${body}`;
+  const mu = MATCHUPS[S.x] ?? [];
+  const muHtml = mu.length ? `<div class="rp-matchups"><span>Try a matchup</span><div class="rp-chips" role="group" aria-label="Matchups">${mu.map((m, i) => `<button type="button" data-matchup="${i}" aria-pressed="${S.matchup === i}" title="${esc(m.note)}">${esc(m.label)}</button>`).join('')}</div>${S.matchup != null && mu[S.matchup] ? `<p class="rp-note">${esc(mu[S.matchup].note)}</p>` : ''}</div>` : '';
+  $('[data-compare]').innerHTML = muHtml + `<div class="rp-modes" role="group" aria-label="Compare with">${modes.map(m => `<button type="button" data-mode="${m}" aria-pressed="${m === S.mode}">${MODES[m]}</button>`).join('')}</div>${body}`;
 }
 function customFields(c = NO_CHANGE) {
   const f = (k, label, unit, step) => `<label><span>${label}</span><input type="number" step="${step}" value="${c[k] || 0}" data-custom="${k}" aria-label="${label} (${unit})"><small>${unit}</small></label>`;
@@ -179,10 +198,13 @@ function syncUrl() { try { history.replaceState(null, '', '#' + encodeState({ x:
 root.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t || t.hasAttribute('data-open-catalog')) return;
   const d = t.dataset;
-  if (d.x) { S.x = d.x; userChanged(); if (!modesFor(S.x).includes(S.mode) || ['technique', 'diff'].includes(S.mode)) S.mode = S.x === 'entry' ? 'technique' : S.x === 'exit' ? 'diff' : 'car'; return run(); }
-  if (d.preset != null) { const k = presetValue(S.x); S.params[S.x] = cleanParams(S.x, { ...S.params[S.x], [k]: k === 'key' ? d.preset : +d.preset }); userChanged(); return run(); }
-  if (d.mode) { S.mode = d.mode; userChanged(); return run(); }
-  if (d.change) { S.change = JSON.parse(d.change); userChanged(); return run(); }
+  if (d.x) { S.x = d.x; userChanged(); S.matchup = null;
+    if (!S.picked) { applyMatchup(S.x, 0); return run(); }
+    if (!modesFor(S.x).includes(S.mode) || ['technique', 'diff'].includes(S.mode)) S.mode = S.x === 'entry' ? 'technique' : S.x === 'exit' ? 'diff' : 'car'; return run(); }
+  if (d.matchup != null) { userChanged(); applyMatchup(S.x, +d.matchup); return run(); }
+  if (d.preset != null) { S.matchup = null; const k = presetValue(S.x); S.params[S.x] = cleanParams(S.x, { ...S.params[S.x], [k]: k === 'key' ? d.preset : +d.preset }); userChanged(); return run(); }
+  if (d.mode) { S.mode = d.mode; S.matchup = null; userChanged(); return run(); }
+  if (d.change) { S.change = JSON.parse(d.change); S.matchup = null; userChanged(); return run(); }
   if ('play' in d) return stage.toggle();
   if (d.rate) return setRate(+d.rate);
   if ('copy' in d) return copyLink();
@@ -210,7 +232,7 @@ root.addEventListener('ess:vehicle-selected', e => {
   const id = e.detail?.id; if (!vehicles[id]) return;
   if (lane === 'b') { S.bId = id; S.bSetup = undefined; S.bChange = undefined; }
   else { S.a = { id, change: NO_CHANGE }; S.aChange = undefined; if (S.bId === id) S.bId = rival(id); }
-  userChanged(); run();
+  S.picked = true; S.matchup = null; userChanged(); run();
 });
 root.addEventListener('pointerdown', e => { const b = e.target.closest('[data-lane]'); if (b) S.pickLane = b.dataset.lane; });
 
