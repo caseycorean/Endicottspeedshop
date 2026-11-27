@@ -33,12 +33,14 @@ def main():
     ap.add_argument('out', type=Path)
     ap.add_argument('--label', default='')
     ap.add_argument('--source-note', default='')
+    ap.add_argument('--keep', action='append', default=[], help='top-level entries in OUT_DIR to keep (e.g. separate previews)')
     a = ap.parse_args()
     out = a.out.resolve()
-    if out.exists() and any(p.name not in ('.git', 'README.md') for p in out.iterdir()):
+    keep = {'.git', 'README.md', *a.keep}
+    if out.exists() and any(p.name not in keep for p in out.iterdir()):
         # keep the staging repository's own .git; replace everything else
         for p in out.iterdir():
-            if p.name in ('.git', 'README.md'):
+            if p.name in keep:
                 continue
             shutil.rmtree(p) if p.is_dir() else p.unlink()
     out.mkdir(parents=True, exist_ok=True)
@@ -64,7 +66,7 @@ def main():
               f'{label} · Not the live site, results still being checked · '
               '<a href="https://endicottspeedshop.com/" style="color:#fff;text-decoration:underline">endicottspeedshop.com</a></div>')
     pages = 0
-    for page in out.rglob('*.html'):
+    for page in (q for q in out.rglob('*.html') if q.relative_to(out).parts[0] not in keep):
         s = page.read_text(encoding='utf-8')
         s = re.sub(r'<script\b[^>]*src="https://www\.googletagmanager\.com/[^"]+"[^>]*>\s*</script>', '', s)
         s = re.sub(r'<script>\s*window\.dataLayer.*?</script>', '', s, flags=re.S)
