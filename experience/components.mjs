@@ -14,7 +14,8 @@ const engines = Object.fromEntries(Object.entries(library.engine).flatMap(([id, 
   const estimated = engineKeys.filter(key => donor.provenance[key]?.evidence === 'estimated');
   const source = sources[catalog[item.from]?.fields.hp?.[2]]?.[1];
   const mass = engineFamilies[item.family]?.weight ?? null;
-  return [[id, {...item, values, estimated, url: source, mass, evidence: 'published',
+  const evidence = estimated.includes('hp') || estimated.includes('torque') ? 'estimated' : donor.provenance.hp?.evidence ?? 'published';
+  return [[id, {...item, values, estimated, url: source, mass, evidence,
     note: 'Donor ratings and shift ceiling. Installation mass and position depend on the swap.'}]];
 }));
 const transmissions = Object.fromEntries(Object.entries(library.transmission).map(([id, item]) => [id, {

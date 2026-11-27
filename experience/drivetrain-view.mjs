@@ -48,6 +48,7 @@ export function drivetrainPanel(setup) {
       const selected = setup.components?.[kind];
       const item = list[selected];
       const title = kind === 'tireClass' ? 'Traction' : componentLabels[kind];
+      const rating = kind === 'engine' && item ? ` <strong>${fmt(item.values.hp)} hp · ${fmt(item.values.torque)} lb-ft</strong> (${escape(item.evidence)}).` : '';
       const source = item?.url ? ` <a href="${escape(item.url)}" rel="noreferrer">Component source</a>` : '';
       return `<details class="explain modify-option" data-details="modify-${kind}">
         <summary>${title}<span>${escape(item?.name ?? 'Original settings')}</span></summary>
@@ -56,7 +57,7 @@ export function drivetrainPanel(setup) {
         <label><span>${title} choice</span><select data-component="${kind}"><option value="">Use original</option>
         ${Object.entries(list).filter(([id, value]) => id === selected || (!value.hidden && eligibleComponent(kind, id, taskFor[kind]))).map(([id, value]) =>
           `<option value="${id}" ${selected === id ? 'selected' : ''}>${escape(value.name)}</option>`).join('')}</select></label>
-        ${item ? `<p>${escape(item.note ?? '')}${source}</p>${massContext(kind, item)}` : ''}
+        ${item ? `<p>${rating} ${escape(item.note ?? '')}${source}</p>${massContext(kind, item)}` : ''}
         ${kind === 'engine' ? swapMassLine(resolved) : ''}
         ${kind === 'transmission' ? weightComparison(vehicle) : ''}</details>`;
     }).join('')}

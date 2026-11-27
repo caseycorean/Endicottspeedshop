@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { eligibleComponent, factoryComponent, gearboxDryDifference, stockEngineFamily } from '../../experience/components.mjs';
+import { components, eligibleComponent, factoryComponent, gearboxDryDifference, stockEngineFamily } from '../../experience/components.mjs';
 import { newSetup, cleanSetup, resolve, setComponent } from '../../experience/models.mjs';
 import { example, readFragment, shareFragment } from '../../experience/configuration.mjs';
 import { vehicles } from '../../experience/vehicles.mjs';
@@ -22,6 +22,9 @@ test('factory lookup distinguishes an exact donor and an ambiguous original', ()
   const coyoteId = 'ford-mustang-s550--2018-gt-pp2-5.0-m6-fastback';
   assert.equal(factoryComponent('transmission', camaro).id, 't56-fbody');
   assert.equal(factoryComponent('transmission', nova).candidates.length, 2);
+  assert.equal(eligibleComponent('engine', 'hondaK20c1', 'engine-output'), true);
+  assert.equal(components.engine.hondaK20c1.mass, null);
+  assert.equal(components.engine.hemi426.evidence, 'estimated', 'gross to net is a model estimate');
   assert.equal(stockEngineFamily(coyoteId, vehicles[coyoteId]), null, 'Coyote is not an older Windsor mass family');
 });
 
