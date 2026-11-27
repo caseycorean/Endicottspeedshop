@@ -1,3 +1,4 @@
+import { transmissionAdditions, exactTransmissionApplications } from './transmission-additions.mjs';
 // ESS component library — transmissions (gear sets, type, weight).
 // Evidence tiers used across the library:
 //   'manufacturer'  maker's own document or parts listing
@@ -132,3 +133,6 @@ export const vehicleTransmissionChoices = {
   'chevrolet-chevy-ii-2nd-gen--1966-nova-ss-l79-m4-sport-coupe': ['muncie-m20-66', 'muncie-m21'],
   'pontiac-gto-1st-gen--1965-tri-power-389-m4-hardtop': ['muncie-m21', 'muncie-m20-63'],
 };
+
+Object.assign(transmissions, transmissionAdditions);
+Object.assign(vehicleTransmission, exactTransmissionApplications);

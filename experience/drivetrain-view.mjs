@@ -22,7 +22,14 @@ function massContext(kind, item) {
   const mass = item?.mass;
   const data = mass ? ` Catalog weight: ${mass.value ?? `${mass.low}–${mass.high}`} lb (${escape(mass.evidence)}, ${escape(mass.basis ?? 'weighing boundary unclear')}).` : '';
   const dependencies = item?.dependencies;
+  const details = item?.details;
+  const packaging = details ? [details.application,
+    details.overallLengthIn ? 'Gearbox length ' + details.overallLengthIn + ' in' : null,
+    details.torqueRatingLbFt ? 'Maker input torque rating ' + details.torqueRatingLbFt + ' lb-ft' : null,
+    details.notes, details.familyReference?.notes,
+  ].filter(Boolean).join(' · ') : '';
   return `<p><strong>Gearing and transmission type are applied.</strong> Vehicle mass and balance use your existing setup unless you add a comparable installed package.${data}</p>
+    ${packaging ? `<p>${escape(packaging)}</p>` : ''}
     ${dependencies ? `<p>Confirm ${escape(dependencies.checks.join(', '))} for your car. <a href="${escape(dependencies.source.url)}" rel="noreferrer">Manufacturer installation notes</a></p>` : ''}`;
 }
 

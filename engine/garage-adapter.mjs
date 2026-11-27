@@ -52,7 +52,8 @@ export function labRun(configId, components = {}, owner = {}) {
 export function garageComponents() {
   return {
     transmission: Object.fromEntries(Object.entries(transmissions).map(([id, t]) => [id, { name: t.name, type: t.type, gears: t.gears,
-      evidence: t.evidence, label: evidenceLabel[t.evidence], weight: t.weight ?? null, note: t.note ?? null, sources: t.sources }])),
+      evidence: t.evidence, label: evidenceLabel[t.evidence], weight: t.weight ?? null, note: t.note ?? null, sources: t.sources,
+      details: t.details, dependencies: t.dependencies }])),
     engine: Object.fromEntries(Object.entries(swapEngines).map(([id, e]) => [id, { name: e.name, from: e.from, family: e.family }])),
   };
 }

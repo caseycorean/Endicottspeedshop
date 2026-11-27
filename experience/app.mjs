@@ -1,3 +1,4 @@
+import { bindComponentReference } from './component-reference-view.mjs';
 import "./lab-measurement.mjs";
 import { track } from './measurement.mjs';
 import { vehicles, vehicleIds, customEstimates } from './vehicles.mjs';
@@ -21,6 +22,7 @@ import { labJourneyHtml, experiments as journeyExperiments } from './journey.mjs
 import { performanceView, performanceExplain, loadPerf, savePerf, perfDefaults, cleanPerf, shareSummary, summaryHtml, tractionHtml, tireTableHtml, feedbackHtml, perfModel, snapshot, launchPanelHtml, withConditions, effectivePerf } from './performance-view.mjs';
 
 const app = document.querySelector('#app');
+if (app) bindComponentReference(app);
 const raceCapability = event => event === 'oval' ? 'oval' : 'strip';
 const query = new URLSearchParams(location.search);
 try {

@@ -193,6 +193,10 @@ export function build(state, saved, { previous = null, suggestion = '' } = {}) {
       <section class="panel content-panel mod-controls">
           <h2>Choose a modification</h2>
           ${drivetrainPanel(setup)}
+          <details class="explain" data-component-reference="${escape(vehicles[setup.id]?.ref ?? (setup.id === 'custom' ? '' : setup.id))}">
+            <summary>Component evidence for this vehicle</summary>
+            <div data-component-reference-output role="status"></div>
+          </details>
           ${partForm()}
           ${suggestion}
           <details class="explain" data-details="presets"><summary>Try a weight or balance experiment</summary>
