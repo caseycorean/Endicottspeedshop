@@ -1,33 +1,32 @@
 """Shared navigation for generated pages and the established standalone tools."""
-from html import escape
+from site_navigation import SECTIONS, directory, primary_link, url
 from pathlib import Path
 import re
 
-ACTIVE = {"Explore": "Vehicles", "Vehicle Lab": "Improve", "Test": "Improve",
+ACTIVE = {"Explore": "Vehicles", "Vehicle Lab": "Test", "Improve": "Test",
           "Tools": "Learn", "Articles": "Learn", "Research": "Learn"}
-LINKS = (("Vehicles", "vehicles/"), ("Improve", "improve/"), ("Plan", "plan/"), ("Learn", "learn/"))
-STANDALONE = {"experience/index.html": "", "replay/index.html": "Improve",
-              "simulate/index.html": "Improve", "suspension-v2/index.html": "Improve",
+STANDALONE = {"experience/index.html": "Test", "replay/index.html": "Test",
+              "simulate/index.html": "Test", "suspension-v2/index.html": "Test",
               "weight-distribution-calculator/index.html": "Learn"}
 
 def header(rel, active=""):
-    def item(name, path, css=""):
-        current = ' aria-current="page"' if name == active else ''
-        return f'<a class="{css}" href="{escape(rel + path)}"{current}>{name}</a>'
-    links = ''.join(item(name, path) for name, path in LINKS)
+    links = ''.join(primary_link(rel, label, path, active) for label, path, _ in SECTIONS[:-1])
+    garage, garage_path, _ = SECTIONS[-1]
     return f'''<!-- ess-shell:start -->
-<header class="site-header ess-global">
+<header class="site-header ess-global" data-ess-current="{active}">
   <div class="header-inner">
-    <a class="brand" href="{rel or './'}" aria-label="Endicott Speed Shop home">
+    <a class="brand" href="{url(rel, "")}" aria-label="Endicott Speed Shop home">
       <img class="a-logo" src="{rel}logo-horizontal-tight.png" width="611" height="192" alt="Endicott Speed Shop">
     </a>
-    <details class="ess-directory" open>
-      <summary>Menu</summary>
-      <nav aria-label="Main navigation">{links}</nav>
-    </details>
-    {item("My Garage", "experience/#garage", "ess-garage-link")}
+    <nav class="ess-primary-nav" aria-label="Main navigation">{links}</nav>
+    {primary_link(rel, garage, garage_path, active, "ess-garage-link")}
+    <button class="ess-directory-open" type="button" data-directory-open aria-haspopup="dialog"
+            aria-expanded="false" aria-controls="ess-site-directory" hidden>
+      <span class="ess-menu-icon" aria-hidden="true"></span> Menu
+    </button>
   </div>
 </header>
+{directory(rel, active)}
 <!-- ess-shell:end -->'''
 
 def stylesheet(rel):

@@ -58,9 +58,12 @@ if (basket) {
   });
   const categoryBox = document.querySelector('[data-vehicle-category-box]');
   const wide = matchMedia('(min-width: 800px)');
-  const sync = () => { categoryBox.open = wide.matches; };
+  const sync = () => { categoryBox.open = wide.matches || location.hash === "#browse-categories"; };
   sync();
   wide.addEventListener('change', sync);
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#browse-categories') categoryBox.open = true;
+  });
   categoryBox.addEventListener('click', event => {
     if (!wide.matches && event.target.closest('[data-reference-category]')) {
       categoryBox.open = false;

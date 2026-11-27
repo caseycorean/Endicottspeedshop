@@ -33,23 +33,72 @@ body[data-ess-tone=neutral][data-ess-tone]{
 .ess-global .header-inner{width:min(100%,var(--np-width));max-width:none;min-height:var(--np-head);padding:0 var(--np-gutter);gap:clamp(.75rem,2vw,2rem);position:relative}
 [data-ess-tone=neutral] .ess-global .a-logo{width:auto;height:52px;max-width:min(37vw,190px);object-fit:contain}
 .ess-global .brand{flex:none;margin-inline-end:auto}
-.ess-global nav{display:flex;gap:clamp(.4rem,1.4vw,1rem)}
-.ess-global :is(nav a,.ess-garage-link,summary){display:inline-flex;align-items:center;min-height:44px;padding:.4rem .68rem;text-decoration:none;font-weight:600;white-space:nowrap}
-.ess-global nav a{color:var(--np-ink);border-radius:5px}
-.ess-global nav a:is(:hover,[aria-current]){background:var(--np-soft);color:var(--np-blue)}
-.ess-global .ess-garage-link{color:var(--np-blue);border:1px solid var(--np-rule);border-radius:6px}
-.ess-global .ess-garage-link:hover{background:var(--np-soft)}
-.ess-global summary{color:var(--np-blue);cursor:pointer}
-.ess-global summary::after{content:"";width:.48rem;height:.48rem;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-.2rem 0 0 .43rem}
-.ess-global summary::-webkit-details-marker{display:none}
-.ess-global [open]>summary::after{transform:rotate(225deg);margin-top:.24rem}
-@media(min-width:700px){.ess-global .ess-directory>summary{display:none}}
-@media(max-width:699px){
+.ess-primary-nav{display:flex;align-items:center;gap:clamp(.25rem,1.15vw,.85rem)}
+.ess-global :is(.ess-primary-nav a,.ess-garage-link,.ess-directory-open){
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.4rem .65rem;
+  text-decoration:none;font:600 1rem/1.15 var(--np-face);white-space:nowrap;border-radius:6px
+}
+.ess-primary-nav a{color:var(--np-ink)}
+.ess-primary-nav a:is(:hover,[aria-current]),.ess-directory-section[aria-current]{
+  background:var(--np-soft);color:var(--np-blue)
+}
+.ess-global .ess-garage-link,.ess-directory-open{
+  color:var(--np-blue);background:#fff;border:1px solid var(--np-rule)
+}
+.ess-global .ess-garage-link[aria-current]{background:var(--np-soft);border-color:var(--np-blue)}
+.ess-global :is(.ess-garage-link,.ess-directory-open):hover{background:var(--np-soft)}
+.ess-global .ess-directory-open{gap:.45rem;cursor:pointer}
+.ess-global .ess-directory-open[hidden]{display:none}
+.ess-menu-icon{display:inline-block;width:.95rem;height:.69rem;border-block:2px solid;position:relative}
+.ess-menu-icon::after{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;border-top:2px solid}
+.ess-directory-lock{overflow:hidden;scrollbar-gutter:stable}
+.ess-directory:not([open]){display:none}
+.ess-directory[open]{
+  display:flex;flex-direction:column;position:fixed;inset:0 0 0 auto;margin:0;
+  box-sizing:border-box;width:min(100%,27rem);max-width:none;
+  height:100%;height:100dvh;max-height:none;padding:0;overflow:hidden;
+  border:0;border-left:1px solid var(--np-rule);background:var(--np-ivory);color:var(--np-ink);
+  box-shadow:-10px 0 40px #20242a28
+}
+.ess-directory::backdrop{background:#20242a70}
+.ess-directory-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex:none;
+  background:#fff;border-bottom:1px solid var(--np-rule);padding:.55rem max(1rem,env(safe-area-inset-right));
+}
+.ess-directory-bar h2{margin:0;color:var(--np-ink);font:700 1.3rem/1.15 var(--np-face)}
+.ess-directory :is(button,a){min-height:44px;min-width:44px}
+.ess-directory-close,.ess-directory-expand{
+  display:grid;place-items:center;cursor:pointer;border:1px solid var(--np-edge);border-radius:6px;
+  background:#fff;color:var(--np-blue);padding:0;font:600 1rem var(--np-face)
+}
+.ess-directory-close span{font:400 1.8rem/1 system-ui,sans-serif}
+.ess-directory :is(button,a):hover{background:var(--np-soft)}
+.ess-directory-body{
+  min-height:0;overflow:auto;overscroll-behavior:contain;
+  padding:.3rem max(1rem,env(safe-area-inset-right)) max(.8rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))
+}
+.ess-directory :is(ul,li){margin:0;padding:0;list-style:none}
+.ess-directory-body a{display:flex;align-items:center;padding:.4rem .52rem;color:var(--np-blue-dark);text-decoration:none;border-radius:6px}
+.ess-directory-body a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.18em}
+.ess-directory-home,.ess-directory-section{font-weight:700}
+.ess-directory-group{
+  display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 .35rem;align-items:start;
+  padding:.21rem 0!important;border-top:1px solid var(--np-rule)
+}
+.ess-directory-expand[aria-expanded=true]{background:var(--np-soft);border-color:var(--np-blue)}
+.ess-chevron{width:.53rem;height:.53rem;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg)}
+.ess-directory-expand[aria-expanded=true] .ess-chevron{transform:translateY(2px) rotate(225deg)}
+.ess-directory-subnav:not([hidden]){grid-column:1/-1;padding:.14rem 0 .38rem .5rem;border-left:2px solid var(--np-rule);margin:.2rem 0 0 .5rem}
+.ess-directory-subnav a{font-size:.97rem}
+.ess-directory-secondary{display:flex;flex-wrap:wrap;gap:.08rem .35rem;border-top:1px solid var(--np-rule);padding-top:.45rem!important}
+.ess-directory-secondary a{font-size:.93rem}
+@media(max-width:759px){
   body[data-ess-tone=neutral][data-ess-tone]{--np-head:3.45rem}
-  .ess-global .header-inner{gap:.25rem}
-  [data-ess-tone=neutral] .ess-global .a-logo{height:44px;max-width:min(43vw,150px)}
-  .ess-global .ess-garage-link{margin-left:.2rem;font-size:.92rem}
-  .ess-global nav{position:absolute;top:100%;inset-inline:0;display:grid;grid-template-columns:1fr 1fr;padding:.55rem var(--np-gutter);background:#fff;border-bottom:1px solid var(--np-rule);box-shadow:0 10px 20px #20242a14}
+  .ess-global .header-inner{gap:.28rem;flex-wrap:wrap}
+  [data-ess-tone=neutral] .ess-global .a-logo{height:44px;max-width:min(39vw,150px)}
+  .ess-global .ess-garage-link,.ess-global .ess-directory-open{font-size:.9rem;padding-inline:.48rem}
+  .ess-primary-nav{order:1;flex-basis:100%;flex-wrap:wrap}
+  .ess-global[data-directory-ready] .ess-primary-nav{display:none}
 }
 .ess-skip{position:absolute;left:1rem;top:.4rem;z-index:99;transform:translateY(-150%);background:#fff;padding:.55rem;color:var(--np-blue)}
 .ess-skip:focus{transform:none}

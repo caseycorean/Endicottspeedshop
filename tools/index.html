@@ -34,18 +34,67 @@
 <body class="ess-theme" data-ess-brand="speed" data-ess-skin="candidate-a" data-ess-tone="neutral">
 <a class="vr-skip" href="#main">Skip to content</a>
 <!-- ess-shell:start -->
-<header class="site-header ess-global">
+<header class="site-header ess-global" data-ess-current="Learn">
   <div class="header-inner">
     <a class="brand" href="../" aria-label="Endicott Speed Shop home">
       <img class="a-logo" src="../logo-horizontal-tight.png" width="611" height="192" alt="Endicott Speed Shop">
     </a>
-    <details class="ess-directory" open>
-      <summary>Menu</summary>
-      <nav aria-label="Main navigation"><a class="" href="../vehicles/">Vehicles</a><a class="" href="../improve/">Improve</a><a class="" href="../plan/">Plan</a><a class="" href="../learn/" aria-current="page">Learn</a></nav>
-    </details>
-    <a class="ess-garage-link" href="../experience/#garage">My Garage</a>
+    <nav class="ess-primary-nav" aria-label="Main navigation"><a class="" data-ess-section="Vehicles" href="../vehicles/">Vehicles</a><a class="" data-ess-section="Test" href="../improve/">Test</a><a class="" data-ess-section="Plan" href="../plan/">Plan</a><a class="" data-ess-section="Learn" href="../learn/" aria-current="true">Learn</a></nav>
+    <a class="ess-garage-link" data-ess-section="My Garage" href="../experience/#garage">My Garage</a>
+    <button class="ess-directory-open" type="button" data-directory-open aria-haspopup="dialog"
+            aria-expanded="false" aria-controls="ess-site-directory" hidden>
+      <span class="ess-menu-icon" aria-hidden="true"></span> Menu
+    </button>
   </div>
 </header>
+<dialog class="ess-directory" id="ess-site-directory" aria-labelledby="ess-directory-title">
+      <div class="ess-directory-bar">
+        <h2 id="ess-directory-title">Site directory</h2>
+        <button type="button" class="ess-directory-close" data-directory-close aria-label="Close menu" autofocus>
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <nav class="ess-directory-body" aria-label="Site directory">
+        <a class="ess-directory-home" href="../">Home</a>
+        <ul class="ess-directory-groups"><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="Vehicles" href="../vehicles/">Vehicles</a>
+          <button type="button" class="ess-directory-expand" aria-label="Vehicles links"
+                  aria-expanded="false" aria-controls="directory-vehicles" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-vehicles" hidden><li><a href="../vehicles/#find-vehicle">Find a vehicle</a></li><li><a href="../vehicles/#browse-categories">Browse by category</a></li><li><a href="../vehicles/compare/">Compare factory specifications</a></li></ul>
+        </li><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="Test" href="../improve/">Test</a>
+          <button type="button" class="ess-directory-expand" aria-label="Test links"
+                  aria-expanded="false" aria-controls="directory-test" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-test" hidden><li><a href="../improve/#replays">Graphical simulations</a></li><li><a href="../improve/#handling">Suspension and handling</a></li><li><a href="../improve/#drivetrain">Engine and drivetrain</a></li><li><a href="../experience/#performance">Gearing and traction</a></li><li><a href="../improve/#grip">Tires and grip</a></li><li><a href="../improve/#balance">Weight and balance</a></li></ul>
+        </li><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="Plan" href="../plan/">Plan</a>
+          <button type="button" class="ess-directory-expand" aria-label="Plan links"
+                  aria-expanded="false" aria-controls="directory-plan" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-plan" hidden><li><a href="../plan/#build-goal">Set a build goal</a></li><li><a href="../plan/#build-approaches">Compare build approaches</a></li><li><a href="../plan/#model-before-you-spend">Model before you spend</a></li></ul>
+        </li><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="Learn" href="../learn/" aria-current="true">Learn</a>
+          <button type="button" class="ess-directory-expand" aria-label="Learn links"
+                  aria-expanded="false" aria-controls="directory-learn" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-learn" hidden><li><a href="../learn/#engineering-foundations">Engineering foundations</a></li><li><a href="../articles/">Articles and technical guides</a></li><li><a href="../grip/">Interactive tire loads</a></li><li><a href="../tools/">Calculators</a></li></ul>
+        </li><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="My Garage" href="../experience/#garage">My Garage</a>
+          <button type="button" class="ess-directory-expand" aria-label="My Garage links"
+                  aria-expanded="false" aria-controls="directory-my-garage" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-my-garage" hidden><li><a href="../experience/#build">Edit the current build</a></li><li><a href="../experience/?custom=1#build">Enter a custom vehicle</a></li></ul>
+        </li></ul>
+        <ul class="ess-directory-secondary" aria-label="More from ESS"><li><a href="../about/">About</a></li><li><a href="../contact/">Contact</a></li><li><a href="../about/#follow">Follow the work</a></li></ul>
+      </nav>
+    </dialog>
 <!-- ess-shell:end -->
 <main id="main" class="page"><div class="kicker">Tools</div><h1>Model it before you build it.</h1>
 <div class="ess-config" data-ess-vehicle="tools" data-lab-root="../experience/"></div><p class="lede">Free calculators for balance, center of gravity, load transfer, springs and part weights. Results are estimates you can check against measurements.</p><div class="grid"><article class="card"><span class="tag ">New</span><h3><a href="../tools/cg-builder/">Balance & CG Builder</a></h3><p>Start from your scale numbers, add, remove or move parts, and watch front %, side-to-side balance and center of gravity move. Includes ESS-measured part weights.</p><a class="more" href="../tools/cg-builder/">Open</a></article><article class="card"><span class="tag ">Original</span><h3><a href="../weight-distribution-calculator/">Weight Distribution Calculator</a></h3><p>The quick version: move or change components and see the front-to-rear balance change.</p><a class="more" href="../weight-distribution-calculator/">Open</a></article><article class="card"><span class="tag ">New</span><h3><a href="../tools/load-transfer/">Load Transfer Calculator</a></h3><p>See how much load moves front to rear under braking and side to side in a corner, and what each tire carries when you brake into a turn.</p><a class="more" href="../tools/load-transfer/">Open</a></article><article class="card"><span class="tag ">New</span><h3><a href="../tools/spring-rate/">Spring Rate & Ride Frequency</a></h3><p>Turn a spring rate into the rate the wheel actually feels, see how stiff the car rides, and find the spring you need for a target.</p><a class="more" href="../tools/spring-rate/">Open</a></article><article class="card"><span class="tag ">New</span><h3><a href="../tools/scale-delta/">Part Weight from Corner Scales</a></h3><p>Weigh the car before and after removing a part to get the part's weight AND where it sat — the method ESS uses.</p><a class="more" href="../tools/scale-delta/">Open</a></article></div><p class="lab-callout">Use one car across experiments. <a href="../experience/#tools">Open Vehicle Lab tools</a> or <a href="../experiments/">discover more experiments</a>.</p><section class="ig-journey" data-ess-journey="tools" data-lab-root="../experience/" aria-label="Try it on a car"><noscript><p><a href="../experience/">Open the Vehicle Lab</a></p></noscript></section></main>

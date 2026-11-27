@@ -356,12 +356,12 @@ def catalogue(page, entries, history=False, published_ids=None):
         from capability_landing import MATCHUP
         body = f'''<main id="main" class="page vr-page vehicle-library">
         <div class="ess-vehicle-layout">
-          <aside class="ess-vehicle-aside"><details data-vehicle-category-box open>
+          <aside class="ess-vehicle-aside"><details id="browse-categories" data-vehicle-category-box open>
             <summary>Vehicle categories</summary>
             <div class="vr-category-picks" data-reference-categories role="group" aria-label="Browse vehicle categories" hidden></div>
           </details></aside>
           <div class="ess-vehicle-main">
-            <section class="vr-library-intro">
+            <section class="vr-library-intro" id="find-vehicle">
               <h1>Vehicles</h1><p>{lede}</p>
               <div class="vr-library-actions">
                 <label class="vr-filter" hidden>Find a vehicle <input type="search" data-reference-filter placeholder="Try Civic, Miata or 1970"></label>

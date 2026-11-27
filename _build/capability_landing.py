@@ -1,6 +1,7 @@
 """Public visitor entrances backed by currently functioning ESS routes."""
 from html import escape
 from spotlight import DESIGNS
+from site_navigation import test_section_links
 
 MATCHUP = "vehicles/compare/?a=1990-mazda-mx-5-miata-1-6-base-manual-m5-us&b=2023-honda-civic-type-r-six-speed-manual-m6-us"
 MUSCLE_MATCHUP = "vehicles/compare/?a=2002-chevrolet-corvette-z06-ls6-six-speed-m6-us&b=2017-chevrolet-camaro-zl1-ten-speed-coupe-a10-us"
@@ -41,13 +42,12 @@ def improve():
                       for i, (key, title, desc, params) in enumerate(REPLAYS))
     return f'''<main class="page ess-capabilities">
   <header class="ess-section-intro">
-    <h1>Improve</h1>
+    <h1>Test</h1>
     <p class="lede">Try a different gear, a lighter setup or a new suspension geometry. See what changes before you buy parts.</p>
     <a class="btn primary" href="../experience/#build">Modify a vehicle</a>
   </header>
   <nav class="ess-section-index" aria-label="Engineering capabilities">
-    <a href="#replays">Graphical simulations</a><a href="#handling">Handling</a>
-    <a href="#drivetrain">Drivetrain</a><a href="#grip">Tires and grip</a><a href="#balance">Weight and balance</a>
+    {test_section_links()}
   </nav>
   <section class="ess-replay-band" id="replays">
     <div class="ess-band-heading"><div><h2>Watch it happen</h2><p>Six model-driven replays. Pick a maneuver, then choose the cars or the change you want to test.</p></div>
@@ -83,7 +83,7 @@ def learn():
     return f'''<main class="page ess-learning">
     <header class="ess-section-intro"><h1>Learn</h1><p class="lede">Understand what changes a car’s behavior. Start with a question, then try it on a car.</p></header>
     <div class="ess-learn-lead">{lead}
-    <div><h2>Start with the fundamentals</h2>{links([
+    <div><h2 id="engineering-foundations">Start with the fundamentals</h2>{links([
         ("../articles/traction-circle/", "Understanding the traction circle", "Why a single tire’s grip has to cover braking and turning."),
         ("../articles/weight-distribution-50-50/", "What 50/50 really means", "The balance number doesn’t tell you how far the weight sits from the center."),
     ])}</div></div>

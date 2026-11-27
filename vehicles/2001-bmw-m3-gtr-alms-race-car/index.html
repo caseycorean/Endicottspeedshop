@@ -29,18 +29,67 @@
 <body data-ess-tone="neutral">
 <a class="ess-skip" href="#main">Skip to content</a>
 <!-- ess-shell:start -->
-<header class="site-header ess-global">
+<header class="site-header ess-global" data-ess-current="Vehicles">
   <div class="header-inner">
     <a class="brand" href="../../" aria-label="Endicott Speed Shop home">
       <img class="a-logo" src="../../logo-horizontal-tight.png" width="611" height="192" alt="Endicott Speed Shop">
     </a>
-    <details class="ess-directory" open>
-      <summary>Menu</summary>
-      <nav aria-label="Main navigation"><a class="" href="../../vehicles/" aria-current="page">Vehicles</a><a class="" href="../../improve/">Improve</a><a class="" href="../../plan/">Plan</a><a class="" href="../../learn/">Learn</a></nav>
-    </details>
-    <a class="ess-garage-link" href="../../experience/#garage">My Garage</a>
+    <nav class="ess-primary-nav" aria-label="Main navigation"><a class="" data-ess-section="Vehicles" href="../../vehicles/" aria-current="true">Vehicles</a><a class="" data-ess-section="Test" href="../../improve/">Test</a><a class="" data-ess-section="Plan" href="../../plan/">Plan</a><a class="" data-ess-section="Learn" href="../../learn/">Learn</a></nav>
+    <a class="ess-garage-link" data-ess-section="My Garage" href="../../experience/#garage">My Garage</a>
+    <button class="ess-directory-open" type="button" data-directory-open aria-haspopup="dialog"
+            aria-expanded="false" aria-controls="ess-site-directory" hidden>
+      <span class="ess-menu-icon" aria-hidden="true"></span> Menu
+    </button>
   </div>
 </header>
+<dialog class="ess-directory" id="ess-site-directory" aria-labelledby="ess-directory-title">
+      <div class="ess-directory-bar">
+        <h2 id="ess-directory-title">Site directory</h2>
+        <button type="button" class="ess-directory-close" data-directory-close aria-label="Close menu" autofocus>
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <nav class="ess-directory-body" aria-label="Site directory">
+        <a class="ess-directory-home" href="../../">Home</a>
+        <ul class="ess-directory-groups"><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="Vehicles" href="../../vehicles/" aria-current="true">Vehicles</a>
+          <button type="button" class="ess-directory-expand" aria-label="Vehicles links"
+                  aria-expanded="false" aria-controls="directory-vehicles" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-vehicles" hidden><li><a href="../../vehicles/#find-vehicle">Find a vehicle</a></li><li><a href="../../vehicles/#browse-categories">Browse by category</a></li><li><a href="../../vehicles/compare/">Compare factory specifications</a></li></ul>
+        </li><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="Test" href="../../improve/">Test</a>
+          <button type="button" class="ess-directory-expand" aria-label="Test links"
+                  aria-expanded="false" aria-controls="directory-test" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-test" hidden><li><a href="../../improve/#replays">Graphical simulations</a></li><li><a href="../../improve/#handling">Suspension and handling</a></li><li><a href="../../improve/#drivetrain">Engine and drivetrain</a></li><li><a href="../../experience/#performance">Gearing and traction</a></li><li><a href="../../improve/#grip">Tires and grip</a></li><li><a href="../../improve/#balance">Weight and balance</a></li></ul>
+        </li><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="Plan" href="../../plan/">Plan</a>
+          <button type="button" class="ess-directory-expand" aria-label="Plan links"
+                  aria-expanded="false" aria-controls="directory-plan" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-plan" hidden><li><a href="../../plan/#build-goal">Set a build goal</a></li><li><a href="../../plan/#build-approaches">Compare build approaches</a></li><li><a href="../../plan/#model-before-you-spend">Model before you spend</a></li></ul>
+        </li><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="Learn" href="../../learn/">Learn</a>
+          <button type="button" class="ess-directory-expand" aria-label="Learn links"
+                  aria-expanded="false" aria-controls="directory-learn" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-learn" hidden><li><a href="../../learn/#engineering-foundations">Engineering foundations</a></li><li><a href="../../articles/">Articles and technical guides</a></li><li><a href="../../grip/">Interactive tire loads</a></li><li><a href="../../tools/">Calculators</a></li></ul>
+        </li><li class="ess-directory-group">
+          <a class="ess-directory-section" data-ess-section="My Garage" href="../../experience/#garage">My Garage</a>
+          <button type="button" class="ess-directory-expand" aria-label="My Garage links"
+                  aria-expanded="false" aria-controls="directory-my-garage" data-directory-expand>
+            <span class="ess-chevron" aria-hidden="true"></span>
+          </button>
+          <ul class="ess-directory-subnav" id="directory-my-garage" hidden><li><a href="../../experience/#build">Edit the current build</a></li><li><a href="../../experience/?custom=1#build">Enter a custom vehicle</a></li></ul>
+        </li></ul>
+        <ul class="ess-directory-secondary" aria-label="More from ESS"><li><a href="../../about/">About</a></li><li><a href="../../contact/">Contact</a></li><li><a href="../../about/#follow">Follow the work</a></li></ul>
+      </nav>
+    </dialog>
 <!-- ess-shell:end -->
 <main class="page sg-page" id="main">
 <nav class="sg-crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Vehicle specifications</a></nav>
@@ -66,6 +115,6 @@
 <script type="application/json" id="ess-spec-data">{"schema":"ess.vehicle-knowledge.v1","id":"sx-2001-bmw-m3-gtr","slug":"2001-bmw-m3-gtr-alms-race-car","title":"2001 BMW M3 GTR · ALMS race car","variant":"BMW Motorsport ALMS race specification. This is the GTR race car, distinct from the Straßenversion.","identity":{"year":2001,"make":"BMW","layout":"FR","category":"Race car","archive":{"tier":"historical-reference","competition":true,"modified":false,"capture":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"}},"key":{},"tires":{},"model":{"labId":"sx-2001-bmw-m3-gtr","engine":"ESS acceleration v2 (integration/ess-converged 9f4a292); launch presets not promoted (PR #18 QA-FAIL)","inputs":{"cg":{"value":20,"evidence":"estimate","basis":"Typical coupe. No ESS measurement. —  Indicative range 18–22.","url":null},"frontTrack":{"value":63.3,"evidence":"archive","basis":"As published by Supercar X (2004–08); not re-verified.","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"rearTrack":{"value":63.3,"evidence":"archive","basis":"As published by Supercar X (2004–08); not re-verified.","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"grip":{"value":1.05,"evidence":"estimate","basis":"2000s ultra-high-performance summer tire (tire-type default; see acceleration validation).","url":null},"cda":{"value":7.5,"evidence":"estimate","basis":"Typical modern coupe/sedan Cd 0.30–0.36 × 22–24 ft². —  Indicative range 6.5–8.5.","url":null},"frontSpring":{"value":111,"evidence":"estimate","basis":"Spring giving a typical 1.3 Hz front ride frequency (car).","url":null},"rearSpring":{"value":214,"evidence":"estimate","basis":"Spring giving a typical 1.45 Hz rear ride frequency (car).","url":null},"frontMotion":{"value":0.93,"evidence":"estimate","basis":"MacPherson strut (incl. modified strut, coil on lower arm). Typical ranges for the architecture; motion ratio = spring travel ÷ wheel travel. Unsprung = per corner incl. wheel, tire, brake, half the links (live axle: half the axle). —  Indicative range 0.85–1.","url":null},"rearMotion":{"value":0.75,"evidence":"estimate","basis":"Independent multilink / integral link. Typical ranges for the architecture; motion ratio = spring travel ÷ wheel travel. Unsprung = per corner incl. wheel, tire, brake, half the links (live axle: half the axle). —  Indicative range 0.6–0.9.","url":null},"frontUnsprung":{"value":85,"evidence":"estimate","basis":"MacPherson strut (incl. modified strut, coil on lower arm). Typical ranges for the architecture; motion ratio = spring travel ÷ wheel travel. Unsprung = per corner incl. wheel, tire, brake, half the links (live axle: half the axle). —  Indicative range 70–100.","url":null},"rearUnsprung":{"value":90,"evidence":"estimate","basis":"Independent multilink / integral link. Typical ranges for the architecture; motion ratio = spring travel ÷ wheel travel. Unsprung = per corner incl. wheel, tire, brake, half the links (live axle: half the axle). —  Indicative range 75–105.","url":null},"tireRate":{"value":1400,"evidence":"estimate","basis":"Typical tire vertical rate for the vehicle type. —  Indicative range 1000–2400.","url":null},"weight":{"value":2425,"evidence":"archive","basis":"Supercar X curb weight (as published).","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"front":{"value":0.5,"evidence":"archive","basis":"As published by Supercar X (2004–08); not re-verified.","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"wheelbase":{"value":107.5,"evidence":"archive","basis":"As published by Supercar X (2004–08); not re-verified.","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"hp":{"value":444,"evidence":"archive","basis":"Power (SAE Net)","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"hpRpm":{"value":7500,"evidence":"archive","basis":"As published by Supercar X (2004–08); not re-verified.","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"torque":{"value":354,"evidence":"archive","basis":"Power (SAE Net)","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"torqueRpm":{"value":5500,"evidence":"archive","basis":"As published by Supercar X (2004–08); not re-verified.","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"redline":{"value":8500,"evidence":"archive","basis":"As published by Supercar X (2004–08); not re-verified.","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"gears":{"value":[2.5,2.07,1.69,1.38,1.18,1.04],"evidence":"archive","basis":"As published by Supercar X (2004–08); not re-verified.","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"finalDrive":{"value":3.75,"evidence":"archive","basis":"As published by Supercar X (2004–08); not re-verified.","url":"https://web.archive.org/web/20040405042018/http://supercarx.com:80/articles/specifications/m3gtr.htm"},"diameter":{"value":25.5,"evidence":"estimate","basis":"No tire size on record: typical diameter for the vehicle type. —  Indicative range 24–31.","url":null},"archFront":{"value":"strut","evidence":"archive","basis":"Mapped from the record's suspension text.","url":null},"archRear":{"value":"irsMultilink","evidence":"archive","basis":"Mapped from the record's suspension text.","url":null},"transmission":{"value":"manual","evidence":"published","basis":"Record transmission code M6","url":null},"drivetrain":{"value":"RWD","evidence":"published","basis":"Front engine / RWD","url":null}},"readiness":null,"competition":true,"accelerationRuns":true,"accelerationIssue":null},"links":{"compare":"/vehicles/compare/?a=2001-bmw-m3-gtr-alms-race-car","lab":null,"defaultOpponent":null},"compareWith":["bmw-m5-e60-v10-smg-2005-launch-series","2005-bmw-645ci-coupe-six-speed-manual","2004-bmw-m3-six-speed-18-inch-coupe-m6-us"],"facts":[{"group":"engine","label":"Engine code","value":"P60","unit":"","note":"","evidence":"manufacturer","key":null,"source":{"url":"https://newsroom.bmwgroup.com/americas/2001-bmw-m3-gtr-race-and-road-cars-to-be-presented-at-legends-of-the-autobahn-concours-delegance/","publisher":"BMW Group","title":"BMW Group"},"publish":"public"},{"group":"engine","label":"Displacement","value":4,"unit":"L","note":"","evidence":"manufacturer","key":"displacement","quantity":null,"source":{"url":"https://newsroom.bmwgroup.com/americas/2001-bmw-m3-gtr-race-and-road-cars-to-be-presented-at-legends-of-the-autobahn-concours-delegance/","publisher":"BMW Group","title":"BMW Group"},"publish":"public"},{"group":"engine","label":"Engine architecture","value":"Motorsport V8","unit":"","note":"","evidence":"manufacturer","key":null,"source":{"url":"https://newsroom.bmwgroup.com/americas/2001-bmw-m3-gtr-race-and-road-cars-to-be-presented-at-legends-of-the-autobahn-concours-delegance/","publisher":"BMW Group","title":"BMW Group"},"publish":"public"},{"group":"chassis","label":"Competition series","value":"American Le Mans Series","unit":"","note":"","evidence":"manufacturer","key":null,"source":{"url":"https://newsroom.bmwgroup.com/americas/2001-bmw-m3-gtr-race-and-road-cars-to-be-presented-at-legends-of-the-autobahn-concours-delegance/","publisher":"BMW Group","title":"BMW Group"},"publish":"public"}]}</script>
 </main>
 <footer class="footer"><div class="line"><span>© 2026 Endicott Speed Shop · Beta — <a href="../../contact/">report a problem</a></span><span><a href="../../privacy/">Privacy</a> · <a href="../../contact/">Contact</a></span></div></footer>
-<script src="../../assets/candidate-a/site.js"></script>
+<script src="../../assets/site.js"></script>
 </body>
 </html>

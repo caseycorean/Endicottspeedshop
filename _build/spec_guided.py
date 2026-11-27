@@ -180,7 +180,7 @@ def render(page, r, private):
 <script type="application/json" id="ess-spec-data">{data}</script>
 </main>
 <footer class="footer"><div class="line"><span>© 2026 Endicott Speed Shop · Beta — <a href="../../contact/">report a problem</a></span><span><a href="../../privacy/">Privacy</a> · <a href="../../contact/">Contact</a></span></div></footer>
-<script src="../../assets/candidate-a/site.js"></script>
+<script src="../../assets/site.js"></script>
 </body>
 </html>'''
     out = ROOT / 'vehicles' / r['slug'] / 'index.html'

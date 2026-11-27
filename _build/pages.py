@@ -78,9 +78,9 @@ def build(page):
          f'<main class="page"><div class="kicker">Tools</div><h1>Model it before you build it.</h1><p class="lede">Free calculators for balance, center of gravity, load transfer, springs and part weights. Results are estimates you can check against measurements.</p><div class="grid">{cards(TOOLS, "../")}</div>'
          '<p class="lab-callout">Use one car across experiments. <a href="../experience/#tools">Open Vehicle Lab tools</a> or <a href="../experiments/">discover more experiments</a>.</p></main>' , active="Tools")
 
-    page("improve/index.html", "Improve | Endicott Speed Shop",
+    page("improve/index.html", "Test | Endicott Speed Shop",
          "Try graphical automotive simulations and engineering experiments for suspension, gearing, traction and weight.",
-         improve(), active="Improve", journey=False)
+         improve(), active="Test", journey=False)
     page("learn/index.html", "Learn | Endicott Speed Shop",
          "Automotive engineering articles, hands-on experiments and calculators.",
          learn(), active="Learn", journey=False)
@@ -105,7 +105,11 @@ def build(page):
 <p class="lede">Supercar X started with the idea that any car could be worth studying. Endicott Speed Shop carries that idea forward with sourced vehicle specifications, explanations and experiments.</p>
 <p>Use ESS to research a configuration, ask what a change might do, and decide what to measure or test next. The result you want might be more grip, a better ride, a more useful gear or simply a clearer understanding of how your vehicle works.</p>
 <h2 id="beta">What beta means</h2><p>We expand coverage when the evidence supports it. If a source conflicts, a model needs an input or a specification is missing, we show that distinction. <a href="../contact/">Tell us what needs attention</a>.</p>
-<p><a href="../build/">Read how we do the research</a></p></main>""", active="About")
+<section class="section" aria-labelledby="follow">
+<h2 id="follow">Follow the work</h2>
+<p>Read the engineering articles and see how we measure and test changes.</p>
+<p><a href="../articles/">Engineering articles</a> · <a href="../build/">How ESS measures and tests</a></p>
+</section></main>""", active="About")
 
     for route in ("measured-firebird-weights", "ls-swap-real-cost"):
         page(f"articles/{route}/index.html", "Engineering research | Endicott Speed Shop",
@@ -120,7 +124,7 @@ def build(page):
          f"""<main class="page narrow article"><div class="kicker">Build planning</div><h1>Plan your build.</h1>
 <p class="lede">Most builds go wrong before the first bolt is turned: parts get bought before the goal is clear. This guide walks from what you want the car to do, to a plan you can test — using the articles and calculators on this site along the way.</p>
 <div class="callout">Save a baseline in <a href="../experience/#garage">My Garage</a> as you work through the guide. Use a measured baseline when you have one, and mark the changes you still need to test.</div>
-<h2>1 · Name the goal</h2>
+<h2 id="build-goal">1 · Name the goal</h2>
 <p>What should the car do better: turn in, put power down, stop, ride, or simply weigh less? Is it a street car, a track car or both? A clear goal is what lets you say no to parts that don't serve it.</p>
 <ul class="links">{"".join(f'<li>{g}: ' + ' · '.join(f'<a href="../{h}">{n}</a>' for n, h in links) + '</li>' for g, d, links in GOALS)}</ul>
 <h2>2 · Record your baseline</h2>
@@ -131,7 +135,7 @@ def build(page):
 <h2>4 · Understand what drives the result</h2>
 <p>Before comparing parts, understand the mechanism you're trying to change: how tires share grip, how load moves when the car brakes and turns, and why where mass sits matters as well as the percentage on the scale.</p>
 <p><a href="../articles/traction-circle/">Understanding the traction circle</a> · <a href="../articles/weight-distribution-50-50/">What 50/50 really means</a></p>
-<h2>5 · Compare the options on the same terms</h2>
+<h2 id="build-approaches">5 · Compare the options on the same terms</h2>
 <p>Put each option side by side: cost, weight and where it sits, fabrication required, what it changes and what it doesn't. Compare approaches before products. For example, a second-gen F-body owner improving the front suspension has four broad approaches:</p>
 <div class="table-wrap"><table class="plan-approaches"><caption>Front suspension approaches for a 1970–81 Camaro or Firebird: typical, not ratings. ESS judgment; details vary by product and car.</caption>
 <thead><tr><th scope="col">Approach</th><th scope="col">What it involves</th><th scope="col">Cost</th><th scope="col">Fabrication</th><th scope="col">Reversible</th></tr></thead>
