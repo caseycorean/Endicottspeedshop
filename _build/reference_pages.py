@@ -153,9 +153,17 @@ def card(title, body, href, capability):
     return (f'<article class="vr-action"><h3><a href="{h(href)}" data-ess-capability="{h(capability)}">{h(title)}</a></h3>'
             f'<p>{h(body)}</p></article>')
 
+WATCH = [('accelerate', 'Accelerate'), ('brake', 'Brake'), ('corner', 'Corner'), ('entry', 'Brake into a corner'), ('exit', 'Power out'), ('sequence', 'Corner sequences')]
+
+def watch_strip(rel=''):
+    """The six graphical simulations, one tap each (replay/). Shown first in every discovery section."""
+    return ('<nav class="vr-watch" aria-label="Watch it happen"><a class="vr-watch-lead" href="' + rel + 'replay/">▶ Watch it happen</a>'
+            + ''.join(f'<a href="{rel}replay/#{k}" data-ess-capability="replay-{k}">{h(l)}</a>' for k, l in WATCH) + '</nav>')
+
 def discovery(rel='', include_hub=True):
     return ('<section class="vr-discovery" aria-labelledby="vr-discover-title"><h2 id="vr-discover-title">Which change matters?</h2>'
-            '<p>Pick a question and watch the model respond.</p><div class="vr-action-grid">'
+            '<p>Pick a question and watch the model respond.</p>'
+            + watch_strip(rel) + '<div class="vr-action-grid">'
             + card('What happens at the launch?', QUESTIONS['strip'][1], rel+'experience/#compare', 'strip')
             + card('Which setup carries more corner speed?', QUESTIONS['oval'][1], rel+'experience/?event=oval#compare', 'oval')
             + card('Where does load move under braking?', QUESTIONS['load-transfer'][1], rel+'grip/', 'load-transfer')

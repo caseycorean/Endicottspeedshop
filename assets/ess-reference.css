@@ -185,3 +185,10 @@
 .vr-compare-pick { display: grid; gap: .3rem; min-width: 0; }
 .vr-compare-pick .vr-button { justify-content: flex-start; text-align: start; }
 .vr-compare-select button:disabled { opacity: .6; cursor: default; }
+/* Graphical simulations strip (Claude, 26 Nov): the six replays, one tap each, first in every discovery section. */
+.vr-watch { display:flex; flex-wrap:wrap; gap:.45rem; margin:.2rem 0 .9rem; }
+.vr-watch a { display:inline-flex; align-items:center; min-height:40px; padding:.35rem .8rem; border:1px solid var(--vr-rule, #d5cfc3); border-radius:99px; background:var(--vr-sheet, #fffdf8); color:inherit; font-weight:600; font-size:.9rem; text-decoration:none; }
+.vr-watch a:hover { border-color:var(--accent, #604a31); }
+.vr-watch .vr-watch-lead { background:var(--accent, #604a31); border-color:var(--accent, #604a31); color:#fff; }
+.ig-journey-watch { margin:.6rem 0; }
+.ig-journey-watch a { display:inline-flex; align-items:center; min-height:44px; padding:.4rem .95rem; border-radius:99px; background:var(--accent, #604a31); color:#fff; font-weight:700; text-decoration:none; }

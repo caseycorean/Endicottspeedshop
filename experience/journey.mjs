@@ -14,35 +14,39 @@ import { escape, fmt, delta } from './ui.mjs';
 
 /** What each page connects to. `car` is the reference car shown when the visitor has not chosen one. */
 export const plans = {
-  'articles/traction-circle': { car: 'corvette', chart: true, gens: ['gearing', 'tire', 'cg'],
+  'articles/traction-circle': { watch: 'entry', car: 'corvette', chart: true, gens: ['gearing', 'tire', 'cg'],
     title: 'Where does your car run out of grip?', copy: 'The same limit decides a launch. See how much of the drivetrain’s force the tires can use, gear by gear, and what one change does.' },
-  'articles/weight-distribution-50-50': { car: 'camaro', gens: ['weight', 'cg', 'gearing'],
+  'articles/weight-distribution-50-50': { watch: 'corner', car: 'camaro', gens: ['weight', 'cg', 'gearing'],
     title: 'What would moving weight do to your car?', copy: 'Where mass sits changes the load on the driven tires. These are model runs of one change at a time.' },
-  'articles/measured-firebird-weights': { car: 'firebird', gens: ['seats', 'weight', 'cg'],
+  'articles/measured-firebird-weights': { watch: 'accelerate', car: 'firebird', gens: ['seats', 'weight', 'cg'],
     title: 'Put a measured part on a car', copy: 'Measured weights become useful when you see what removing or moving them does to balance and acceleration.' },
-  'articles/ls-swap-real-cost': { car: 'firebird', chart: true, gens: ['engine', 'tire', 'gearing'],
+  'articles/ls-swap-real-cost': { watch: 'accelerate', car: 'firebird', chart: true, gens: ['engine', 'tire', 'gearing'],
     title: 'More power: can the tires use it?', copy: 'A swap adds torque. Whether it shows up as time depends on grip and gearing, gear by gear.' },
-  'tools/load-transfer': { car: 'corvette', gens: ['cg', 'tire', 'weight'],
+  'tools/load-transfer': { watch: 'brake', car: 'corvette', gens: ['cg', 'tire', 'weight'],
     title: 'From load transfer to a launch', copy: 'Accelerating moves load onto the rear tires. Here is what that load is worth at launch on a real car.' },
-  'tools/cg-builder': { car: 'camaro', gens: ['cg', 'weight'],
+  'tools/cg-builder': { watch: 'corner', car: 'camaro', gens: ['cg', 'weight'],
     title: 'Balance and CG on a real car', copy: 'The same inputs drive launch grip. One change at a time, run through the acceleration model.' },
-  'tools/scale-delta': { car: 'firebird', gens: ['seats', 'weight'],
+  'tools/scale-delta': { watch: 'accelerate', car: 'firebird', gens: ['seats', 'weight'],
     title: 'What is a part worth on the strip?', copy: 'Turn a measured part weight into a balance and acceleration result.' },
-  'tools/spring-rate': { car: 'camaro', gens: ['cg', 'weight'],
+  'tools/spring-rate': { watch: 'corner', car: 'camaro', gens: ['cg', 'weight'],
     title: 'Ride is one part of the car', copy: 'Lowering and moving weight also change launch grip. Here is how much, for one car.' },
-  'weight-distribution-calculator': { car: 'camaro', gens: ['weight', 'cg'],
+  'weight-distribution-calculator': { watch: 'corner', car: 'camaro', gens: ['weight', 'cg'],
     title: 'From a percentage to a result', copy: 'Front percentage is a starting point. Here is what changing it does to launch grip and time.' },
   'lab-build': { car: 'camaro', gens: ['weight', 'cg', 'tire', 'gearing', 'engine'], rank: true, lab: true,
     title: 'Next experiment on this car', copy: 'One change at a time from where this build is now, ranked by modelled quarter-mile gain. Apply one and keep going.' },
   'lab-compare': { car: 'camaro', gens: ['gearing', 'tire', 'weight', 'cg'], rank: true, lab: true,
     title: 'Next experiment for the selected car', copy: 'Each option is a model run of the car you are tuning. Apply one and the comparison reruns.' },
-  tools: { car: 'corvette', gens: ['gearing', 'weight', 'cg'], title: 'Try it on a car', copy: 'Three experiments on one car, each a run of the shared models.' },
-  articles: { car: 'corvette', chart: true, gens: ['gearing', 'tire', 'weight'], title: 'Read it, then run it', copy: 'Every article connects to an experiment. Start with this car.' },
-  plan: { car: 'camaro', gens: ['gearing', 'tire', 'weight', 'cg', 'engine'], rank: true,
+  tools: { watch: 'brake', car: 'corvette', gens: ['gearing', 'weight', 'cg'], title: 'Try it on a car', copy: 'Three experiments on one car, each a run of the shared models.' },
+  articles: { watch: 'entry', car: 'corvette', chart: true, gens: ['gearing', 'tire', 'weight'], title: 'Read it, then run it', copy: 'Every article connects to an experiment. Start with this car.' },
+  plan: { watch: 'corner', car: 'camaro', gens: ['gearing', 'tire', 'weight', 'cg', 'engine'], rank: true,
     title: 'Rank your first experiments', copy: 'Step 6 in practice: the same car, one change at a time, sorted by modelled quarter-mile gain. Save the ones worth testing to My Garage.' },
 };
 
 const clone = s => JSON.parse(JSON.stringify(s));
+// The graphical replay each page links to (replay/?car=…#experiment), shown above the ranked list so it is not buried.
+const WATCH = { accelerate: 'Watch two cars launch and run', brake: 'Watch two cars stop from 60 mph', corner: 'Watch two cars hold a corner',
+  entry: 'Watch trail braking into a corner', exit: 'Watch the differentials power out', sequence: 'Watch a corner sequence' };
+const watchHref = (labRoot, key, id) => new URL(`../replay/?car=${encodeURIComponent(id)}#${key}`, new URL(labRoot, globalThis.location?.href ?? 'https://endicottspeedshop.com/experience/')).href;
 
 /** The car to show: the active configuration, else the page's reference car. */
 export function journeyCar(plan, active = getActive()) {
@@ -179,6 +183,7 @@ export function journeyHtml(planKey, labRoot, active) {
       <p class="ig-journey-facts">${facts || 'This car needs more data for a run: ' + escape(m.quarterMissing.join(', '))}</p>
       ${plan.chart ? gearChart(m.gearRows, { interactive: false, compact: true, label: `${setupName(setup)}: share of tire grip used in each gear` }) + `<p class="ig-journey-find">${finding(m)}</p>` : ''}
     </div>
+    ${plan.watch ? `<p class="ig-journey-watch"><a href="${escape(watchHref(labRoot, plan.watch, setup.id))}">▶ ${escape(WATCH[plan.watch])}</a></p>` : ''}
     ${rows ? `<ol class="ig-exp-list">${rows}</ol>` : '<p>No experiment applies to this car yet. Open it in the Lab to add the missing data.</p>'}
     <p class="ig-journey-note">Model estimates for ${name}${isExample ? '. Choose your own car with the vehicle panel at the top of the page' : ''}. <a href="${escape(labRoot)}#performance">Gearing and traction</a> · <a href="${escape(labRoot)}#build">Build</a> · <a href="${escape(labRoot)}#garage">My Garage</a></p>`;
 }
