@@ -1,0 +1,88 @@
+// ESS Plan: record validation, progress, share codec and model-backed effects.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cleanProject, cleanStore, newObjective, setStep, nextStep, completed, summary, stage, encodePlan, decodePlan, upsert, remove, LIMITS, loadStore, saveStore, PLAN_KEY } from '../../experience/plan/plan-store.mjs';
+import { OBJECTIVES, OBJECTIVE_KEYS, STEPS, relationsFor } from '../../experience/plan/objectives.mjs';
+import { baseline, crossEffects, resolveChange, replayHref } from '../../experience/plan/effects.mjs';
+import { decodeState } from '../../experience/replay/share-state.mjs';
+
+const mem = () => { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), m }; };
+
+test('objective progression: choice and measurement steps need their values', () => {
+  let o = newObjective('handling');
+  assert.equal(nextStep(o).key, 'question');
+  o = setStep(o, 'question', true); o = setStep(o, 'learn', true);
+  assert.equal(nextStep(o).key, 'experiment');
+  assert.equal(setStep(o, 'approaches', true).done.approaches, undefined, 'no approach → not done');
+  o = setStep({ ...o, approach: 'geometry' }, 'approaches', true);
+  assert.equal(o.done.approaches, true);
+  assert.equal(setStep(o, 'verify', true).done.verify, undefined, 'no measurement → not verified');
+  o = setStep(o, 'verify', true, { measured: '0.84 g', measuredOn: '2026-11-26' });
+  assert.deepEqual(completed(o), ['Question framed', 'Mechanism learned', 'Approach: Correct the geometry', 'Result measured']);
+  assert.equal(stage(o), 'Verified');
+  assert.equal(setStep({ ...o, approach: 'nope' }, 'approaches', true).done.decision, undefined);
+});
+
+test('project validation drops bad input and duplicates; bounds text', () => {
+  const p = cleanProject({ name: 'x'.repeat(500), vehicle: { id: 'not-a-car' }, objectives: [{ key: 'power' }, { key: 'power' }, { key: 'bogus' }, { key: 'weight', blockers: Array(20).fill('b') }] });
+  assert.equal(p.name.length, LIMITS.name);
+  assert.equal(p.vehicle, null);
+  assert.deepEqual(p.objectives.map(o => o.key), ['power', 'weight']);
+  assert.equal(p.objectives[1].blockers.length, LIMITS.blockers);
+  assert.equal(cleanProject({ vehicle: { id: 'firebird', garageKey: '../x' } }).vehicle.garageKey, undefined);
+});
+
+test('store: upsert, limit, remove, storage round trip, corrupt storage', () => {
+  let s = cleanStore(null);
+  for (let i = 0; i < LIMITS.projects; i++) s = upsert(s, cleanProject({ name: 'p' + i }));
+  assert.equal(s.projects.length, LIMITS.projects);
+  assert.equal(upsert(s, cleanProject({ name: 'over' })), null);
+  s = remove(s, s.active);
+  assert.equal(s.projects.length, LIMITS.projects - 1);
+  const st = mem(); assert.ok(saveStore(s, st));
+  assert.equal(loadStore(st).projects.length, LIMITS.projects - 1);
+  st.setItem(PLAN_KEY, '{not json'); assert.deepEqual(loadStore(st).projects, []);
+});
+
+test('share codec reproduces the plan, new id, no Garage key', () => {
+  const p = cleanProject({ name: 'Formula', vision: 'Modern manners', vehicle: { id: 'firebird', garageKey: 'abc-1' },
+    objectives: [setStep({ ...newObjective('handling'), approach: 'setup' }, 'approaches', true), newObjective('comfort')] });
+  const frag = encodePlan(p);
+  const back = decodePlan('#' + frag);
+  assert.equal(back.name, 'Formula'); assert.equal(back.vehicle.id, 'firebird'); assert.equal(back.vehicle.garageKey, undefined);
+  assert.notEqual(back.id, p.id);
+  assert.deepEqual(back.objectives.map(o => o.key), ['handling', 'comfort']);
+  assert.equal(back.objectives[0].approach, 'setup');
+  assert.equal(decodePlan('#p=!!!'), null); assert.equal(decodePlan('#nothing'), null); assert.equal(decodePlan('#p=' + btoa('{}')), null);
+});
+
+test('summary counts activities, not percentages', () => {
+  const p = cleanProject({ objectives: [setStep(newObjective('braking'), 'question', true), { ...newObjective('weight'), blockers: ['scales?'] }] });
+  assert.deepEqual(summary(p), { objectives: 2, decisions: 0, measured: 0, blockers: 1, activities: 1 });
+});
+
+test('catalogue: every objective has the full content and valid relations', () => {
+  assert.equal(STEPS.length, 7);
+  for (const k of OBJECTIVE_KEYS) {
+    const o = OBJECTIVES[k];
+    assert.ok(o.question && o.learn.length && o.approaches.length >= 3 && o.verify, k);
+    assert.ok(o.experiment || o.experimentNote, k);
+    for (const a of o.approaches) for (const e of Object.keys(a.effects)) assert.ok(OBJECTIVE_KEYS.includes(e), `${k}.${a.key} → ${e}`);
+  }
+  assert.ok(relationsFor('power', ['braking']).length);
+});
+
+test('effects run the shared engines on the plan car', () => {
+  const v = { id: 'firebird' };
+  const b = baseline(v);
+  assert.ok(b.runs.accelerate.ok && b.runs.brake.ok && b.runs.corner.ok);
+  const tires = crossEffects(v, resolveChange({ tire: 'next' }, v));
+  assert.ok(tires.rows.every(r => r.ok && r.verdict === 'better'), 'stickier tires help all three');
+  const power = crossEffects(v, resolveChange({ power: 20 }, v));
+  assert.equal(power.rows.find(r => r.key === 'accelerate').verdict, 'better');
+  assert.equal(power.rows.find(r => r.key === 'corner').verdict, 'same');
+  const href = replayHref(v, resolveChange({ weight: -200 }, v), 'brake');
+  const st = decodeState(href.split('#')[1]);
+  assert.equal(st.lanes.length, 2); assert.equal(st.lanes[1].change.weight, -200);
+  assert.equal(baseline(null), null);
+});

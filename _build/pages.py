@@ -120,10 +120,12 @@ def build(page):
 
     # PLAN YOUR BUILD (owner desktop review, 24 Nov 2026): first version of the Build Planning Guide.
     page("plan/index.html", "Plan Your Build | Endicott Speed Shop",
-         "A step-by-step way to go from a performance goal to a build plan you can test: goal, baseline, constraints, options, modeling and measurement.",
-         f"""<main class="page narrow article"><div class="kicker">Build planning</div><h1>Plan your build.</h1>
-<p class="lede">Most builds go wrong before the first bolt is turned: parts get bought before the goal is clear. This guide walks from what you want the car to do, to a plan you can test — using the articles and calculators on this site along the way.</p>
-<div class="callout">Save a baseline in <a href="../experience/#garage">My Garage</a> as you work through the guide. Use a measured baseline when you have one, and mark the changes you still need to test.</div>
+         "Build a development plan for your car: several objectives, each from an engineering question through learning, model experiments, approaches and components to a decision and a measured result.",
+         f"""<main class="page narrow article"><div class="kicker">Plan</div><h1>Develop your car.</h1>
+<p class="lede">Turn a vision for your car into informed engineering and purchasing decisions. One plan holds every objective — handling, weight, power, braking, comfort — and each moves from a question to a measured result, at its own pace.</p>
+<div class="plan-app" data-ess-plan aria-live="off"><noscript><p>The interactive plan needs JavaScript. The method below works without it.</p></noscript></div>
+<h2 class="plan-guide-intro" id="method">The method behind the plan</h2>
+<p>The interactive plan follows the same seven steps ESS uses on its own cars. Save a baseline in <a href="../experience/#garage">My Garage</a> and use a measured baseline when you have one.</p>
 <h2 id="build-goal">1 · Name the goal</h2>
 <p>What should the car do better: turn in, put power down, stop, ride, or simply weigh less? Is it a street car, a track car or both? A clear goal is what lets you say no to parts that don't serve it.</p>
 <ul class="links">{"".join(f'<li>{g}: ' + ' · '.join(f'<a href="../{h}">{n}</a>' for n, h in links) + '</li>' for g, d, links in GOALS)}</ul>
@@ -152,7 +154,9 @@ def build(page):
 <h2>7 · Build in stages, and measure each one</h2>
 <p>Make the reversible decisions first. After each stage, weigh, test and compare against your baseline — that is how you find out whether a change did what you expected, and it's how the ESS cars are developed too.</p>
 <p><a href="../build/">How ESS measures and tests</a> · <a href="../contact/">Questions or suggestions for this guide</a></p>
-</main>""", active="Plan")
+</main>""", active="Plan", journey=False,
+         extra_head='<link rel="stylesheet" href="../experience/plan/plan.css"><link rel="stylesheet" href="../experience/catalog.css">'
+                    '<script type="module" src="../experience/plan/plan-app.mjs"></script>')
 
     # PRIVACY (launch blocker fix, 23 Nov 2026)
     page("privacy/index.html", "Privacy | Endicott Speed Shop", "What Endicott Speed Shop collects when you visit, why, and how to opt out.",
