@@ -278,3 +278,8 @@ body[data-ess-tone=neutral][data-ess-tone]{
   .garage-page .page-title h1{overflow-wrap:anywhere}
 }
 [data-component-save-actions][hidden]{display:none}
+@media(max-width:350px){
+  .ess-global .header-inner{gap:.22rem;padding-inline:.62rem}
+  [data-ess-tone=neutral] .ess-global .a-logo{max-width:34vw}
+  .ess-global .ess-garage-link,.ess-global .ess-directory-open{font-size:.86rem;padding-inline:.38rem}
+}

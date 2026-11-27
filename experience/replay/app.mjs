@@ -252,7 +252,10 @@ root.addEventListener('click', async e => {
   if (d.rate) return setRate(+d.rate);
   if ('saveActivity' in d && lastSummary && lastLanes) {
     const url = shareUrl();
-    const saved = saveActivity('replay', EXPERIMENTS[S.x].label + ' · ' + lastLanes.map(lane => laneLabel(lane, lastLanes)).join(' vs '), url);
+    const tags = laneTags(lastLanes).join(' vs ');
+    const base = lastLanes.every(lane => lane.id === lastLanes[0].id) ?
+      vehicleName(lastLanes[0].id).split(' · ')[0] + ' · ' : '';
+    const saved = saveActivity('replay', EXPERIMENTS[S.x].label + ' · ' + base + tags, url);
     $('[data-msg]').textContent = saved.ok ? 'Experiment saved in My Garage.' : saved.issue;
     return;
   }
