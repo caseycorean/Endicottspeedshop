@@ -252,7 +252,7 @@ root.addEventListener('click', async e => {
   if (d.rate) return setRate(+d.rate);
   if ('saveActivity' in d && lastSummary && lastLanes) {
     const url = shareUrl();
-    const saved = saveActivity('replay', EXPERIMENTS[S.x].label + ' · ' + lastLanes.map(laneLabel).join(' vs '), url);
+    const saved = saveActivity('replay', EXPERIMENTS[S.x].label + ' · ' + lastLanes.map(lane => laneLabel(lane, lastLanes)).join(' vs '), url);
     $('[data-msg]').textContent = saved.ok ? 'Experiment saved in My Garage.' : saved.issue;
     return;
   }
