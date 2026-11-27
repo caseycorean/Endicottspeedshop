@@ -35,10 +35,10 @@ def main():
     ap.add_argument('--source-note', default='')
     a = ap.parse_args()
     out = a.out.resolve()
-    if out.exists() and any(p.name != '.git' for p in out.iterdir()):
+    if out.exists() and any(p.name not in ('.git', 'README.md') for p in out.iterdir()):
         # keep the staging repository's own .git; replace everything else
         for p in out.iterdir():
-            if p.name == '.git':
+            if p.name in ('.git', 'README.md'):
                 continue
             shutil.rmtree(p) if p.is_dir() else p.unlink()
     out.mkdir(parents=True, exist_ok=True)
