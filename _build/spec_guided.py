@@ -14,7 +14,7 @@ record. Enabled only with ESS_SPEC_GUIDED=1 for slugs in GUIDED_SLUGS.
 import json
 from pathlib import Path
 
-from spec_page import h, fact_value, model_table, EVIDENCE_TEXT, intro
+from spec_page import h, fact_value, model_table, EVIDENCE_TEXT, intro, fx1
 
 GUIDED_SLUGS = None  # every specification page (overnight convergence, 26 Nov); was the Fox Mustang only
 ROOT = Path(__file__).resolve().parent.parent
@@ -113,7 +113,7 @@ def render(page, r, private):
     if 'torque' in k: figs.append(fig('Torque', round(k['torque']['value']), 'lb-ft', f'at {inputs["torqueRpm"]["value"]:,} rpm' if inputs.get('torqueRpm') else ''))
     w = k.get('weight') or (inputs.get('weight') and {'value': inputs['weight']['value'], 'evidence': inputs['weight']['evidence']})
     if w: figs.append(fig('Weight', f'<span data-q="weight" data-v="{w["value"]}" data-bare>{round(w["value"]):,}</span>', 'lb', short((k.get('weight') or inputs.get('weight') or {}).get('basis')), w.get('evidence')))
-    if w and 'power' in k: figs.append(fig('Weight per hp', f'{w["value"] / k["power"]["value"]:.1f}', 'lb/hp', 'from the two figures above'))
+    if w and 'power' in k: figs.append(fig('Weight per hp', fx1(w["value"] / k["power"]["value"]), 'lb/hp', 'from the two figures above'))
     if inputs.get('gears'): figs.append(fig('Transmission', f'{len(inputs["gears"]["value"])}-speed', 'manual' if inputs.get('transmission', {}).get('value') == 'manual' else '', f'overdrive {inputs["gears"]["value"][-1]:g}' if inputs['gears']['value'][-1] < 1 else ''))
     if inputs.get('finalDrive'): figs.append(fig('Axle ratio', f'{inputs["finalDrive"]["value"]:.2f}', ':1', short(inputs['finalDrive'].get('basis')) if inputs['finalDrive']['evidence'] == 'estimate' else '', inputs['finalDrive']['evidence']))
 
