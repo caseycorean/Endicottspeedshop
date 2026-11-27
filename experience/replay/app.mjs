@@ -131,6 +131,7 @@ root.innerHTML = `<div class="rp">
   <div class="rp-exps" role="tablist" aria-label="Simulation">${EXPERIMENT_KEYS.map(k => `<button type="button" role="tab" data-x="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg><span>${esc(EXPERIMENTS[k].label)}</span></button>`).join('')}</div>
   <section class="rp-compare" data-compare aria-label="What to compare"></section>
   <div class="rp-presets" data-presets></div>
+    <button type="button" class="button secondary small" data-back-playback>Back to playback</button>
   </details>
   <section class="rp-next" data-next aria-label="Try next"></section>
   <section class="rp-share" aria-label="Save and share">
@@ -293,6 +294,11 @@ function syncUrl() { try { history.replaceState(null, '', '#' + encodeState({ x:
 root.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t || t.hasAttribute('data-open-catalog')) return;
   const d = t.dataset;
+  if ('backPlayback' in d) {
+    $('.rp-stage').scrollIntoView({block: 'nearest'});
+    $('[data-play]').focus({preventScroll: true});
+    return;
+  }
   if ('openSettings' in d) {
     const settings = $('#rp-settings');
     settings.open = true;

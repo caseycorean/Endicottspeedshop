@@ -12,5 +12,5 @@ export function term(name) {
   const definition = definitions[name];
   if (!definition) return '';
   const [text, href] = definition;
-  return `<details class="ess-term"><summary aria-label="Define ${name}">ⓘ</summary><span>${text}${href ? ` <a href="${href}">Explore this</a>` : ''}</span></details>`;
+  return `<details class="ess-term"><summary aria-label="Define ${name}">ⓘ</summary><span>${text}${href ? ` <a href="${new URL(href, import.meta.url).href}">Explore this</a>` : ''}</span></details>`;
 }

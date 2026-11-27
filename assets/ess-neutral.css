@@ -328,3 +328,10 @@ body[data-ess-tone=neutral][data-ess-tone]{
 @media(min-width:701px){
   [data-ess-tone=neutral] .ess-global .a-logo{height:58px;max-width:min(43vw,230px)}
 }
+[data-ess-tone=neutral] .ess-feature-card{color:var(--np-ink)!important;border-color:var(--np-rule);border-inline-start-color:var(--np-blue)}
+[data-ess-tone=neutral] .ess-feature-copy strong+span{color:var(--np-copy)}
+[data-ess-tone=neutral] .ess-feature-label{color:var(--np-blue-dark)}
+.ess-showcase-heading{flex-wrap:wrap;column-gap:.35rem;row-gap:0}
+.ess-showcase-heading [data-showcase-controls]:not([hidden]){align-items:center;flex-wrap:wrap;gap:.1rem}
+.ess-showcase-heading button[data-showcase-pause]{width:auto}
+[data-ess-tone=neutral] .ess-home .ess-intent{min-width:0}
