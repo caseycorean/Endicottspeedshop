@@ -1,6 +1,7 @@
 # Page content for endicottspeedshop.com. Edit here, then run: python3 _build/build.py
 import json, os
 from reference_pages import discovery
+from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 ARTICLES = [
@@ -9,6 +10,13 @@ ARTICLES = [
  ("articles/traction-circle/", "Understanding the Traction Circle", "Engineering foundations",
   "Why braking into a corner costs grip, and how tires set the limit on everything the car can do."),
 
+]
+EDITORIAL_PREVIEW = os.environ.get('ESS_EDITORIAL_PREVIEW') == '1'
+REVIEW_ARTICLES = [
+ ("articles/spring-rate-vs-wheel-rate/", "Why the Same Spring Can Feel Softer at the Wheel", "Editorial review",
+  "Compare two installations of the same spring and repeat the calculation in the ESS tool."),
+ ("articles/why-0-60-times-disagree/", "Why Two Honest 0–60 MPH Times Disagree", "Editorial review",
+  "See how one-foot rollout changes a 0–60 time on the same modeled run."),
 ]
 TOOLS = [
  ("tools/cg-builder/", "Balance & CG Builder", "New",
@@ -83,11 +91,11 @@ def build(page):
          improve(), active="Test", journey=False)
     page("learn/index.html", "Learn | Endicott Speed Shop",
          "Automotive engineering articles, hands-on experiments and calculators.",
-         learn(), active="Learn", journey=False)
+         learn(REVIEW_ARTICLES if EDITORIAL_PREVIEW else ()), active="Learn", journey=False)
 
     # ARTICLES HUB
     page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",
-         f'<main class="page"><div class="kicker">Articles</div><h1>Engineering, explained with real numbers.</h1><p class="lede">Foundations that explain how vehicles behave, with experiments that put the ideas to work.</p><div class="grid">{cards(ARTICLES, "../")}</div></main>', active="Articles")
+         f'<main class="page"><div class="kicker">Articles</div><h1>Engineering, explained with real numbers.</h1><p class="lede">Foundations that explain how vehicles behave, with experiments that put the ideas to work.</p><div class="grid">{cards(ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else []), "../")}</div></main>', active="Articles")
 
     page("build/index.html", "Engineering research | Endicott Speed Shop",
          "How Endicott Speed Shop establishes a measurable baseline, models changes and checks the results.",
@@ -164,6 +172,20 @@ def build(page):
          open(os.path.join(HERE, "content", "privacy.html")).read())
 
     # ARTICLES
+    for p, title, _, desc in REVIEW_ARTICLES:
+        output = Path(HERE).parent / p / "index.html"
+        if not EDITORIAL_PREVIEW:
+            output.unlink(missing_ok=True)
+            continue
+        name = p.rstrip("/").split("/")[-1]
+        body = (Path(HERE) / "content" / f"{name}.html").read_text(encoding="utf-8")
+        page(p + "index.html", f"{title} | Endicott Speed Shop", desc,
+             f'<main class="page narrow article ig-article"><nav class="ess-crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / '
+             f'<a href="../">Articles</a> / <span aria-current="page">{title}</span></nav>'
+             f'<div class="kicker">Engineering foundations · Editorial review</div><h1>{title}</h1>{body}</main>',
+             active="Articles", journey=False, indexable=False,
+             extra_head='<script type="module" src="../../experience/editorial-examples.mjs"></script>')
+
     for p, t, k, d in ARTICLES:
         body = open(os.path.join(HERE, "content", p.strip("/").split("/")[-1] + ".html")).read()
         meta = "Endicott Speed Shop · Engineering foundations"

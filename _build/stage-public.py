@@ -16,7 +16,7 @@ What it does:
 Nothing here changes the production build.
 """
 from pathlib import Path
-import argparse, datetime, json, re, shutil, subprocess
+import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_TOP = {'.git', 'CNAME', 'sitemap.xml', 'robots.txt'}
@@ -28,12 +28,24 @@ def git(*args):
     except Exception:
         return ''
 
+def copy_site(root, out):
+    for src in root.iterdir():
+        if src.name.startswith(('_', '.')) or src.name in SKIP_TOP:
+            continue
+        if src.is_dir():
+            shutil.copytree(src, out / src.name, ignore=shutil.ignore_patterns(
+                '*.md', '*.test.mjs', 'test', '.git', '__pycache__', *SKIP_FILES))
+        elif src.suffix != '.md':
+            shutil.copyfile(src, out / src.name)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('out', type=Path)
     ap.add_argument('--label', default='')
     ap.add_argument('--source-note', default='')
     ap.add_argument('--keep', action='append', default=[], help='top-level entries in OUT_DIR to keep (e.g. separate previews)')
+    ap.add_argument('--editorial-review', action='store_true', help='Include review drafts from a separate build copy')
     a = ap.parse_args()
     out = a.out.resolve()
     keep = {'.git', 'README.md', *a.keep}
@@ -50,14 +62,15 @@ def main():
     dirty = bool(git('status', '--porcelain', '--untracked-files=no'))
     built = datetime.datetime.now(datetime.timezone.utc).astimezone().strftime('%Y-%m-%d %H:%M %Z')
 
-    for src in ROOT.iterdir():
-        if src.name.startswith(('_', '.')) or src.name in SKIP_TOP:
-            continue
-        if src.is_dir():
-            shutil.copytree(src, out / src.name, ignore=shutil.ignore_patterns(
-                '*.md', '*.test.mjs', 'test', '.git', '__pycache__', *SKIP_FILES))
-        elif src.suffix != '.md':
-            shutil.copyfile(src, out / src.name)
+    if a.editorial_review:
+        with tempfile.TemporaryDirectory(prefix='ess-editorial-') as temporary:
+            preview = Path(temporary) / 'site'
+            shutil.copytree(ROOT, preview, ignore=shutil.ignore_patterns('.git', '__pycache__'))
+            subprocess.run([sys.executable, '-B', '_build/build.py'], cwd=preview,
+                           env={**os.environ, 'ESS_EDITORIAL_PREVIEW': '1'}, check=True, stdout=sys.stderr)
+            copy_site(preview, out)
+    else:
+        copy_site(ROOT, out)
 
     label = a.label or f'Development preview · version {short}{"+local" if dirty else ""} · built {built}'
     banner = ('<div class="ess-staging-banner" role="note" style="position:relative;z-index:9999;'
@@ -78,7 +91,7 @@ def main():
     (out / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
     (out / '.nojekyll').write_text('')
     version = {'website_commit': sha, 'branch': branch, 'local_changes': dirty, 'built': built,
-               'source_note': a.source_note, 'pages': pages,
+               'source_note': a.source_note, 'pages': pages, 'editorial_review': a.editorial_review,
                'notes': 'Unlisted development site. noindex on every page, robots.txt disallows all, no sitemap, no analytics.'}
     (out / 'VERSION.json').write_text(json.dumps(version, indent=2) + '\n')
     print(json.dumps(version))

@@ -76,7 +76,7 @@ def improve():
   ])}
 </main>'''
 
-def learn():
+def learn(review_articles=()):
     lead = feature("How much grip do you have left while braking?",
                    "Read the traction circle, then move the brake input in the interactive diagram.",
                    "articles/traction-circle/#try-it", "traction", "../", "Interactive explanation", False)
@@ -86,6 +86,7 @@ def learn():
     <div><h2 id="engineering-foundations">Start with the fundamentals</h2>{links([
         ("../articles/traction-circle/", "Understanding the traction circle", "Why a single tire’s grip has to cover braking and turning."),
         ("../articles/weight-distribution-50-50/", "What 50/50 really means", "The balance number doesn’t tell you how far the weight sits from the center."),
+        *((f"../{path}", title, desc) for path, title, _, desc in review_articles),
     ])}</div></div>
     <section class="ess-topic-list" aria-labelledby="learn-topics">
     <h2 id="learn-topics">Put the ideas to work</h2>
