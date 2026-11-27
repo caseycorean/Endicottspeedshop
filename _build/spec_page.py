@@ -8,6 +8,7 @@ engine; they never re-implement a calculation.
 
 ESS_SPEC_TEMPLATE=reference renders Work's 47501c2 reference template instead (historical checkpoint).
 """
+from decimal import Decimal, ROUND_HALF_UP
 from html import escape
 import json
 import os
@@ -53,6 +54,10 @@ def h(value):
     return escape(str(value), quote=True)
 
 
+def fx1(value):
+    """Match the browser’s decimal round-half-up display for positive specs."""
+    return str(Decimal(str(value)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
 def num(v, digits=None):
     if isinstance(v, float):
         if digits is None:
@@ -69,7 +74,7 @@ def qty(value, unit, digits=None, canonical_digits=0):
         if isinstance(value, list):
             return h(' · '.join(f'{i + 1}: {v}' for i, v in enumerate(value)) if all(isinstance(v, (int, float)) for v in value) else ' · '.join(map(str, value)))
         if unit in ('fraction', 'ratio') and isinstance(value, float) and value < 1 and unit == 'fraction':
-            return f'{value * 100:.1f}%'
+            return f'{fx1(value * 100)}%'
         shown = num(value, digits) if isinstance(value, (int, float)) else str(value)
         u = '' if unit in ('', 'label', 'ratio', 'text', 'size', 'dimensionless', None) else ' ' + unit
         return h(shown + u)
@@ -88,7 +93,7 @@ def fact_value(f):
     digits = 1 if f.get('quantity') == 'length' else 0
     if f.get('key') == 'front' and isinstance(value, (int, float)):
         pct = value * 100 if value <= 1 else value
-        return f'{pct:.1f}% front'
+        return f'{fx1(pct)}% front'
     if unit in ('s',) and isinstance(value, (int, float)):
         return f'{value:.2f} s' if value < 10 else f'{value:.1f} s'
     if unit == 'rpm':
@@ -135,7 +140,7 @@ def intro(r):
         if 'front' in k:
             text += f' with {k["front"]["value"] * 100:.0f}% on the front axle'
         if 'weightPerHp' in k:
-            text += f' — about {k["weightPerHp"]["value"]:.1f} lb per horsepower'
+            text += f' — about {fx1(k["weightPerHp"]["value"])} lb per horsepower'
         text += '.'
     return text
 
@@ -152,7 +157,7 @@ def key_tiles(r):
     if 'weight' in k:
         tile('Weight', qty(k['weight']['sourceValue'], k['weight']['sourceUnit']), (k['weight'].get('basis') or '') + ' · ' + EVIDENCE_TEXT[k['weight']['evidence']])
     if 'weightPerHp' in k:
-        tile('Weight per hp', f'<span data-q="ppw" data-v="{k["weightPerHp"]["value"]:.4f}">{k["weightPerHp"]["value"]:.1f} lb/hp</span>', 'calculated from the two figures above')
+        tile('Weight per hp', f'<span data-q="ppw" data-v="{k["weightPerHp"]["value"]:.4f}">{fx1(k["weightPerHp"]["value"])} lb/hp</span>', 'calculated from the two figures above')
     if 't60' in k:
         tile('0–60 mph', f'{k["t60"]["value"]:.1f} s', EVIDENCE_TEXT[k['t60']['evidence']])
     if 'et' in k:
@@ -190,7 +195,7 @@ def model_table(r):
             q, d = units[key]
             shown = f'<span data-q="{q}" data-v="{v}">{num(float(v), d)} {US[q][1]}</span>'
         elif key == 'front':
-            shown = f'{v * 100:.1f}%'
+            shown = f'{fx1(v * 100)}%'
         elif key == 'cda':
             shown = f'{v} ft²'
         elif isinstance(v, list):
