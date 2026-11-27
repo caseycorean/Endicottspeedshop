@@ -21,7 +21,7 @@ def build_comparison(page, entries, groups, published_ids):
     page('vehicles/compare/index.html','Compare vehicle specifications | Endicott Speed Shop',
          'Compare sourcing and specifications for two distinct vehicles from the ESS reference library.',
          """<main class="page vr-page" id="main">
-<nav class="vr-breadcrumb" aria-label="Breadcrumb"><a href="../">Vehicle specifications</a></nav>
+<nav class="ess-crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <span aria-current="page">Compare</span></nav>
 <section class="vr-hero"><h1>Compare vehicle specifications</h1>
 <p class="vr-variant">Compare two configurations from the library. Values retain their source units and reported test conditions.</p></section>
 <p id="comparison-state" role="status"></p>
@@ -33,5 +33,6 @@ def build_comparison(page, entries, groups, published_ids):
   <button class="vr-button primary" type="submit">Compare specifications</button>
 </form>
 <div id="comparison-results"></div>
+<p><a href="../">Browse factory specifications</a> · <a href="../../experience/#compare">Compare modeled performance</a></p>
 <noscript><p>The interactive comparison requires JavaScript. <a href="../">Read the individual vehicle specifications</a>.</p></noscript>
-</main>""", 'Vehicles', '<script type="module" src="../../experience/reference-compare.mjs"></script>', indexable=False)
+</main>""", 'Compare', '<script type="module" src="../../experience/reference-compare.mjs"></script>', indexable=False)

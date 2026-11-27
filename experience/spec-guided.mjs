@@ -15,6 +15,7 @@ import { vehicles } from './vehicles.mjs';
 import { newSetup, resolve, straightLine, validValue, ride, powerIssue } from './models.mjs';
 import { shareFragment, saveToGarage, shareResult, adoptWorking } from './configuration.mjs';
 import * as units from './units.mjs';
+import { term } from './engineering-terms.mjs';
 import { torqueAt, resistanceAt, defaults as engineDefaults } from '../engine/acceleration.mjs';
 import { parseTire } from '../engine/tires.mjs';
 import { tireClasses, byGear } from '../engine/traction.mjs';
@@ -347,7 +348,7 @@ E.tires = {
 function matchedDefault() { const g = stockV().grip; let best = null, d = 9; for (const k of TIRE_ORDER) { const m = tireClasses[k].longitudinal?.typical; if (Number.isFinite(m) && Math.abs(m - g) < d) { d = Math.abs(m - g); best = k; } } return best; }
 const AXLES = [2.73, 3.08, 3.27, 3.55, 3.73, 4.10];
 E.gearing = {
-  needs: c => c.v.gears?.length > 1 && c.v.finalDrive,
+  needs: c => c.v.gears?.length > 1 && [c.v.finalDrive, c.v.diameter, c.v.redline, c.v.hpRpm].every(positive),
   score: c => 35 + (est('finalDrive') ? 15 : 0) + (rpmAt(c.s, 70, c.s.gears.length - 1) < c.s.torqueRpm * .7 ? 10 : 0),
   title: () => 'What would different axle gears do?',
   fig: c => ({ big: fx(Math.round(rpmAt(c.v, 70, c.v.gears.length - 1) / 10) * 10), unit: 'rpm', small: `at ${U('speed', 70)} in top gear` }),
@@ -357,7 +358,7 @@ E.gearing = {
     const s = stockV(), fd = state.tune.finalDrive ?? s.finalDrive, rl = state.tune.redline ?? s.redline;
     return `<p class="sg-lede">The axle ratio multiplies the force at the rear tires in every gear and divides the road speed each gear can reach. Shorter (numerically higher) gears pull harder but rev higher and may need an extra shift.</p>
       ${est('finalDrive') ? `<p class="note sg-note-box">The axle ratio for this exact car is not on record. The model assumes <b class="c-stock">${fx(s.finalDrive, 2)}</b> (${esc(R.model.inputs.finalDrive.basis ?? 'estimate')}).</p>` : ''}
-      <div class="sg-ctl"><span>Axle ratio</span><div class="sg-chips">${this.ratios().map(o => `<button type="button" data-fd="${o}" aria-pressed="${o === fd}" class="${o === s.finalDrive ? 'is-stock' : ''}">${fx(o, 2)}${o === s.finalDrive ? ' · stock' : ''}</button>`).join('')}</div></div>
+      <div class="sg-ctl"><div>Final drive ratio ${term('final drive ratio')}</div><div class="sg-chips">${this.ratios().map(o => `<button type="button" data-fd="${o}" aria-pressed="${o === fd}" class="${o === s.finalDrive ? 'is-stock' : ''}">${fx(o, 2)}${o === s.finalDrive ? ' · stock' : ''}</button>`).join('')}</div></div>
       <div data-ladder></div>
       <label class="sg-ctl"><span>Shift rpm <output data-o="rl" class="${state.tune.redline ? 'c-mod' : 'c-stock'}">${fx(rl)}</output>${estTag('redline')}</span><input type="range" min="${Math.max(3000, Math.round(s.hpRpm / 100) * 100)}" max="${Math.min(7500, Math.round(s.hpRpm * 1.6 / 100) * 100)}" step="100" value="${rl}" data-in="rl"></label>
       <div data-out></div>
