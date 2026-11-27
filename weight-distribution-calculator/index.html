@@ -300,14 +300,25 @@
 <script type="module" src="../experience/journey.mjs"></script>
 <script type="module" src="../experience/search-bridge.mjs"></script>
   <link rel="stylesheet" href="../assets/candidate-a/ess-a-theme.css">
+<link rel="stylesheet" href="../assets/ess-neutral.css">
 </head>
-<body class="ess-theme weight-tool" data-ess-brand="speed" data-ess-skin="candidate-a">
+<body class="ess-theme weight-tool" data-ess-brand="speed" data-ess-skin="candidate-a" data-ess-tone="neutral">
+<!-- ess-shell:start -->
+<header class="site-header ess-global">
+  <div class="header-inner">
+    <a class="brand" href="../" aria-label="Endicott Speed Shop home">
+      <img class="a-logo" src="../logo-horizontal-tight.png" width="611" height="192" alt="Endicott Speed Shop">
+    </a>
+    <details class="ess-directory" open>
+      <summary>Menu</summary>
+      <nav aria-label="Main navigation"><a class="" href="../vehicles/">Vehicles</a><a class="" href="../improve/">Improve</a><a class="" href="../plan/">Plan</a><a class="" href="../learn/" aria-current="page">Learn</a></nav>
+    </details>
+    <a class="ess-garage-link" href="../experience/#garage">My Garage</a>
+  </div>
+</header>
+<!-- ess-shell:end -->
 <div class="beta-bar" style="background:#fff4e5;border-bottom:1px solid #f0c36d;color:#4a3a14;font-size:14px;line-height:1.45;padding:8px 16px;text-align:center;font-family:system-ui,sans-serif" role="note"><strong>Beta.</strong> Endicott Speed Shop is a work in progress: tools and articles are still being checked and expanded, so some things may change or not work perfectly yet. Spot a problem? Use Contact on any other page — and check back soon.</div>
   <div class="wrap">
-    <header class="weight-tool-header">
-      <a href="../" class="brand" aria-label="Endicott Speed Shop home"><span class="ess-wordmark"><strong>ENDICOTT</strong><span>SPEED SHOP</span></span></a>
-      <nav aria-label="Main navigation"><a href="../vehicles/">Explore</a><a href="../experience/">Test</a><a href="../plan/">Plan</a><a href="../learn/" aria-current="page">Learn</a><a href="../experience/#garage">My Garage</a></nav>
-    </header>
 
     <div class="section">
       <div class="section-head">
@@ -634,5 +645,6 @@
   </script>
   <script src="../assets/tool-events.js" data-tool="weight_distribution" data-result="newFrontPct" defer></script>
   <p style="text-align:center;font-size:13px;opacity:.75;margin:24px 0"><a href="../privacy/" style="color:inherit">Privacy</a></p>
+<script src="../assets/site.js"></script>
 </body>
 </html>

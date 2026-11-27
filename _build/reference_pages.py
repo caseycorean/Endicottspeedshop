@@ -313,13 +313,29 @@ CATALOGUE_FEATURES = (
 )
 
 
+def vehicle_summary(groups):
+    values = []
+    fields = (("engine", ("peak_power", "power", "hp", "power_hp")), ("weight", ("curb_weight", "curb_lb", "weight")),
+              ("transmission", ("driven_wheels",)))
+    for group, keys in fields:
+        fact = next((row for row in groups.get(group, []) if row["key"] in keys and row["evidence"] != "estimated"), None)
+        if fact:
+            values.append(format_value(fact["value"], fact["unit"], group))
+    return " · ".join(values)
+
 def catalogue(page, entries, history=False, published_ids=None):
     ids = published_ids or {}
     entries = sorted(entries, key=lambda x: (re.sub(r'^\d{4}\s+', '', x[0]).lower(), x[0]))
-    cards = ''.join(f'<li data-reference-entry data-reference-id="{h(ids.get(href, ""))}" '
-                    f'data-reference-search="{h((title + " " + variant).lower())}">'
-                    f'<a href="{h(href)}"><strong>{h(title)}</strong><span>{h(variant)}</span></a></li>'
-                    for title, variant, href, *_ in entries)
+    def result(entry):
+        title, variant, href, *extras = entry
+        facts = vehicle_summary(extras[0]) if extras and not history else ""
+        summary = f'<small>{facts}</small>' if facts else ''
+        compare = (f'<button type="button" data-vehicle-compare="{h(href.rstrip("/"))}" '
+                   f'aria-label="Add {h(title)} to comparison" aria-pressed="false" hidden>Compare</button>') if not history else ''
+        return (f'<li data-reference-entry data-reference-id="{h(ids.get(href, ""))}" '
+                f'data-reference-search="{h((title + " " + variant).lower())}">'
+                f'<a href="{h(href)}"><strong>{h(title)}</strong><span>{h(variant)}</span>{summary}</a>{compare}</li>')
+    cards = ''.join(result(entry) for entry in entries)
     title = 'Supercar X source review' if history else 'Vehicle specifications'
     if history:
         lede = 'Historical records under review. Figures remain explicitly attributed to the original archive.'
@@ -329,36 +345,50 @@ def catalogue(page, entries, history=False, published_ids=None):
         <p data-reference-count role="status">{len(entries)} configurations</p></section>
         <ul class="vr-catalogue">{cards}</ul>{discovery(rel="../../")}</main>'''
     else:
-        lede = 'Search by year, make or model, or browse to find a car worth exploring.'
-        titles = {href: name for name, _, href, *_ in entries}
+        lede = 'Search by year, make or model. Open a configuration to see its sources and what you can test.'
+        titles = {entry[2]: entry for entry in entries}
         featured = ''.join(
             f'<li><a href="{h(href)}"><span>{h(category)}</span>'
-            f'<strong>{h(titles[href])}</strong><small>{h(note)}</small></a></li>'
+            f'<strong>{h(titles[href][0])}</strong><small>{h(note)}</small></a></li>'
             for href, category, note in CATALOGUE_FEATURES if href in titles)
         archive_link = ('<p><a href="archive-review/">Open the historical source review</a></p>'
                         if os.environ.get('ESS_PRIVATE_REVIEW') == '1' else '')
+        from capability_landing import MATCHUP
         body = f'''<main id="main" class="page vr-page vehicle-library">
-        <section class="vr-library-intro">
-          <h1>{title}</h1><p>{lede}</p>
-          <div class="vr-library-actions">
-            <label class="vr-filter" hidden>Find a vehicle <input type="search" data-reference-filter placeholder="Try Civic, Miata or 1970"></label>
-            <a class="vr-button" href="compare/">Compare two vehicles</a>
+        <div class="ess-vehicle-layout">
+          <aside class="ess-vehicle-aside"><details data-vehicle-category-box open>
+            <summary>Vehicle categories</summary>
+            <div class="vr-category-picks" data-reference-categories role="group" aria-label="Browse vehicle categories" hidden></div>
+          </details></aside>
+          <div class="ess-vehicle-main">
+            <section class="vr-library-intro">
+              <h1>Vehicles</h1><p>{lede}</p>
+              <div class="vr-library-actions">
+                <label class="vr-filter" hidden>Find a vehicle <input type="search" data-reference-filter placeholder="Try Civic, Miata or 1970"></label>
+                <a class="vr-button" href="compare/">Compare specifications</a>
+              </div>
+              <p data-reference-count role="status">{len(entries)} configurations</p>
+              <p class="ess-category-note" data-reference-category-note hidden></p>
+            </section>
+            <section class="ess-compare-tray" data-vehicle-compare-tray hidden aria-label="Selected vehicles">
+              <strong>Compare factory specifications</strong><div data-vehicle-compare-selection></div>
+              <a data-vehicle-compare-link href="compare/">Open comparison</a><p data-vehicle-compare-message role="status"></p>
+            </section>
+            <section class="vr-featured" data-reference-featured aria-labelledby="vr-featured-title">
+              <h2 id="vr-featured-title">Featured vehicles</h2><ul>{featured}</ul>
+              <p class="ess-featured-match"><strong>Two kinds of quick</strong> <a href="../{h(MATCHUP)}">Miata vs. Civic Type R specifications</a></p>
+            </section>
+            <details class="vr-library-results" data-reference-results>
+              <summary>Browse all {len(entries)} configurations</summary>
+              <ul class="vr-catalogue">{cards}</ul>
+              <button class="vr-button" data-reference-more type="button" hidden>Show more vehicles</button>
+            </details>{archive_link}
           </div>
-          <div class="vr-category-picks" data-reference-categories role="group" aria-label="Browse vehicle categories" hidden></div>
-          <p data-reference-count role="status">{len(entries)} configurations</p>
-        </section>
-        <section class="vr-featured" data-reference-featured aria-labelledby="vr-featured-title">
-          <h2 id="vr-featured-title">Featured vehicles</h2><ul>{featured}</ul>
-        </section>
-        <details class="vr-library-results" data-reference-results>
-          <summary>Browse all {len(entries)} configurations</summary>
-          <ul class="vr-catalogue">{cards}</ul>
-          <button class="vr-button" data-reference-more type="button" hidden>Show more vehicles</button>
-        </details>{archive_link}
-        {discovery(rel="../")}</main>'''
+        </div>
+        </main>'''
     page('vehicles/' + ('archive-review/' if history else '') + 'index.html',
          f'{title} | Endicott Speed Shop', lede, body, 'Vehicles',
-         f'<script type="module" src="{"../../" if history else "../"}experience/reference-page.mjs"></script>', indexable=not history)
+         f'<script type="module" src="{"../../" if history else "../"}experience/reference-page.mjs"></script>' + ('' if history else '<script type="module" src="../experience/vehicle-browse.mjs"></script>'), indexable=not history)
 
 def build(page):
     global _PENDING

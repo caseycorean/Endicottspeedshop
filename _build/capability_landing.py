@@ -1,0 +1,106 @@
+"""Public visitor entrances backed by currently functioning ESS routes."""
+from html import escape
+from spotlight import DESIGNS
+
+MATCHUP = "vehicles/compare/?a=1990-mazda-mx-5-miata-1-6-base-manual-m5-us&b=2023-honda-civic-type-r-six-speed-manual-m6-us"
+MUSCLE_MATCHUP = "vehicles/compare/?a=2002-chevrolet-corvette-z06-ls6-six-speed-m6-us&b=2017-chevrolet-camaro-zl1-ten-speed-coupe-a10-us"
+
+# All replay previews are captured from the existing solver's renderer.
+REPLAYS = (
+    ("accelerate", "Launch & accelerate", "Two cars launch side by side. Watch where gearing and grip open the gap.", "car=camaro"),
+    ("brake", "Brake in a straight line", "Watch the same car stop on two tire setups and compare the distances.", "car=camaro&compare=change"),
+    ("corner", "Hold a corner", "Compare steady-state cornering speed on a fixed radius.", "car=miata"),
+    ("entry", "Brake into a corner", "See how braking and cornering compete for the same grip at entry.", "car=miata"),
+    ("exit", "Power out of a corner", "Compare how the model puts power down as the steering opens.", "car=miata"),
+    ("sequence", "Link a series of corners", "Follow a prescribed line through a hairpin, sweeper or S-curve.", "car=miata"),
+)
+
+def drawing(key, rel="", lazy=True):
+    if any(key == replay[0] for replay in REPLAYS):
+        loading = ' loading="lazy"' if lazy else ''
+        return f'<img src="{rel}assets/capabilities/{key}.webp" alt="" width="720" height="318"{loading}>'
+    return (f'<svg viewBox="0 0 312 156" aria-hidden="true" fill="none" stroke="currentColor" '
+            f'stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{DESIGNS[key]}</svg>')
+
+def feature(title, description, path, art, rel="", label="", lazy=True):
+    caption = f'<span class="ess-feature-label">{escape(label)}</span>' if label else ''
+    return (f'<a class="ess-feature-card" href="{escape(rel+path, quote=True)}">'
+            f'<span class="ess-feature-art">{drawing(art, rel, lazy)}</span><span class="ess-feature-copy">{caption}'
+            f'<strong>{escape(title)}</strong><span>{escape(description)}</span></span></a>')
+
+def links(items):
+    return '<ul class="ess-task-links">' + ''.join(f'<li><a href="{escape(path)}"><strong>{escape(title)}</strong><span>{escape(detail)}</span></a></li>'
+           for path, title, detail in items) + '</ul>'
+
+def split_section(key, title, intro, art, items):
+    return (f'<section class="ess-capability-band" id="{key}"><div><h2>{title}</h2><p>{intro}</p>'
+            f'<div class="ess-band-art">{drawing(art, "../")}</div></div>{links(items)}</section>')
+
+def improve():
+    replays = "".join(feature(title, desc, f"replay/?{params}#{key}", key, "../", lazy=i>=3)
+                      for i, (key, title, desc, params) in enumerate(REPLAYS))
+    return f'''<main class="page ess-capabilities">
+  <header class="ess-section-intro">
+    <h1>Improve</h1>
+    <p class="lede">Try a different gear, a lighter setup or a new suspension geometry. See what changes before you buy parts.</p>
+    <a class="btn primary" href="../experience/#build">Modify a vehicle</a>
+  </header>
+  <nav class="ess-section-index" aria-label="Engineering capabilities">
+    <a href="#replays">Graphical simulations</a><a href="#handling">Handling</a>
+    <a href="#drivetrain">Drivetrain</a><a href="#grip">Tires and grip</a><a href="#balance">Weight and balance</a>
+  </nav>
+  <section class="ess-replay-band" id="replays">
+    <div class="ess-band-heading"><div><h2>Watch it happen</h2><p>Six model-driven replays. Pick a maneuver, then choose the cars or the change you want to test.</p></div>
+    <a href="../simulate/">Numerical simulations</a></div>
+    <div class="ess-replay-grid">{replays}</div>
+  </section>
+  {split_section("handling", "Suspension and handling", "Follow what the wheels and links do as the car moves.", "suspension", [
+      ("../suspension-v2/", "Suspension geometry", "Explore front and rear geometry, camber and roll center."),
+      ("../tools/spring-rate/", "Spring rate and ride frequency", "Find the wheel rate the tire actually feels."),
+      ("../experience/?event=oval#compare", "Compare an oval run", "Compare two setups on the existing modeled oval."),
+  ])}
+  {split_section("drivetrain", "Engine and drivetrain", "Find out where a change helps, and what it costs elsewhere.", "gearing", [
+      ("../experience/#build", "Modify engine or transmission", "Apply a supported donor, or enter your own measured change."),
+      ("../experience/#performance", "Gearing and traction", "Compare ratios, shift speeds, cruise RPM and available grip."),
+      ("../experience/#compare", "Compare modeled acceleration", "Run stock against modified, two cars or multiple setups."),
+  ])}
+  {split_section("grip", "Tires and traction", "See what limits grip when a car accelerates, turns or stops.", "traction", [
+      ("../grip/", "Move load across four tires", "Adjust braking and cornering and see how tire loads respond."),
+      ("../experience/#performance", "Compare tire and surface scenarios", "Check whether wheel force exceeds available grip."),
+      ("../tools/load-transfer/", "Calculate load transfer", "Apply your car’s geometry, weight and acceleration."),
+  ])}
+  {split_section("balance", "Weight and balance", "Find out how much a lighter part helps and where its weight matters.", "compare", [
+      ("../experience/#tools", "Weight and balance experiments", "Use the active vehicle to compare weight placement and ride."),
+      ("../tools/cg-builder/", "Balance and CG Builder", "Work from individual axle or corner weights."),
+      ("../tools/scale-delta/", "Estimate a part from corner scales", "Recover weight and longitudinal position from scale changes."),
+  ])}
+</main>'''
+
+def learn():
+    lead = feature("How much grip do you have left while braking?",
+                   "Read the traction circle, then move the brake input in the interactive diagram.",
+                   "articles/traction-circle/#try-it", "traction", "../", "Interactive explanation", False)
+    return f'''<main class="page ess-learning">
+    <header class="ess-section-intro"><h1>Learn</h1><p class="lede">Understand what changes a car’s behavior. Start with a question, then try it on a car.</p></header>
+    <div class="ess-learn-lead">{lead}
+    <div><h2>Start with the fundamentals</h2>{links([
+        ("../articles/traction-circle/", "Understanding the traction circle", "Why a single tire’s grip has to cover braking and turning."),
+        ("../articles/weight-distribution-50-50/", "What 50/50 really means", "The balance number doesn’t tell you how far the weight sits from the center."),
+    ])}</div></div>
+    <section class="ess-topic-list" aria-labelledby="learn-topics">
+    <h2 id="learn-topics">Put the ideas to work</h2>
+    <div class="ess-topic-row"><div><h3>Grip and load transfer</h3><p>Start with a visual demo, then calculate your own case.</p></div>{links([
+      ("../grip/", "Interactive tire loads", "See braking and cornering move load between tires."),
+      ("../tools/load-transfer/", "Advanced load transfer", "Calculate longitudinal and lateral load with your own settings."),
+    ])}</div>
+    <div class="ess-topic-row"><div><h3>Springs and geometry</h3><p>Understand wheel movement, rates and body motion.</p></div>{links([
+      ("../suspension-v2/", "Explore suspension geometry", "Watch camber and roll center move as travel and geometry change."),
+      ("../tools/spring-rate/", "Calculate ride frequency", "Go from spring rate and motion ratio to wheel rate."),
+    ])}</div>
+    <div class="ess-topic-row"><div><h3>Mass and measurement</h3><p>Use real scale numbers to judge a proposed change.</p></div>{links([
+      ("../tools/scale-delta/", "Find a part’s weight and position", "Compare readings before and after the part comes off."),
+      ("../build/", "How ESS measures", "Establish a baseline and check the modeled change."),
+    ])}</div>
+    </section>
+    <p class="ess-resource-links"><a href="../articles/">All engineering articles</a><a href="../tools/">All calculators</a></p>
+</main>'''

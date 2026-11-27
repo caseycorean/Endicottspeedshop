@@ -8,20 +8,11 @@ import reference_pages
 import feedback_page
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import presentation
+import neutral_shell
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GA_TAGS = """<script async src="https://www.googletagmanager.com/gtag/js?id=G-GGJVMS8CZD"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GGJVMS8CZD',{page_location:location.origin+location.pathname,page_referrer:document.referrer?new URL(document.referrer).origin:''});</script>"""
 GA = GA_TAGS if os.environ.get("ESS_PRIVATE_REVIEW") != "1" else ""
-# Approved architecture (owner, 26 Nov): Explore · Test · Plan · Learn + persistent My Garage. URLs unchanged.
-NAV = [("Explore", "vehicles/", "Discover and compare performance cars"),
-       ("Test", "experience/", "Try a change: acceleration, gearing, grip and suspension"),
-       ("Plan", "plan/", "Decide what to do first, step by step"),
-       ("Learn", "learn/", "Articles, calculators and how ESS measures"),
-       ("My Garage", "experience/#garage", "Your saved cars, kept in this browser")]
-MORE_NAV = [("About", "about/", "Why this exists"), ("Contact", "contact/", "Corrections, questions and measured data")]
-# Older pages pass their former section name; map it to the destination it now belongs to.
-ACTIVE = {"Vehicle Lab": "Test", "Vehicles": "Explore", "Tools": "Learn", "Articles": "Learn", "Research": "Learn"}
-
 SITE = "https://endicottspeedshop.com/"
 URLS = ["weight-distribution-calculator/"]  # hand-made page, not generated here (experience/ is noindex: kept out of the sitemap, R13)
 
@@ -63,9 +54,7 @@ def page(path, title, desc, body, active="", extra_head="", *, indexable=True, j
         extra_head += f'<script type="module" src="{rel}experience/search-bridge.mjs"></script>'
     if 'id="main"' not in body:
         body = body.replace("<main ", '<main id="main" ', 1)
-    active = ACTIVE.get(active, active)
-    links = "".join(f'<a href="{rel}{h}"{" class=on aria-current=page" if active==n else ""}{" class=nav-garage" if n=="My Garage" else ""}>{n}</a>' for n, h, _ in NAV)
-    side = "".join(f'<a href="{rel}{h}">{n}<small>{s}</small></a>' for n, h, s in NAV + MORE_NAV)
+    active = neutral_shell.ACTIVE.get(active, active)
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,18 +73,10 @@ def page(path, title, desc, body, active="", extra_head="", *, indexable=True, j
 <script type="module" src="{rel}experience/measurement.mjs"></script>
 <meta name="theme-color" content="{presentation.theme_color()}">
 {extra_head}
-{presentation.tail_css(rel)}</head>
-<body class="ess-theme"{presentation.body_attrs()}>
+{presentation.tail_css(rel)}{neutral_shell.stylesheet(rel)}</head>
+<body class="ess-theme"{presentation.body_attrs()} data-ess-tone="neutral">
 <a class="vr-skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner">
-<div class="brand-wrap"><a href="{rel}./" class="brand" aria-label="Endicott Speed Shop home">{presentation.brand_html(rel)}</a><a class="beta-pill" href="{rel}about/#beta" title="This site is in beta: tools and articles are still being checked and expanded">Beta</a></div>
-<nav class="topnav" aria-label="Main navigation">{links}</nav>
-<button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><div class="menu-lines"><span></span><span></span><span></span></div></button>
-</div></header>
-<aside class="sidebar" id="sidebar"><button class="close-btn" id="closeBtn" aria-label="Close menu">×</button>
-<nav><a href="{rel}./">Home<small>Start here</small></a>{side}</nav>
-<p class="hint" style="margin-top:20px">This site is in beta: tools and articles are still being checked and expanded. <a href="{rel}contact/">Spot a problem? Tell us.</a></p>
-</aside>
+{neutral_shell.header(rel, active)}
 {body}
 <footer class="footer"><div class="line"><span class="ig-sign">Measure. Test. Improve.</span><span>© 2026 Endicott Speed Shop · Beta — <a href="{rel}contact/?from=/{canon}">Give feedback</a></span><span><a href="{rel}privacy/">Privacy</a> · <a href="{rel}contact/">Contact</a></span><label class="ess-units"><span>Units</span><select data-units-pref aria-label="Measurement units"><option value="us">US customary</option><option value="metric">Metric</option><option value="dual">Both</option></select></label></div></footer>
 <script src="{rel}assets/site.js"></script>
@@ -116,6 +97,7 @@ if __name__ == "__main__":
     m.build(page)
     reference_pages.build(page)
     feedback_page.build(page)
+    neutral_shell.standalone(ROOT)
     sm = "".join(f"<url><loc>{SITE}{u}</loc></url>" for u in sorted(set(URLS)))
     open(os.path.join(ROOT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + sm + "</urlset>\n")
     open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")

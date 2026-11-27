@@ -59,8 +59,9 @@ def input_value(key, inp):
 def render(page, r, private):
     # Same destinations, analytics switch, link-preview tags and sitemap as every other generated page (_build/build.py).
     shell = page.__globals__
-    nav = ''.join(f'<a href="../../{u}"{" class=on" if n == "Vehicles" else ""}>{n}</a>' for n, u, _ in shell['NAV'])
-    side = ''.join(f'<a href="../../{u}">{n}<small>{d}</small></a>' for n, u, d in shell['NAV'])
+    shared = shell['neutral_shell']
+    header = shared.header('../../', 'Vehicles')
+    skin = shared.stylesheet('../../')
     if not private:
         shell['URLS'].append(f'vehicles/{r["slug"]}/')
     facts, ident, model = r['facts'], r['identity'], r.get('model') or {}
@@ -149,18 +150,12 @@ def render(page, r, private):
 {('<meta name="robots" content="noindex,nofollow">' if private else '')}
 <link rel="stylesheet" href="../../assets/candidate-a/site.css">
 <link rel="stylesheet" href="../../assets/ess-guided.css">
+{skin}
 <script type="module" src="../../experience/spec-guided.mjs"></script>
 </head>
-<body>
-<header class="site-header"><div class="header-inner">
-<div class="brand-wrap"><a href="../../" class="brand" aria-label="Endicott Speed Shop home"><img src="../../logo-horizontal-tight.png" alt="Endicott Speed Shop — Measure, Test, Improve" width="611" height="192"></a><a class="beta-pill" href="../../about/#beta" title="This site is in beta: tools and articles are still being checked and expanded">Beta</a></div>
-<nav class="topnav" aria-label="Main navigation">{nav}</nav>
-<button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><div class="menu-lines"><span></span><span></span><span></span></div></button>
-</div></header>
-<aside class="sidebar" id="sidebar"><button class="close-btn" id="closeBtn" aria-label="Close menu">×</button>
-<nav><a href="../../">Home<small>Start here</small></a>{side}</nav>
-<p class="hint" style="margin-top:20px">This site is in beta: tools and articles are still being checked and expanded. <a href="../../contact/">Spot a problem? Tell us.</a></p>
-</aside>
+<body data-ess-tone="neutral">
+<a class="ess-skip" href="#main">Skip to content</a>
+{header}
 <main class="page sg-page" id="main">
 <nav class="sg-crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Vehicle specifications</a></nav>
 <section class="sg-hero" aria-labelledby="sg-title"><div class="sg-hero-copy">

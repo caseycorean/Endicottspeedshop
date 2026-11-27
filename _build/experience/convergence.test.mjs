@@ -39,7 +39,7 @@ test('no engine selected → no swap note', () => {
   assert.equal(swapMassLine(resolve(newSetup('camaro'))), '');
 });
 
-test('every vehicle page uses the Candidate A guided template with the shared navigation', () => {
+test('every vehicle page keeps the guided facts and uses shared Neutral Performance navigation', () => {
   const dir = new URL('vehicles/', root);
   const slugs = readdirSync(dir).filter(s => existsSync(new URL(`${s}/index.html`, dir)));
   assert.ok(slugs.length >= 116);
@@ -48,7 +48,8 @@ test('every vehicle page uses the Candidate A guided template with the shared na
     if (!html.includes('id="ess-spec-data"')) continue; // library index and compare page
     assert.match(html, /class="page sg-page"/, s);
     assert.match(html, /logo-horizontal-tight\.png/, s);
-    assert.match(html, /<nav class="topnav"[^>]*>.*>Explore<.*>Test<.*>Plan<.*>Learn<.*>My Garage<\/a><\/nav>/s, `${s}: approved global navigation (26 Nov)`);
+    assert.match(html, /<nav aria-label="Main navigation">[^<]*<a[^>]*>Vehicles<.*>Improve<.*>Plan<.*>Learn<\/a><\/nav>/s, `${s}: shared sections`);
+    assert.match(html, /class="ess-garage-link"[^>]*>My Garage<\/a>/);
     assert.doesNotMatch(html, /data-sg-hero/, `${s}: generic side-view drawing removed`);
   }
 });
@@ -56,13 +57,18 @@ test('every vehicle page uses the Candidate A guided template with the shared na
 test('generated pages and the Lab carry the shared skin and approved entrances', () => {
   for (const p of ['index.html', 'tools/index.html', 'articles/traction-circle/index.html', 'experience/index.html']) {
     const html = readFileSync(new URL(p, root), 'utf8');
-    assert.match(html, /data-ess-skin="candidate-a"/, p);
-    assert.match(html, /candidate-a\/ess-a-theme\.css/, p);
+    assert.match(html, /data-ess-tone="neutral"/, p);
+    assert.match(html, /assets\/ess-neutral\.css/, p);
     assert.match(html, /logo-horizontal-tight\.png/, p);
   }
   const home = readFileSync(new URL('index.html', root), 'utf8');
-  assert.equal((home.match(/class="intent-choice"/g) ?? []).length, 4);
-  assert.equal((home.match(/data-home-rotation/g) ?? []).length, 2);
-  assert.match(home, /Your car\.\s*<em>Your experiment\.<\/em>/);
+  assert.equal((home.match(/class="ess-intent"/g) ?? []).length, 4);
+  assert.equal((home.match(/data-showcase=/g) ?? []).length, 2);
+  assert.match(home, />Improve<.*>Compare<.*>Plan<.*>Learn</s);
+  assert.doesNotMatch(home, /home-index-search/);
+  const improve = readFileSync(new URL("improve/index.html", root), "utf8");
+  for (const mode of ["accelerate", "brake", "corner", "entry", "exit", "sequence"]) {
+    assert.match(improve, new RegExp('replay/[^"]*#' + mode));
+  }
   assert.match(readFileSync(new URL('experience/index.html', root), 'utf8'), /href="#performance" data-view="performance"/);
 });

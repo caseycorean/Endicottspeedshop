@@ -8,7 +8,7 @@ import { home, build, toolsView, learn, inputGroups, toolResults } from './views
 import { fmt, delta, numberField } from './ui.mjs';
 import { compare, matchupEntries, comparisonResults, liveGrid, resultTime, setupName, quickImpact } from './matchup.mjs';
 import { paintReplay, replayFrame } from './replay.mjs';
-import { garageView } from './garage-view.mjs';
+import { garageView, storeGarageName } from './garage-view.mjs';
 import { mountSuspension, suspensionView, cleanRear } from './suspension-view.mjs';
 import { suspensionPageHtml, mountSuspensionPage, loadSusp, saveSusp, cleanSusp } from './suspension-lab.mjs';
 import { bindUnitControls, format as formatUnits } from './units.mjs';
@@ -156,6 +156,7 @@ function render(next = view, restoreDetails = false) {
   stopReplay();
   pendingPreset = null;
   view = next;
+  document.body.dataset.labView = view;
   switch (view) {
     case 'build':
       app.innerHTML = build(state, saved, {previous: previousBuildResult, suggestion: labJourney('lab-build', 'strip', true)});
@@ -816,6 +817,19 @@ app.addEventListener('submit', event => {
   if (!Number.isFinite(mu) || mu < .1 || mu > 3) return;
   perf = {...perf, tire: 'custom', customMu: mu};
   perfCommit('Using your friction value μ ' + fmt(mu, 2) + '.');
+});
+
+app.addEventListener('submit', event => {
+  const form = event.target.closest('[data-garage-name]');
+  if (!form) return;
+  event.preventDefault();
+  if (!storeGarageName(form.elements.name.value)) {
+    speak('Could not save your garage name in this browser.');
+    return;
+  }
+  render('garage', true);
+  app.querySelector('.ess-garage-custom summary')?.focus();
+  speak('Garage name saved.');
 });
 
 document.addEventListener('click', event => {

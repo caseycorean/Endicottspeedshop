@@ -14,6 +14,15 @@ if (input) {
   const results = document.querySelector('[data-reference-results]');
   const summary = results?.querySelector('summary');
   const more = document.querySelector('[data-reference-more]');
+  const note = document.querySelector('[data-reference-category-note]');
+  const categoryNotes = {
+    muscle:'Explore V8 muscle from big-block classics to modern pony cars.',
+    sports:'Compare lightweight roadsters, mid-engine coupes and high-performance sports cars.',
+    compact:'See how quick steering, gearing and front-drive grip shape compact performance cars.',
+    awd:'Explore how different AWD layouts put power to the road.',
+    classic:'Look up classic pickups by engine, cab and drivetrain.',
+    truck:'Compare truck variants with their exact engine and driveline.',
+  };
   const pageSize = 12;
   let limit = pageSize;
   let interest = 'all';
@@ -35,6 +44,8 @@ if (input) {
     count.textContent = matches ? label : 'No matching vehicles. Try another search or category.';
     if (!results) return;
     featured.hidden = filtered;
+    note.hidden = !categoryNotes[interest];
+    note.textContent = categoryNotes[interest] ?? '';
     summary.textContent = filtered ? `Search results · ${label}` : `Browse all ${label}`;
     if (filtered) results.open = true;
     more.hidden = matches <= limit;

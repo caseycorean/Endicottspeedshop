@@ -54,18 +54,21 @@ def journey(path, rel):
 
 def article(page, path, title, kicker, desc, meta, body):
     rel = "../" * path.count("/")
+    next_name, next_tool = ("Try the Load Transfer Calculator", "tools/load-transfer/") if "traction-circle" in path else (
+        "Try the Balance &amp; CG Builder", "tools/cg-builder/")
     page(path + "index.html", f"{title} | Endicott Speed Shop", desc,
          f'<main class="page narrow article ig-article"><div class="kicker">{kicker}</div><h1>{title}</h1><div class="meta">{meta}</div>{body}'
          f'{journey(path, rel)}'
-         f'<div class="section"><div class="section-label">Keep going</div><p><a href="{rel}tools/cg-builder/">Try the Balance &amp; CG Builder</a> · <a href="{rel}articles/">All articles</a></p></div></main>',
+         f'<div class="section"><div class="section-label">Keep going</div><p><a href="{rel}{next_tool}">{next_name}</a> · <a href="{rel}articles/">All articles</a></p></div></main>',
          active="Articles")
 
 from home import homepage, grip_entrance
+from capability_landing import improve, learn
 
 def build(page):
     page("index.html", "Endicott Speed Shop | Measure. Test. Improve.",
          "Choose your car, compare builds and use engineering tools to test changes in weight, grip, gearing and suspension.",
-         homepage(), extra_head='<link rel="stylesheet" href="assets/ess-home.css"><script type="module" src="experience/home-rotation.mjs"></script>')
+         homepage(), extra_head='<script type="module" src="experience/home-rotation.mjs"></script>')
     page("grip/index.html", "Tire Load Experiment | Endicott Speed Shop",
          "See how braking and cornering move load between your tires with an interactive experiment.",
          grip_entrance(), extra_head='<script type="module" src="../assets/grip-lab.js"></script>')
@@ -75,19 +78,12 @@ def build(page):
          f'<main class="page"><div class="kicker">Tools</div><h1>Model it before you build it.</h1><p class="lede">Free calculators for balance, center of gravity, load transfer, springs and part weights. Results are estimates you can check against measurements.</p><div class="grid">{cards(TOOLS, "../")}</div>'
          '<p class="lab-callout">Use one car across experiments. <a href="../experience/#tools">Open Vehicle Lab tools</a> or <a href="../experiments/">discover more experiments</a>.</p></main>' , active="Tools")
 
-    # LEARN HUB (approved architecture, 26 Nov): one entrance to explanations, calculators, experiments and method.
+    page("improve/index.html", "Improve | Endicott Speed Shop",
+         "Try graphical automotive simulations and engineering experiments for suspension, gearing, traction and weight.",
+         improve(), active="Improve", journey=False)
     page("learn/index.html", "Learn | Endicott Speed Shop",
-         "Engineering explanations, free calculators and interactive experiments from Endicott Speed Shop, and how ESS measures and tests.",
-         '<main class="page"><div class="kicker">Learn</div><h1>Understand what makes the numbers move.</h1>'
-         '<p class="lede">Plain-language explanations, working experiments and calculators for your car.</p>'
-         '<div class="action-row"><a class="btn primary" href="../suspension-v2/">Explore suspension geometry</a><a class="btn secondary" href="../grip/">Experiment with tire loads</a> <a class="btn secondary" href="../replay/#entry">Watch corner entry</a></div>'
-         '<h2>Explanations</h2><div class="grid">' + cards(ARTICLES, "../") + '</div>'
-         '<h2>Calculators</h2><div class="grid">' + cards(TOOLS, "../") + '</div>'
-         '<h2>Interactive experiments</h2><div class="grid">'
-         '<article class="card"><span class="tag cat-test">Experiment</span><h3><a href="../grip/">Tire loads under braking and cornering</a></h3><p>Brake into a corner and watch what each tire carries.</p><a class="more" href="../grip/">Open</a></article>'
-         '<article class="card"><span class="tag cat-test">Experiments</span><h3><a href="../experiments/">Which change matters?</a></h3><p>Pick a question and run it on a car in Test.</p><a class="more" href="../experiments/">Open</a></article></div>'
-         '<h2>How ESS measures</h2><p><a href="../build/">Research method: baseline, model, measure again</a> · <a href="../about/">About ESS</a></p>'
-         '</main>', active="Learn", journey=False)
+         "Automotive engineering articles, hands-on experiments and calculators.",
+         learn(), active="Learn", journey=False)
 
     # ARTICLES HUB
     page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",

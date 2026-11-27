@@ -1,31 +1,50 @@
-"""The two review entrances share these sections and all downstream destinations."""
+"""The integrated homepage and the original tire load experiment route."""
+from html import escape
+from capability_landing import MATCHUP, MUSCLE_MATCHUP, feature
 
-from spotlight import EXPERIMENTS, SPOTLIGHT, entrances, rotation
+INTENTS = (
+    ("Improve", "See what a change could do.", "improve/"),
+    ("Compare", "Find and compare real cars.", "vehicles/"),
+    ("Plan", "Decide what to do first.", "plan/"),
+    ("Learn", "Find out why it works.", "learn/"),
+)
+FEATURED = (
+    ("Two Camaros, two generations", "Watch a 1991 Z28 and a 2002 SS launch on the modeled strip.", "replay/?car=camaro#accelerate", "accelerate", "Acceleration replay"),
+    ("How does a Miata measure up to a Type R?", "Put two different approaches to performance next to each other.", MATCHUP, "compare", "Published specifications"),
+    ("What is worth changing first?", "Take a build objective from baseline measurement to the first experiment.", "plan/#model-before-you-spend", "plan", "Build guide"),
+    ("How much grip is left when you brake?", "Start with the traction circle, then try it yourself.", "articles/traction-circle/#try-it", "traction", "Interactive explanation"),
+)
+DISCOVERY = (
+    ("Follow a Miata through the esses", "Watch a prescribed corner sequence, then change the setup.", "replay/?car=miata#sequence", "sequence", "Graphical simulation"),
+    ("Z06 and ZL1, fifteen years apart", "Compare the lightweight C5 Corvette with a supercharged Camaro.", MUSCLE_MATCHUP, "compare", "Published specifications"),
+    ("Move a suspension pivot", "Follow what changes about wheel angle and roll center.", "suspension-v2/", "suspension", "Geometry experiment"),
+    ("Does a shorter gear help everywhere?", "Compare launch, shift speed and highway RPM.", "experience/#performance", "gearing", "Gearing experiment"),
+    ("What 50/50 weight really means", "Find out why where the weight sits matters as much as the split.", "articles/weight-distribution-50-50/", "compare", "Engineering article"),
+)
 
+def showcase(identifier, title, items, rel, size=1):
+    panels = ''.join(f'<div data-showcase-item>{feature(path=path, title=name, description=detail, art=art, rel=rel, label=label, lazy=index>0)}</div>'
+                     for index, (name, detail, path, art, label) in enumerate(items))
+    return (f'<section data-showcase="{size}" class="ess-showcase" aria-labelledby="{identifier}">'
+            f'<div class="ess-showcase-heading"><h2 id="{identifier}">{title}</h2>'
+            f'<div data-showcase-controls hidden><button data-showcase-step="-1" type="button" aria-label="Previous {title.lower()}">‹</button>'
+            f'<button data-showcase-step="1" type="button" aria-label="Next {title.lower()}">›</button></div></div>'
+            f'<div class="ess-showcase-items">{panels}</div></section>')
 
 def homepage(rel=""):
-    return f"""<main class="page home-page ig-home" id="main">
-<section class="ig-hero home-front" aria-labelledby="home-title">
-  <div class="home-front-inner">
-    <div class="home-intro">
-      <p class="ig-eyebrow">Measure. Test. Improve.</p>
-      <h1 id="home-title">Your car. <em>Your experiment.</em></h1>
-      {entrances(rel)}
-      <form class="home-index-search" role="search" action="{rel}vehicles/">
-        <label for="home-vehicle-search">Find vehicle specifications</label>
-        <div><input id="home-vehicle-search" type="search" name="q" placeholder="Year, make or model"><button type="submit">Search</button></div>
-      </form>
-    </div>
-    {rotation("home-spotlight", SPOTLIGHT, rel, "Spotlight")}
+    choices = ''.join(f'<a href="{rel+path}" class="ess-intent"><strong>{escape(label)}</strong><span>{escape(detail)}</span></a>'
+                      for label, detail, path in INTENTS)
+    return f"""<main class="page ess-home" id="main">
+<section class="ess-home-front" aria-label="Start with what you want to do">
+  <div class="ess-home-intro">
+    <p class="ess-overline">Measure. Test. Improve.</p>
+    <h1 id="home-title">See what <br>changes.</h1>
+    <p class="ess-home-lede">Real vehicle specs and engineering tools for the car you have or the build you’re considering.</p>
+    <div class="ess-intents">{choices}</div>
   </div>
+  {showcase('ess-featured','Featured experience',FEATURED,rel)}
 </section>
-<div class="home-more">
-  {rotation("home-experiments", EXPERIMENTS, rel, "Experiments worth trying")}
-  <section class="home-links" aria-label="Engineering resources">
-    <a href="{rel}tools/">Calculators</a><a href="{rel}articles/">Engineering articles</a>
-    <a href="{rel}build/">How ESS measures</a>
-  </section>
-</div>
+<div class="ess-home-discovery">{showcase('ess-more','Worth a closer look',DISCOVERY,rel,3)}</div>
 </main>"""
 
 def grip_entrance():
