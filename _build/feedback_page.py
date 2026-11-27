@@ -6,12 +6,13 @@ def build(page):
     preview = os.environ.get('ESS_PRIVATE_REVIEW') == '1'
     active = os.environ.get('ESS_FEEDBACK_ENDPOINT') == '/api/feedback' and not preview
     mode = 'local' if preview else 'live' if active else 'draft'
-    address = os.environ.get('ESS_CONTACT_EMAIL', '').strip()
-    mail = (f'<p><a href="mailto:{escape(address, quote=True)}">Email the shop</a></p>'
+    # Owner, 26 Nov 2026: dedicated ESS inbox (branded forwarding deferred). ESS_CONTACT_EMAIL overrides.
+    address = os.environ.get('ESS_CONTACT_EMAIL', 'endicottspeedshop@gmail.com').strip()
+    mail = (f'<p class="vr-mail">Or email the shop: <a href="mailto:{escape(address, quote=True)}">{escape(address)}</a></p>'
             if address and address != 'pending' and not preview else '')
     message = {'live': 'Send a note to the private ESS feedback queue. No account is required.',
                'local': 'Private preview. Save a test note on this device. No feedback is sent.',
-               'draft': 'Prepare a note you can copy. Online delivery is awaiting setup.'}[mode]
+               'draft': (f'Write a note, copy it and email it to {address}.' if address and address != 'pending' else 'Prepare a note you can copy. Online delivery is awaiting setup.')}[mode]
     action = 'Send feedback' if active else 'Save test note' if preview else 'Prepare feedback note'
     body = f'''<main id="main" class="page vr-page vr-feedback">
     <nav class="vr-breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a></nav>
