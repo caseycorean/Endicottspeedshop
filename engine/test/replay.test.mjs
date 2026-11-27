@@ -128,3 +128,22 @@ test('records without the needed inputs get no run, never a number; matchups all
     assert.ok(summarize(key, p, m.lanes, runs).headline.length > 10);
   }
 });
+
+test('one input boundary: what the sender runs is what the recipient runs (QA P0)', async () => {
+  const { cleanLane, LIMITS } = await import('../../experience/replay/share-state.mjs');
+  const wild = [{ power: -500 }, { power: 900 }, { weight: -5000 }, { weight: 9000 }, { cg: -30 }, { cg: 12 }];
+  for (const w of wild) {
+    const lanes = [{ id: 'miata', change: NO_CHANGE }, cleanLane({ id: 'miata', change: { ...NO_CHANGE, ...w } })];
+    const sent = lanes.map(l => runLane('sequence', { key: 'corner90' }, l));
+    const got = decodeState(encodeState({ x: 'sequence', p: { key: 'corner90' }, lanes }));
+    const recv = got.lanes.map(l => runLane('sequence', got.p, l));
+    assert.deepEqual(got.lanes[1].change, lanes[1].change, JSON.stringify(w));
+    assert.equal(sent[1].time, recv[1].time, JSON.stringify(w));
+  }
+  const m = cleanLane({ id: 'miata', change: { power: -500, weight: -5000, cg: -30 } }).change;
+  assert.equal(m.power, LIMITS.power.min); assert.equal(m.cg, LIMITS.cg.min);
+  assert.ok(m.weight >= -700 && m.weight <= -600, `weight floor ${m.weight}`);   // 30% of a 2,160 lb Miata
+  // the clamped car still runs and is physically plausible
+  const r = runLane('accelerate', { ft: 1320 }, cleanLane({ id: 'miata', change: { power: -500 } }));
+  assert.ok(r.ok && r.time > 16 && r.time < 40);
+});
