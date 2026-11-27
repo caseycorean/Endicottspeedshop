@@ -225,7 +225,7 @@ function renderResult(summary, runs) {
     <ul class="rp-lanes-out">${indices.map(i => {
       const l = summary.lanes[i], lane = lastLanes[i];
       const editable = lane.setup ?? newSetup(lane.id);
-      const modify = '../experience/?via=replay' + shareFragment({a: editable, aMode: lane.setup && modified(editable) ? 'after' : 'before', focus: 'a'}, 'build');
+      const modify = '../experience/?via=replay' + shareFragment({a: editable, aMode: lane.setup && modified(editable) ? 'after' : 'before', b: newSetup(rival(lane.id)), bMode: 'before', focus: 'a'}, 'build');
       return `<li style="--rp-lane:${laneColor(i)}"><div><b>${esc(l.name)}${ranked && place(i) ? ` <em class="rp-place">${place(i)}</em>` : ''}</b>
         <div class="rp-fig">${l.ok && !incomplete ? measuredMetrics(l) : l.ok ? 'Inputs available' : 'No run'}</div><small>${esc(l.why)}</small>
         ${!l.ok ? `<a href="${esc(modify)}">Review and add vehicle inputs</a>` : ''}</div></li>`;

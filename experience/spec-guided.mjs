@@ -67,7 +67,7 @@ const actions = document.querySelector('.sg-hero .action-row');
 const plan = id && document.createElement('a');
 function planHref() {
   const url = href('../../plan/?car=' + encodeURIComponent(id));
-  return isModified() ? url + shareFragment({a: setup(), aMode: 'after', focus: 'a'}, 'build') : url;
+  return isModified() ? url + shareFragment({a: setup(), aMode: 'after', b: newSetup(id), bMode: 'before', focus: 'a'}, 'build') : url;
 }
 if (id && actions) {
   const use = document.createElement('button');
