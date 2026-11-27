@@ -242,6 +242,14 @@ function chooseVehicle(veh, { activate = false } = {}) {
   render();
 }
 
+// In-page confirmation (browser dialogs are unreliable on phones and in embedded previews): first tap arms the button.
+function armed(button, prompt) {
+  if (button.dataset.armed === '1') return true;
+  button.dataset.armed = '1'; const label = button.textContent; button.textContent = prompt;
+  setTimeout(() => { if (button.isConnected) { button.dataset.armed = ''; button.textContent = label; } }, 5000);
+  return false;
+}
+
 root?.addEventListener('click', e => {
   const t = e.target.closest('button, a');
   if (!t || !root.contains(t)) return;
@@ -257,7 +265,7 @@ root?.addEventListener('click', e => {
   } else if (t.dataset.planToggle) { S.open = S.open === t.dataset.planToggle ? null : t.dataset.planToggle; render(); root.querySelector(`[data-objective="${t.dataset.planToggle}"] [data-plan-toggle]`)?.focus(); }
   else if (t.hasAttribute('data-plan-use-active')) { const a = getActive(); if (a) chooseVehicle(cleanVehicle({ id: a.setup.id, setup: a.setup, mode: a.mode })); }
   else if (t.hasAttribute('data-plan-remove-objective') && key) {
-    if (!confirm(`Remove ${OBJECTIVES[key].name} and its notes from this plan?`)) return;
+    if (!armed(t, `Tap again to remove ${OBJECTIVES[key].short.toLowerCase()} and its notes`)) return;
     const p = project(); commit({ ...p, objectives: p.objectives.filter(o => o.key !== key) }, 'Objective removed. Saved.'); S.open = null; render();
   } else if (t.dataset.planUnblock !== undefined && key) {
     const i = +t.dataset.planUnblock; const p = project();
@@ -277,7 +285,7 @@ root?.addEventListener('click', e => {
   } else if (t.hasAttribute('data-plan-dismiss')) { S.shared = null; history.replaceState(null, '', location.pathname + location.search); S.status = ''; render(); }
   else if (t.hasAttribute('data-plan-new')) { const p = newProject(); commit(p, 'New plan started. Saved.'); S.open = null; render(); }
   else if (t.hasAttribute('data-plan-delete')) {
-    if (!confirm('Delete this plan from this browser? This cannot be undone.')) return;
+    if (!armed(t, 'Tap again to delete this plan (cannot be undone)')) return;
     S.store = remove(S.store, project().id); saveStore(S.store); S.open = null; S.status = 'Plan deleted.'; render();
   }
 });
