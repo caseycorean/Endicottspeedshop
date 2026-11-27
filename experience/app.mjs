@@ -9,6 +9,7 @@ import { fmt, delta, numberField } from './ui.mjs';
 import { compare, matchupEntries, comparisonResults, liveGrid, resultTime, setupName, quickImpact } from './matchup.mjs';
 import { paintReplay, replayFrame } from './replay.mjs';
 import { garageView, storeGarageName } from './garage-view.mjs';
+import { getWorkspace, saveActivity, removeActivity, workspaceHref } from './garage-workspace.mjs';
 import { mountSuspension, suspensionView, cleanRear } from './suspension-view.mjs';
 import { suspensionPageHtml, mountSuspensionPage, loadSusp, saveSusp, cleanSusp } from './suspension-lab.mjs';
 import { bindUnitControls, format as formatUnits } from './units.mjs';
@@ -22,7 +23,10 @@ import { labJourneyHtml, experiments as journeyExperiments } from './journey.mjs
 import { performanceView, performanceExplain, loadPerf, savePerf, perfDefaults, cleanPerf, shareSummary, summaryHtml, tractionHtml, tireTableHtml, feedbackHtml, perfModel, snapshot, launchPanelHtml, withConditions, effectivePerf } from './performance-view.mjs';
 
 const app = document.querySelector('#app');
-if (app) bindComponentReference(app);
+if (app) bindComponentReference(app, reference => {
+  if (state[state.focus].id === 'custom') return;
+  saveActivity('component', reference.title + ' · component evidence', experimentUrl('build'), true);
+});
 const raceCapability = event => event === 'oval' ? 'oval' : 'strip';
 const query = new URLSearchParams(location.search);
 try {
@@ -137,6 +141,14 @@ function applyLocation() {
   render(route.view);
   if (route.view === 'build') {
     const query = new URLSearchParams(location.search);
+    if (query.get('inspect') === 'components') {
+      const evidence = app.querySelector('[data-component-reference]');
+      if (evidence) {
+        evidence.open = true;
+        evidence.scrollIntoView({block:'start'});
+        evidence.querySelector('summary').focus({preventScroll:true});
+      }
+    }
     if (query.get('edit') === 'original') app.querySelector('[data-details="original"]').open = true;
     const study = query.get('study');
     if (Object.hasOwn(studies, study)) {
@@ -552,7 +564,7 @@ function refreshComparison() {
   byId('share-feedback').replaceChildren();
   setReplay(entries);
   const playable = Boolean(replay.duration);
-  for (const action of ['play', 'share', 'restart']) app.querySelector(`[data-action="${action}"]`).disabled = !playable;
+  for (const action of ['play', 'share', 'restart', 'save-comparison']) app.querySelector(`[data-action="${action}"]`).disabled = !playable;
   app.querySelector('[data-action="play"]').textContent = 'Run comparison';
   app.querySelector('[data-action="reveal-replay"]').disabled = !playable;
   byId('scrubber').disabled = !playable;
@@ -921,6 +933,27 @@ document.addEventListener('click', event => {
     else navigate('build');
     return;
   }
+  const activityId = el.dataset.removeActivity || el.dataset.shareActivity;
+  if (activityId) {
+    const item = getWorkspace().saved.find(record => record.id === activityId);
+    if (!item) return;
+    if (el.dataset.removeActivity) {
+      const result = removeActivity(activityId);
+      if (result.ok) {
+        render('garage', true);
+        const heading = app.querySelector('#garage-saved');
+        heading?.focus({preventScroll:true});
+      }
+      speak(result.ok ? 'Activity removed from My Garage.' : result.issue);
+    } else {
+      const url = workspaceHref(item.path);
+      shareResult(url, 'ESS saved experiment', 'Open this ESS experiment.').then(result => {
+        speak(result === 'copied' ? 'Experiment link copied.' : result === 'shared' ? 'Experiment shared.' :
+          result === 'cancelled' ? 'Share cancelled.' : 'Use the Resume link to open the experiment and copy its address.');
+      });
+    }
+    return;
+  }
   const action = el.dataset.action;
   if (!action) return;
   switch (action) {
@@ -997,6 +1030,19 @@ document.addEventListener('click', event => {
     }
     case 'play': play(el); break;
     case 'share': share(); break;
+    case 'save-comparison': {
+      const title = (state.event === 'oval' ? 'Test oval' : 'Quarter mile') + ' · ' +
+        lanes(state).map(key => setupName(state[key])).join(' vs ');
+      const result = saveActivity('comparison',title,experimentUrl('compare'));
+      app.querySelector('[data-comparison-saved]').textContent = result.ok ? 'Comparison saved in My Garage.' : result.issue;
+      break;
+    }
+    case 'save-investigation': {
+      const title = setupName(active()) + ' · component evidence';
+      const result = saveActivity('component',title,experimentUrl('build'));
+      app.querySelector('[data-investigation-saved]').textContent = result.ok ? 'Investigation saved in My Garage.' : result.issue;
+      break;
+    }
   }
 });
 

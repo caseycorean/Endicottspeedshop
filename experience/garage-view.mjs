@@ -1,6 +1,7 @@
 import { resolve } from './models.mjs';
 import { setupName } from './matchup.mjs';
 import { escape, fmt, vehicleSelector } from './ui.mjs';
+import { getWorkspace, workspaceHref } from './garage-workspace.mjs';
 
 const garageNameKey = 'ess.garage-name.v1';
 
@@ -22,8 +23,18 @@ export function storeGarageName(value) {
   } catch { return false; }
 }
 
+const activityNames = {replay:'Experiment', comparison:'Comparison', component:'Component evidence', question:'Engineering question'};
+function activities(items, editable = false) {
+  return '<ul class="garage-activities">' + items.map(item => `<li><div>
+      <span class="quiet">${activityNames[item.kind]}</span><strong>${escape(item.title)}</strong></div>
+      <div class="garage-activity-actions"><a href="${escape(workspaceHref(item.path))}">Resume<span class="garage-sr"> ${escape(item.title)}</span></a>
+      ${editable && ['replay','comparison'].includes(item.kind) ? `<button type="button" class="button plain" data-share-activity="${item.id}">Share</button>` : ''}
+      ${editable ? `<button type="button" class="button plain" data-remove-activity="${item.id}" aria-label="Remove ${escape(item.title)}">Remove</button>` : ''}</div></li>`).join('') + '</ul>';
+}
+
 export function garageView(items, active) {
   const name = garageName();
+  const workspace = getWorkspace();
   return `<section class="shell workspace garage-page">
     <header class="page-title ess-garage-title">
       <div>${name ? '<p class="eyebrow">My Garage</p>' : ''}<h1>${escape(name || 'My Garage')}</h1>
@@ -50,5 +61,8 @@ export function garageView(items, active) {
       </article>`;
     }).join('')}</div>
     ${items.length ? '' : '<p class="quiet">Saved configurations will appear here on this browser.</p>'}
+    <section class="panel content-panel"><h2 id="garage-saved" tabindex="-1">Saved activities</h2>
+    ${workspace.saved.length ? activities(workspace.saved,true) : '<p>Save a simulation or comparison to pick up where you left off.</p><a href="../replay/">Try a graphical simulation</a>'}</section>
+    ${workspace.showRecent && workspace.recent.length ? '<section class="panel content-panel"><h2>Recently explored</h2>' + activities(workspace.recent) + '</section>' : ''}
   </section>`;
 }
