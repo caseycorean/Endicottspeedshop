@@ -80,3 +80,14 @@ body.ess-theme.weight-tool { --card: var(--ess-panel); --border: var(--ess-line)
 .weight-tool-header { background: var(--ess-header); padding: .7rem .9rem; margin-bottom: .9rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem .6rem; }
 .weight-tool-header nav { display: flex; flex-wrap: wrap; column-gap: .8rem; }
 .weight-tool-header a, .weight-tool-header nav a { color: var(--ess-header-text); display: inline-flex; align-items: center; min-height: 44px; }
+/* Plan step 5 approach table (Claude, 26 Nov) */
+.plan-approaches { width:100%; border-collapse:collapse; font-size:.92rem; margin:.4rem 0 .8rem; }
+.plan-approaches caption { text-align:left; font-size:.85rem; color:var(--muted, #555b52); padding-bottom:.35rem; }
+.plan-approaches th, .plan-approaches td { text-align:left; vertical-align:top; padding:.45rem .55rem; border-bottom:1px solid var(--line, #d5cfc3); }
+.plan-approaches thead th { font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted, #555b52); }
+@media (max-width: 640px) {
+  .plan-approaches thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .plan-approaches tr { display:block; padding:.55rem 0; border-bottom:1px solid var(--line, #d5cfc3); }
+  .plan-approaches th, .plan-approaches td { display:block; border:0; padding:.12rem 0; }
+  .plan-approaches td::before { content:attr(data-label) ": "; font-weight:600; }
+}

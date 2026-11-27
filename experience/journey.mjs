@@ -2,7 +2,7 @@
 // the visitor's own car. Every number is a shared-engine run; every "Try it" link opens the Vehicle Lab with that
 // experiment already applied (reproducible share fragment). No host services, no network: plain ES modules.
 import { getActive, example, shareFragment } from './configuration.mjs';
-import { newSetup, resolve, usableSetup, presets, validValue } from './models.mjs';
+import { newSetup, resolve, usableSetup, presets, validValue, engineSwapMass } from './models.mjs';
 import { perfModel, perfDefaults, nextSteps, frictionOptions, quickEt, effectivePerf, baseVehicle, withConditions } from './performance-view.mjs';
 import { tractionCheck, frictionFor } from '../engine/traction.mjs';
 import { components } from './components.mjs';
@@ -39,7 +39,7 @@ export const plans = {
   tools: { watch: 'brake', car: 'corvette', gens: ['gearing', 'weight', 'cg'], title: 'Try it on a car', copy: 'Three experiments on one car, each a run of the shared models.' },
   articles: { watch: 'entry', car: 'corvette', chart: true, gens: ['gearing', 'tire', 'weight'], title: 'Read it, then run it', copy: 'Every article connects to an experiment. Start with this car.' },
   plan: { watch: 'corner', car: 'camaro', gens: ['gearing', 'tire', 'weight', 'cg', 'engine'], rank: true,
-    title: 'Rank your first experiments', copy: 'Step 6 in practice: the same car, one change at a time, sorted by modelled quarter-mile gain. Save the ones worth testing to My Garage.' },
+    title: 'Acceleration experiments: ranked for the drag strip', copy: 'One change at a time on the same car, sorted by modelled quarter-mile gain only. Building for corners, braking or ride? Watch those tests in the replays below, or explore suspension geometry; goal-based planning is coming.' },
 };
 
 const clone = s => JSON.parse(JSON.stringify(s));
@@ -125,7 +125,12 @@ const generators = {
     if (!id) return null;
     const setup = clone(base); setup.components = { ...(setup.components ?? {}), engine: id };
     for (const k of Object.keys(components.engine[id].values ?? {})) delete setup.tune[k];
-    return usableSetup(setup) ? { setup, perf, title: `Swap to the ${components.engine[id].name}`, what: 'Donor power ratings; installation mass not modelled here', view: 'performance' } : null;
+    if (!usableSetup(setup)) return null;
+    // Say what the model did with mass (owner Plan review 26 Nov: the old text claimed mass was not modelled while the
+    // weight changed): library installed-weight change when both engines are in it, otherwise stock mass kept.
+    const mass = engineSwapMass(setup);
+    const massText = mass?.part ? 'installed weight change from ESS component-library weights (estimate)' : mass?.unchanged ? mass.unchanged.replace(/\.$/, '').replace(/^./, c => c.toLowerCase()) : 'stock mass kept';
+    return { setup, perf, title: `Swap to the ${components.engine[id].name}`, what: `Donor power ratings; ${massText}`, view: 'performance' };
   },
 };
 
