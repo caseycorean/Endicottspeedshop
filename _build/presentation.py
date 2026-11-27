@@ -6,9 +6,7 @@ the generator, so the integrated site builds with the presentation applied and n
 To update: copy Work's new assets into assets/ess-presentation/ and replace the transforms below.
 Build without the layer: ESS_BRAND=none python3 _build/build.py
 
-The default keeps the existing Candidate A stylesheet hook and restores the olive-charcoal, warm ivory,
-muted gold and editorial typography of the approved consolidated direction. The historical checkpoints
-retain their own presentation. ESS_BRAND=speed selects the earlier Work presentation layer.
+The shared Candidate B white-and-blue palette uses the existing stylesheet hook.
 """
 import os, re
 
@@ -50,7 +48,7 @@ def body_attrs():
 
 
 def theme_color():
-    return "#242823" if SKIN else "#162720" if BRAND == "speed" else "#16191c"
+    return "#ffffff" if SKIN else "#162720" if BRAND == "speed" else "#16191c"
 
 
 def change_article(html):

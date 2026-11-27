@@ -101,8 +101,10 @@ function navigate(next) {
 }
 
 let openedShare = false;
+let legacySuspensionShare = false;
 function applyLocation() {
   const route = readFragment(location.hash);
+  legacySuspensionShare = route.view === 'suspension' && Boolean(route.state?.susp);
   if (route.state) {
     const {perf: sharedPerf, susp: sharedSusp, ...rest} = route.state;
     state = rest;
@@ -143,8 +145,8 @@ function applyLocation() {
 }
 
 function render(next = view, restoreDetails = false) {
-  // Suspension V2 replaces the earlier Lab suspension view (owner direction, 26 Nov); old links land on V2.
-  if (next === 'suspension') { location.replace(new URL('../suspension-v2/', location.href).href); return; }
+  // Navigation uses V2. Only a saved legacy geometry payload opens its original solver.
+  if (next === 'suspension' && !legacySuspensionShare) { location.replace(new URL('../suspension-v2/', location.href).href); return; }
   const openSections = new Map(restoreDetails ? [...app.querySelectorAll('details[data-details]')].map(el => [el.dataset.details, el.open]) : []);
   const priorFocus = restoreDetails ? app.querySelector(':focus') : null;
   const focusData = priorFocus && Object.entries(priorFocus.dataset)[0];
@@ -165,7 +167,7 @@ function render(next = view, restoreDetails = false) {
       const setup = active();
       const v = resolve(setup, true), orig = resolve(setup, false);
       const rear = cleanRear(susp.rear);
-      app.innerHTML = suspensionPageHtml({ name: setupName(setup), v, susp,
+      app.innerHTML = '<div class="shell"><p class="link-notice">Saved geometry from an earlier experiment. <a href="../suspension-v2/">Open current suspension geometry</a>.</p></div>' + suspensionPageHtml({ name: setupName(setup), v, susp,
         provenance: state[state.focus + 'Mode'] === 'after' ? 'modified configuration' : 'original configuration',
         rearHtml: suspensionView(setupName(setup), v, { embedded: true, initial: rear }) });
       mountSuspensionPage(app, {

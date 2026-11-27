@@ -12,15 +12,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GA_TAGS = """<script async src="https://www.googletagmanager.com/gtag/js?id=G-GGJVMS8CZD"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-GGJVMS8CZD',{page_location:location.origin+location.pathname,page_referrer:document.referrer?new URL(document.referrer).origin:''});</script>"""
 GA = GA_TAGS if os.environ.get("ESS_PRIVATE_REVIEW") != "1" else ""
-# Approved architecture (owner, 26 Nov): Vehicles · Test · Plan · Learn + persistent My Garage. URLs unchanged.
-NAV = [("Vehicles", "vehicles/", "Find a car: factory specifications and independent tests"),
+# Approved architecture (owner, 26 Nov): Explore · Test · Plan · Learn + persistent My Garage. URLs unchanged.
+NAV = [("Explore", "vehicles/", "Discover and compare performance cars"),
        ("Test", "experience/", "Try a change: acceleration, gearing, grip and suspension"),
        ("Plan", "plan/", "Decide what to do first, step by step"),
        ("Learn", "learn/", "Articles, calculators and how ESS measures"),
        ("My Garage", "experience/#garage", "Your saved cars, kept in this browser")]
 MORE_NAV = [("About", "about/", "Why this exists"), ("Contact", "contact/", "Corrections, questions and measured data")]
 # Older pages pass their former section name; map it to the destination it now belongs to.
-ACTIVE = {"Vehicle Lab": "Test", "Tools": "Learn", "Articles": "Learn", "Research": "Learn"}
+ACTIVE = {"Vehicle Lab": "Test", "Vehicles": "Explore", "Tools": "Learn", "Articles": "Learn", "Research": "Learn"}
 
 SITE = "https://endicottspeedshop.com/"
 URLS = ["weight-distribution-calculator/"]  # hand-made page, not generated here (experience/ is noindex: kept out of the sitemap, R13)

@@ -65,7 +65,7 @@ from home import homepage, grip_entrance
 def build(page):
     page("index.html", "Endicott Speed Shop | Measure. Test. Improve.",
          "Choose your car, compare builds and use engineering tools to test changes in weight, grip, gearing and suspension.",
-         homepage().replace('<section class="ig-section home-fieldnotes"', discovery() + '<section class="ig-section home-fieldnotes"'), extra_head='<script type="module" src="experience/home.mjs"></script>')
+         homepage(), extra_head='<link rel="stylesheet" href="assets/ess-home.css"><script type="module" src="experience/home-rotation.mjs"></script>')
     page("grip/index.html", "Tire Load Experiment | Endicott Speed Shop",
          "See how braking and cornering move load between your tires with an interactive experiment.",
          grip_entrance(), extra_head='<script type="module" src="../assets/grip-lab.js"></script>')
