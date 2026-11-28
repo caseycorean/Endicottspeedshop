@@ -48,3 +48,11 @@ test('drawings render for every architecture and label reference lines', () => {
   }
   assert.match(chartSvg({ title: 'Camber', unit: '°', rows: [{ t: -1, y: 1 }, { t: 1, y: -1 }], reach: { lo: -2, hi: 4 } }), /cannot reach/);
 });
+
+test('a spec page working vehicle (full record behind a picker car) selects that car in geometry', async () => {
+  const { vehicleChoice, vehicleById } = await import('../../experience/suspension-v2/model.mjs');
+  const { vehicleAliases } = await import('../../experience/suspension-v2/vehicle-architectures.mjs');
+  assert.equal(vehicleChoice('mazda-mx5-na--1990-base-1.6-m5-soft-top')?.id, 'miata');
+  for (const [full, picker] of Object.entries(vehicleAliases)) assert.equal(vehicleById(full)?.[0], picker, full);
+  assert.ok(Object.keys(vehicleAliases).length >= 5);
+});
