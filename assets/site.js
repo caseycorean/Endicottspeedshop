@@ -84,7 +84,7 @@ t.addEventListener('click',o);c.addEventListener('click',x);document.addEventLis
 (() => {
   const reveal = () => {
     let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
-    const target = id && document.getElementById(id);
+    const target = id ? document.getElementById(id) : null;
     const fold = target?.closest('details:not([open])');
     if (fold) { fold.open = true; target.scrollIntoView(); }
   };
