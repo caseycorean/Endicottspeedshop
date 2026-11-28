@@ -27319,6 +27319,38 @@
     },
     {
      "group": "tires",
+     "label": "Tire size front",
+     "value": "185/60R14",
+     "unit": "size",
+     "note": "Factory fitment P185/60R14 82H on the 14-inch base steel wheel; the same size is listed with the A Package alloys. Brochure tire line to be confirmed against src-056.",
+     "evidence": "published",
+     "key": "tireFront",
+     "quantity": null,
+     "source": {
+      "url": "https://mossmiata.com/miata-1990",
+      "publisher": "Moss Motors",
+      "title": "1990 Mazda MX-5 Miata car specifications"
+     },
+     "publish": "public"
+    },
+    {
+     "group": "tires",
+     "label": "Tire size rear",
+     "value": "185/60R14",
+     "unit": "size",
+     "note": "Factory fitment P185/60R14 82H on the 14-inch base steel wheel; the same size is listed with the A Package alloys. Brochure tire line to be confirmed against src-056.",
+     "evidence": "published",
+     "key": "tireRear",
+     "quantity": null,
+     "source": {
+      "url": "https://mossmiata.com/miata-1990",
+      "publisher": "Moss Motors",
+      "title": "1990 Mazda MX-5 Miata car specifications"
+     },
+     "publish": "public"
+    },
+    {
+     "group": "tires",
      "label": "Wheel size front",
      "value": "14x5.5 steel",
      "unit": "size",
@@ -27688,6 +27720,18 @@
      "basis": null,
      "publish": "public"
     },
+    "tireFront": {
+     "value": "185/60R14",
+     "label": "Tire size front",
+     "evidence": "published",
+     "publish": "public"
+    },
+    "tireRear": {
+     "value": "185/60R14",
+     "label": "Tire size rear",
+     "evidence": "published",
+     "publish": "public"
+    },
     "gears": {
      "value": [
       3.136,
@@ -27717,7 +27761,32 @@
      "derived": true
     }
    },
-   "tires": {},
+   "tires": {
+    "tireFront": {
+     "size": "185/60R14",
+     "diameter": 22.74,
+     "width": 185,
+     "aspect": 60,
+     "rim": 14,
+     "radial": true,
+     "lt": false,
+     "zRated": false,
+     "evidence": "calculated",
+     "note": "Nominal unloaded diameter from the size; loaded radius is smaller."
+    },
+    "tireRear": {
+     "size": "185/60R14",
+     "diameter": 22.74,
+     "width": 185,
+     "aspect": 60,
+     "rim": 14,
+     "radial": true,
+     "lt": false,
+     "zRated": false,
+     "evidence": "calculated",
+     "note": "Nominal unloaded diameter from the size; loaded radius is smaller."
+    }
+   },
    "review": {
     "archiveFactsPending": 0
    },
@@ -27864,10 +27933,22 @@
       "url": "https://www.motorologist.com/wp-content/uploads/1990-Mazda-Miata-MX5-brochure.pdf"
      },
      "diameter": {
-      "value": 25.5,
-      "evidence": "estimate",
-      "basis": "No tire size on record: typical diameter for the vehicle type. —  Indicative range 24–31.",
+      "value": 22.74,
+      "evidence": "calculated",
+      "basis": "185/60R14: Nominal unloaded diameter from the size; loaded radius is smaller.",
       "url": null
+     },
+     "tire": {
+      "value": "185/60R14",
+      "evidence": "published",
+      "basis": "1990 Mazda MX-5 Miata car specifications — Factory fitment P185/60R14 82H on the 14-inch base steel wheel; the same size is listed with the A Package alloys. Brochure tire line to be confirmed against src-056.",
+      "url": "https://mossmiata.com/miata-1990"
+     },
+     "frontTire": {
+      "value": "185/60R14",
+      "evidence": "published",
+      "basis": "1990 Mazda MX-5 Miata car specifications — Factory fitment P185/60R14 82H on the 14-inch base steel wheel; the same size is listed with the A Package alloys. Brochure tire line to be confirmed against src-056.",
+      "url": "https://mossmiata.com/miata-1990"
      },
      "archFront": {
       "value": "sla",
@@ -27909,11 +27990,11 @@
      },
      "quarter": {
       "missing": "",
-      "estimated": "Static front share (%), CG height (in), Upshift RPM (model shift point, not the rev limit), Rear tire diameter (in), Launch grip coefficient, Drag area (ft²)"
+      "estimated": "Static front share (%), CG height (in), Upshift RPM (model shift point, not the rev limit), Launch grip coefficient, Drag area (ft²)"
      },
      "oval": {
       "missing": "",
-      "estimated": "Static front share (%), CG height (in), Upshift RPM (model shift point, not the rev limit), Rear tire diameter (in), Launch grip coefficient, Drag area (ft²)"
+      "estimated": "Static front share (%), CG height (in), Upshift RPM (model shift point, not the rev limit), Launch grip coefficient, Drag area (ft²)"
      }
     },
     "competition": false,

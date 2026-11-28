@@ -1,7 +1,9 @@
 // Claude independent check, 25 Nov 2026.
 // Expected values come from a separate Python implementation (0.0005 s steps, event-timed shifts,
 // 1 ft oval segments, iterative traction solve) written from the README's stated assumptions,
-// not from this code. Tolerances cover the browser model's 0.02 s step and 10 ft oval pieces.
+// not from this code. 28 Nov: the Miata row was re-derived (separate Claude Python, which reproduces the other six
+// rows to ≤0.002 s) after the picker Miata took the full 1990 record's inputs (185/60R14, CG 18 in, CdA 6.5, 52% front).
+// Tolerances cover the browser model's 0.02 s step and 10 ft oval pieces.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newSetup, resolve, straightLine, tireLoads, ride } from '../../experience/models.mjs';
@@ -13,7 +15,7 @@ const legacyOptions = { inertia: false, shiftSeconds: .3, launchRpm: 1800, rollo
 const independent = {
   firebird: [7.779, 16.172, 88.94, 28.641], mustang: [6.775, 15.296, 96.74, 28.268],
   camaro: [6.599, 15.121, 97.69, 28.227], fiero: [7.767, 16.246, 86.28, 28.816],
-  corvette: [5.964, 13.803, 115.51, 27.711], miata: [8.501, 16.621, 85.11, 28.761],
+  corvette: [5.964, 13.803, 115.51, 27.711], miata: [8.475, 16.566, 85.83, 28.751],
   gto: [6.283, 14.628, 104.1, 27.939],
 };
 
