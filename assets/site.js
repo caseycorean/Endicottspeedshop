@@ -16,7 +16,7 @@ t.addEventListener('click',o);c.addEventListener('click',x);document.addEventLis
 
   function syncSection() {
     const view = document.body.dataset.labView;
-    const current = { garage: 'My Garage', learn: 'Learn & Explore', compare: 'Compare', build: 'Build', performance: 'Test', tools: 'Test' }[view] ?? header.dataset.essCurrent;
+    const current = { garage: 'My Garage', learn: 'Learn', compare: 'Build', build: 'Build', performance: 'Build', tools: 'Build' }[view] ?? header.dataset.essCurrent;
     for (const link of sectionLinks) {
       if (link.dataset.essSection === current) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
@@ -25,13 +25,12 @@ t.addEventListener('click',o);c.addEventListener('click',x);document.addEventLis
   syncSection();
   new MutationObserver(syncSection).observe(document.body, {attributes: true, attributeFilter: ['data-lab-view']});
 
-  function expand(selected = null) {
-    for (const button of groups) {
-      const open = button === selected;
-      button.setAttribute('aria-expanded', String(open));
-      document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
-    }
+  // Learn / Build: the Menu opens with both intentions expanded; each collapses on its own.
+  function setOpen(button, open) {
+    button.setAttribute('aria-expanded', String(open));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
   }
+  function expand() { for (const button of groups) setOpen(button, true); }
   header.dataset.directoryReady = '';
   trigger.hidden = false;
   trigger.addEventListener('click', () => {
@@ -61,7 +60,7 @@ t.addEventListener('click',o);c.addEventListener('click',x);document.addEventLis
   directory.addEventListener('click', event => {
     const toggle = event.target.closest('[data-directory-expand]');
     if (toggle) {
-      expand(toggle.getAttribute('aria-expanded') === 'true' ? null : toggle);
+      setOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true');
       return;
     }
     const link = event.target.closest('a[href]');

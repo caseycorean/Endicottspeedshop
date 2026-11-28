@@ -325,7 +325,7 @@ export function learn() {
     </div>
     <section class="panel content-panel"><h2>Check the baseline</h2>
       <p>Record the configuration and load state before you compare measurements.</p>
-      <p><a href="../build/">See the ESS research method</a> · <a href="../vehicles/">Find vehicle specifications</a></p>
+      <p><a href="../learn/how-ess-measures/">See the ESS research method</a> · <a href="../vehicles/">Find vehicle specifications</a></p>
     </section>
   </section>`;
 }

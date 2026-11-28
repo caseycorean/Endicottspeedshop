@@ -447,3 +447,27 @@ body[data-ess-tone=neutral][data-ess-tone]{
 .sim-tabs{flex-wrap:wrap;overflow-x:visible}
 /* remaining controls under 44 px: Simulate segment buttons, Replay share buttons */
 .sim-seg button,.rp-share button{min-height:44px}
+
+/* Learn / Build homepage (owner 28 Nov): two equal cards, white, restrained brown outline, blue icons, no accent bars */
+.ess-home-paths{max-width:46rem;margin-inline:auto;padding-block:clamp(1.2rem,5vw,3rem) 2rem}
+.ess-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.6rem,2.5vw,1.2rem)}
+[data-ess-tone=neutral] .ess-path{display:flex;flex-direction:column;gap:.45rem;min-height:clamp(15rem,62vw,20rem);
+  padding:clamp(.9rem,3.5vw,1.6rem);background:#fff;border:1px solid var(--np-rule);border-radius:var(--np-radius);
+  color:var(--np-ink);text-decoration:none}
+[data-ess-tone=neutral] .ess-path:is(:hover,:focus-visible){border-color:var(--np-edge);background:var(--np-soft)}
+.ess-path .ess-icon{width:clamp(2rem,8vw,2.6rem);height:clamp(2rem,8vw,2.6rem);color:var(--np-blue)}
+.ess-path strong{font-size:clamp(1.55rem,6.5vw,2.2rem);line-height:1.05;color:var(--np-ink);margin-top:.2rem}
+.ess-path > span{color:var(--np-copy);font-size:clamp(.9rem,3.4vw,1.05rem);line-height:1.38;text-wrap:pretty}
+.ess-path::after{content:'→';margin-top:auto;font-size:1.3rem;color:var(--np-blue)}
+[data-ess-tone=neutral] .ess-path-garage{display:flex;align-items:center;gap:.8rem;margin-top:clamp(.7rem,2.5vw,1.2rem);
+  min-height:64px;padding:.8rem 1rem;border:1px solid #c9dcf2;border-radius:var(--np-radius);background:#eaf2fb;
+  color:var(--np-ink);text-decoration:none}
+.ess-path-garage:is(:hover,:focus-visible){background:#dde9f8}
+.ess-path-garage .ess-icon{flex:none;width:1.8rem;height:1.8rem;color:var(--np-blue)}
+.ess-path-garage strong{display:block;font-size:1.15rem}
+.ess-path-garage span span{display:block;color:var(--np-copy);font-size:.95rem}
+.ess-path-garage::after{content:'→';margin-left:auto;color:var(--np-blue);font-size:1.2rem}
+/* Menu: no heavy accent bars; My Garage takes the same light-blue treatment as the homepage */
+.ess-directory-body a[data-ess-section="My Garage"],.ess-directory-body a[data-ess-section="My Garage"]:hover{
+  border:1px solid #c9dcf2;border-inline-start:1px solid #c9dcf2;background:#eaf2fb}
+.ess-directory-body a[data-ess-section="My Garage"]:hover{background:#dde9f8}

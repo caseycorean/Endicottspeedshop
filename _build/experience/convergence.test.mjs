@@ -48,7 +48,7 @@ test('every vehicle page keeps the guided facts and uses shared Neutral Performa
     if (!html.includes('id="ess-spec-data"')) continue; // library index and compare page
     assert.match(html, /class="page sg-page"/, s);
     assert.match(html, /logo-horizontal-tight\.png/, s);
-    assert.match(html, /<nav class="ess-primary-nav" aria-label="Main navigation">.*?>Vehicles<.*?>Build<.*?>Test<.*?>Compare<.*?>Learn &amp; Explore<.*?>My Garage<\/a><\/nav>/s, `${s}: shared sections`);
+    assert.match(html, /<nav class="ess-primary-nav" aria-label="Main navigation">.*?>Home<.*?>Learn<.*?>Build<.*?>My Garage<\/a><\/nav>/s, `${s}: shared sections`);
     assert.match(html, /class="ess-directory-section" data-ess-section="My Garage"[^>]*>.*?My Garage<\/span><\/a>/);
     assert.doesNotMatch(html, /class="ess-garage-link"/);
     assert.match(html, /<script src="\.\.\/\.\.\/assets\/site\.js">/);
@@ -66,9 +66,17 @@ test('generated pages and the Lab carry the shared skin and approved entrances',
     assert.match(html, /data-directory-close aria-label="Close menu"/, p);
   }
   const home = readFileSync(new URL('index.html', root), 'utf8');
-  assert.equal((home.match(/class="ess-intent"/g) ?? []).length, 6);   // owner 28 Nov: six visitor intentions
-  assert.equal((home.match(/data-showcase=/g) ?? []).length, 2);
-  assert.match(home, />Look up a car<.*>Modify a car<.*>Test it<.*>Compare<.*>Plan a project<.*>Learn why</s);
+  // Owner 28 Nov (Learn / Build): two whole-card entrances plus My Garage; nothing else competes on the homepage.
+  assert.equal((home.match(/class="ess-path"/g) ?? []).length, 2);
+  assert.match(home, /href="learn\/" class="ess-path">.*?<strong>Learn<\/strong>.*?href="build\/" class="ess-path">.*?<strong>Build<\/strong>/s);
+  assert.match(home, /class="ess-path-garage"/);
+  assert.doesNotMatch(home, /data-showcase=|class="ess-intent"|ess-directory-subnav[^>]*hidden/);
+  const buildLanding = readFileSync(new URL('build/index.html', root), 'utf8');
+  assert.match(buildLanding, /<h1>Build<\/h1>/);
+  for (const to of ['experience/?custom=1#build', 'experience/#build', 'replay/?mode=single', 'experience/#compare', 'plan/', 'learn/how-ess-measures/'])
+    assert.ok(buildLanding.includes(`href="../${to}"`), to);
+  assert.match(readFileSync(new URL('learn/how-ess-measures/index.html', root), 'utf8'), /How ESS measures/);
+  assert.match(readFileSync(new URL('learn/index.html', root), 'utf8'), /href="\.\.\/build\/">Go to Build/);
   assert.doesNotMatch(home, /home-index-search/);
   const improve = readFileSync(new URL("improve/index.html", root), "utf8");
   assert.match(improve, /<h1>Test<\/h1>/);

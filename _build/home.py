@@ -38,22 +38,22 @@ def showcase(identifier, title, items, rel, size=1):
             f'<span data-showcase-position></span><button data-showcase-step="1" type="button" aria-label="Next {title.lower()}">›</button>{pause}</div></div>'
             f'<div class="ess-showcase-items">{panels}</div></section>')
 
+# Owner 28 Nov (Learn / Build): a deliberately simple entrance that need not change when capabilities are added.
+PATHS = (
+    ("Learn", "learn/", "book-open",
+     "Find out what makes a car fast, stable and predictable. Plain-language articles, real vehicle specifications, "
+     "calculators and experiments you can run."),
+    ("Build", "build/", "wrench",
+     "Make your car better. Start with your car, try a change, test and compare it, then plan what to do first."),
+)
+
 def homepage(rel=""):
-    choices = ''.join(f'<a href="{rel+path}" class="ess-intent">{icon(art)}<strong>{escape(label)}</strong><span>{escape(detail)}</span></a>'
-                      for label, detail, path, art in INTENTS)
-    return f"""<main class="page ess-home" id="main">
-<section class="ess-home-front" aria-label="Start with what you want to do">
-  <div class="ess-home-intro">
-    <p class="ess-overline">Measure. Test. Improve.</p>
-    <h1 id="home-title">Your car.<br> Your experiment.</h1>
-    <p class="ess-home-lede">Real vehicle specs and engineering tools for the car you have or the build you’re considering.</p>
-    <p class="ess-home-continue" data-home-continue hidden></p>
-    <div class="ess-intents">{choices}</div>
-    <a href="{rel}experience/?view=garage#garage" class="ess-intent ess-home-garage">{icon("warehouse")}<strong>My Garage</strong><span>Return to your vehicle, plans and saved tests.</span></a>
-  </div>
-  {showcase('ess-featured','Featured experience',FEATURED,rel)}
-</section>
-<div class="ess-home-discovery">{showcase('ess-more','Explore more',DISCOVERY,rel,3)}</div>
+    cards = ''.join(f'<a href="{rel+path}" class="ess-path">{icon(art)}<strong>{escape(label)}</strong><span>{escape(detail)}</span></a>'
+                    for label, path, art, detail in PATHS)
+    return f"""<main class="page ess-home ess-home-paths" id="main">
+<h1 class="sr-only">Endicott Speed Shop: learn and build</h1>
+<div class="ess-paths">{cards}</div>
+<a href="{rel}experience/?view=garage#garage" class="ess-path-garage">{icon("warehouse")}<span><strong>My Garage</strong><span>Your cars, plans and saved tests.</span></span></a>
 </main>"""
 
 def grip_entrance():

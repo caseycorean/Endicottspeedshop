@@ -98,7 +98,8 @@ def learn(review_articles=()):
                    "articles/traction-circle/#try-it", "traction", "../", "Interactive explanation", False)
     return f'''<main class="page ess-learning">
     <header class="ess-section-intro"><h1>Learn</h1><p class="lede">Understand what changes a car’s behavior. Start with a question, then try it on a car.</p>
-      <div class="ess-entry-actions"><a class="btn primary" href="../articles/">Browse articles</a><a class="btn secondary" href="../tools/">Browse calculators</a></div></header>
+      <div class="ess-entry-actions"><a class="btn primary" href="../articles/">Browse articles</a><a class="btn secondary" href="../tools/">Browse calculators</a><a class="btn secondary" href="../vehicles/">Look up a car</a></div>
+      <p class="ess-entry-aside">Ready to try it on your own car? <a href="../build/">Go to Build</a>.</p></header>
     <div class="ess-learn-lead">{lead}
     <div><h2 id="engineering-foundations">Start with the fundamentals</h2>{links([
         ("../articles/traction-circle/", "Understanding the traction circle", "Why a single tire’s grip has to cover braking and turning."),
@@ -117,7 +118,52 @@ def learn(review_articles=()):
     ])}</div>
     <div class="ess-topic-row"><div><h3>Mass and measurement</h3><p>Use real scale numbers to judge a proposed change.</p></div>{links([
       ("../tools/scale-delta/", "Find a part’s weight and position", "Compare readings before and after the part comes off."),
-      ("../build/", "How ESS measures", "Establish a baseline and check the modeled change."),
+      ("how-ess-measures/", "How ESS measures", "Establish a baseline and check the modeled change."),
+    ])}</div>
+    </section>
+    <section class="ess-topic-list" aria-labelledby="learn-watch">
+    <h2 id="learn-watch">See it happen</h2>
+    <div class="ess-topic-row"><div><h3>Simulators</h3><p>Watch a car launch, brake and corner on the model, then change one thing.</p></div>{links([
+      ("../replay/?mode=single", "Watch one car", "Launch, braking, cornering and corner sequences."),
+      ("../improve/", "All simulators and experiments", "Every replay and engineering experiment in one place."),
+    ])}</div>
+    <div class="ess-topic-row"><div><h3>Vehicles</h3><p>Real specifications and sources behind every model.</p></div>{links([
+      ("../vehicles/", "Find a car", "Specifications and sources for 120 cars."),
+      ("../vehicles/compare/", "Why two cars differ", "Put two cars’ specifications side by side."),
+    ])}</div>
+    </section>
+</main>'''
+
+
+def build_landing():
+    """Build: one visitor intention across existing capabilities (owner 28 Nov, Learn / Build). No new tools."""
+    return f'''<main class="page ess-learning ess-build-landing">
+    <header class="ess-section-intro"><h1>Build</h1><p class="lede">Make your car better. Start with your car, try a change, test and compare it, then plan what to do first. Your car stays with you from step to step.</p>
+      <div class="ess-entry-actions"><a class="btn primary" href="../experience/?custom=1#build">Start with my car</a><a class="btn secondary" href="../vehicles/">Find a documented car</a><a class="btn secondary" href="../experience/?view=garage#garage">My Garage</a></div>
+      <p class="ess-entry-aside">Not sure why a result moved? <a href="../learn/">Learn the principles</a>.</p></header>
+    <section class="ess-topic-list" aria-labelledby="build-steps">
+    <h2 id="build-steps">From idea to decision</h2>
+    <div class="ess-topic-row"><div><h3>1 · Choose the car</h3><p>Your own measurements, or a documented car to start from.</p></div>{links([
+      ("../experience/?custom=1#build", "Enter my own car", "Weight, wheelbase, tires, power and gearing."),
+      ("../vehicles/", "Find a car", "Specifications and sources for 120 cars."),
+    ])}</div>
+    <div class="ess-topic-row"><div><h3>2 · Make a change</h3><p>Swap a part, change gearing or move suspension geometry.</p></div>{links([
+      ("../experience/#build", "Modify a car", "Engine, transmission, tires, weight and more."),
+      ("../suspension-v2/", "Suspension geometry", "Move a pivot and watch camber and roll center."),
+    ])}</div>
+    <div class="ess-topic-row"><div><h3>3 · Test it</h3><p>Watch it run, or read the numbers.</p></div>{links([
+      ("../replay/?mode=single", "Watch one car", "Launch, braking, cornering and corner sequences."),
+      ("../simulate/", "Numbers and charts", "Acceleration, gearing and grip results."),
+      ("../improve/", "All tests", "Every simulator and experiment."),
+    ])}</div>
+    <div class="ess-topic-row"><div><h3>4 · Compare</h3><p>Before and after one change, or two different cars.</p></div>{links([
+      ("../experience/#compare", "Compare results", "Two cars, or two setups of one car."),
+      ("../replay/?mode=change", "Watch before and after", "See one change side by side."),
+    ])}</div>
+    <div class="ess-topic-row"><div><h3>5 · Plan and measure</h3><p>Decide what to do first, then check the result on the car.</p></div>{links([
+      ("../plan/", "Plan a project", "Set a goal and decide what to change first."),
+      ("../tools/scale-delta/", "Measure a part on the scales", "Find a part’s weight and position from corner readings."),
+      ("../learn/how-ess-measures/", "How ESS measures", "Baselines, estimates and what counts as evidence."),
     ])}</div>
     </section>
 </main>'''

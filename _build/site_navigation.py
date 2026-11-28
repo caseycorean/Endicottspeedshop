@@ -10,36 +10,24 @@ TEST_TOPICS = (
     ("balance", "Weight and balance"),
 )
 
-# Owner 28 Nov: six expandable peers in visitor order; Build is a category of its own; no appended shortcuts.
-# "Test" is one car, "Compare" is two cars or two setups. Every child is an existing working route.
+# Owner 28 Nov (Learn / Build): two visitor intentions above one shared set of capabilities, plus My Garage.
+# Shared capabilities appear under both where they serve both. Every child is an existing working route.
 SECTIONS = (
-    ("Vehicles", "vehicles/", (
-        ("Find a car", "vehicles/"),
-        ("Compare specifications", "vehicles/compare/"),
-    )),
-    ("Build", "experience/#build", (
-        ("Modify a car", "experience/#build"),
-        ("Enter my own car", "experience/?custom=1#build"),
-        ("Plan a project", "plan/"),
-    )),
-    ("Test", "improve/", (
-        ("Watch one car", "replay/?mode=single"),
-        ("Numbers and charts", "simulate/"),
-        ("Suspension geometry", "suspension-v2/"),
-        ("Tires and grip", "grip/"),
-        ("All tests", "improve/"),
-    )),
-    ("Compare", "experience/#compare", (
-        ("Two cars: numbers", "experience/#compare"),
-        ("Two cars: watch them run", "replay/?mode=two"),
-        ("Before and after one change", "replay/?mode=change"),
-        ("Specifications side by side", "vehicles/compare/"),
-    )),
-    ("Learn & Explore", "learn/", (
+    ("Learn", "learn/", (
         ("Explore all topics", "learn/"),
         ("Articles", "articles/"),
         ("Calculators", "tools/"),
-        ("How ESS measures", "build/"),
+        ("Simulators and experiments", "improve/"),
+        ("Vehicle specifications", "vehicles/"),
+        ("How ESS measures", "learn/how-ess-measures/"),
+    )),
+    ("Build", "build/", (
+        ("Start a build", "build/"),
+        ("Find a car", "vehicles/"),
+        ("Modify a car", "experience/#build"),
+        ("Test a change", "improve/"),
+        ("Compare", "experience/#compare"),
+        ("Plan a project", "plan/"),
     )),
     ("My Garage", "experience/?view=garage#garage", ()),
 )
@@ -51,8 +39,7 @@ SECONDARY = (
 )
 
 # One established icon per Menu category (owner 28 Nov: consistent Lucide icons across phone and desktop).
-SECTION_ICONS = {"Vehicles": "car", "Build": "wrench", "Test": "gauge", "Compare": "arrow-left-right",
-                 "Learn & Explore": "book-open", "My Garage": "warehouse"}
+SECTION_ICONS = {"Learn": "book-open", "Build": "wrench", "My Garage": "warehouse"}
 
 def url(rel, path):
     return escape(rel + path or "./", quote=True)
@@ -63,7 +50,7 @@ def primary_link(rel, label, path, active, css=""):
 
 def directory(rel, active):
     groups = []
-    for label, path, children in (SECTIONS[-1], *SECTIONS[:-1]):
+    for label, path, children in SECTIONS:
         current = ' aria-current="true"' if label == active else ''
         link = (f'<a class="ess-directory-section" data-ess-section="{escape(label)}" href="{url(rel, path)}"{current}>'
                 f'<span class="ess-directory-label">{icon(SECTION_ICONS[label])}{escape(label)}</span></a>')
@@ -74,10 +61,10 @@ def directory(rel, active):
         links = ''.join(f'<li><a href="{url(rel, to)}">{escape(name)}</a></li>' for name, to in children)
         groups.append(f'''<li class="ess-directory-group">
           <button type="button" class="ess-directory-expand" data-ess-section="{escape(label)}"
-                  aria-expanded="false" aria-controls="{key}" data-directory-expand>
+                  aria-expanded="true" aria-controls="{key}" data-directory-expand>
             <span class="ess-directory-label">{icon(SECTION_ICONS[label])}{escape(label)}</span>{icon("chevron-down", "ess-chevron")}
           </button>
-          <ul class="ess-directory-subnav" id="{key}" hidden>{links}</ul>
+          <ul class="ess-directory-subnav" id="{key}">{links}</ul>
         </li>''')
     extra = ''.join(f'<li><a href="{url(rel, path)}">{escape(label)}</a></li>' for label, path in SECONDARY)
     return f'''<dialog class="ess-directory" id="ess-site-directory" aria-labelledby="ess-directory-title">

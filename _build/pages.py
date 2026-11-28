@@ -47,7 +47,7 @@ GOALS = [
  ("Springs and ride", "Turn a spring rate into what the wheel feels, and find the spring for the ride you want.",
   [("Spring Rate &amp; Ride Frequency", "tools/spring-rate/")]),
  ("Know what your parts weigh", "Measured second-gen F-body part weights, and how to weigh parts on your own car.",
-  [("How ESS measures parts", "build/"), ("Part Weight from Corner Scales", "tools/scale-delta/")]),
+  [("How ESS measures parts", "learn/how-ess-measures/"), ("Part Weight from Corner Scales", "tools/scale-delta/")]),
 ]
 def GOALS_HTML(rel):
     return "".join(f'<article class="card goal"><h3>{g}</h3><p>{d}</p><ul class="links">' +
@@ -71,12 +71,12 @@ def article(page, path, title, kicker, desc, meta, body):
          active="Articles")
 
 from home import homepage, grip_entrance
-from capability_landing import improve, learn
+from capability_landing import improve, learn, build_landing
 
 def build(page):
-    page("index.html", "Endicott Speed Shop | Measure. Test. Improve.",
-         "Choose your car, compare builds and use engineering tools to test changes in weight, grip, gearing and suspension.",
-         homepage(), extra_head='<script type="module" src="experience/home-rotation.mjs"></script><script type="module" src="experience/home-continue.mjs"></script>')
+    page("index.html", "Endicott Speed Shop | Learn. Build.",
+         "Learn what makes a car perform, then build yours: real specifications, engineering experiments and tools to test changes in weight, grip, gearing and suspension.",
+         homepage())
     page("grip/index.html", "Tire Load Experiment | Endicott Speed Shop",
          "See how braking and cornering move load between your tires with an interactive experiment.",
          grip_entrance(), extra_head='<script type="module" src="../assets/grip-lab.js"></script>')
@@ -97,7 +97,7 @@ def build(page):
     page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",
          f'<main class="page"><div class="kicker">Articles</div><h1>Engineering, explained with real numbers.</h1><p class="lede">Foundations that explain how vehicles behave, with experiments that put the ideas to work.</p><div class="grid">{cards(ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else []), "../")}</div></main>', active="Articles")
 
-    page("build/index.html", "How ESS measures | Endicott Speed Shop",
+    page("learn/how-ess-measures/index.html", "How ESS measures | Endicott Speed Shop",
          "How Endicott Speed Shop establishes a measurable baseline, models changes and checks the results.",
          """<main class="page narrow article"><div class="kicker">How ESS measures</div>
 <h1>Build a case for the change.</h1>
@@ -105,8 +105,11 @@ def build(page):
 <h2>Start with the car and its job</h2><p>A daily-driver hatchback, a tow-capable pickup and a track car have different goals. Establish a baseline for the one you have. Record the exact configuration, the equipment, and the conditions that matter.</p>
 <h2>Model one change</h2><p>Use a shared model to see what changing gearing, tires, weight or suspension might do. Distinguish factory specifications, independent tests and your own measurements from estimates.</p>
 <h2>Repeat the measurement</h2><p>Check the prediction under comparable conditions. Capture the setup and what changed, including results that challenge the model.</p>
-<p><a href="../vehicles/">Find a documented baseline</a> · <a href="../experiments/">Explore the experiments</a> · <a href="../plan/">Plan a build</a></p>
+<p><a href="../../vehicles/">Find a documented baseline</a> · <a href="../../experiments/">Explore the experiments</a> · <a href="../../build/">Start a build</a> · <a href="../../plan/">Plan a build</a></p>
 </main>""", active="Research")
+    page("build/index.html", "Build | Endicott Speed Shop",
+         "Start with your car, try a change, test and compare it, then plan what to do first.",
+         build_landing(), active="Build", journey=False)
 
     page("about/index.html", "About | Endicott Speed Shop", "Supercar X grew into Endicott Speed Shop, an independent automotive engineering reference and workshop.",
          """<main class="page narrow article"><div class="kicker">About ESS</div><h1>Explore the car you have.</h1>
@@ -116,14 +119,14 @@ def build(page):
 <section class="section" aria-labelledby="follow">
 <h2 id="follow">Follow the work</h2>
 <p>Read the engineering articles and see how we measure and test changes.</p>
-<p><a href="../articles/">Articles</a> · <a href="../build/">How ESS measures</a></p>
+<p><a href="../articles/">Articles</a> · <a href="../learn/how-ess-measures/">How ESS measures</a></p>
 </section></main>""", active="About")
 
     for route in ("measured-firebird-weights", "ls-swap-real-cost"):
         page(f"articles/{route}/index.html", "Engineering research | Endicott Speed Shop",
              "Explore the ESS approach to measuring parts and planning a build.",
              '<main class="page narrow article"><h1>Engineering research</h1><p>This article is awaiting editorial review.</p>'
-             '<p><a href="../../build/">How ESS measures</a> · <a href="../../articles/">Articles</a></p></main>',
+             '<p><a href="../../learn/how-ess-measures/">How ESS measures</a> · <a href="../../articles/">Articles</a></p></main>',
              indexable=False, journey=False)
 
     # PLAN YOUR BUILD (owner desktop review, 24 Nov 2026): first version of the Build Planning Guide.
@@ -140,7 +143,7 @@ def build(page):
 <ul class="links">{"".join(f'<li>{g}: ' + ' · '.join(f'<a href="../{h}">{n}</a>' for n, h in links) + '</li>' for g, d, links in GOALS)}</ul>
 <h2>2 · Record your baseline</h2>
 <p>Write down what you have now: total weight and corner weights if you can get the car on scales, wheelbase and track, tires, and the current suspension. Every later decision is measured against this.</p>
-<p><a href="../tools/cg-builder/">Balance &amp; CG Builder</a> · <a href="../tools/scale-delta/">Part Weight from Corner Scales</a> · <a href="../build/">Research method</a></p>
+<p><a href="../tools/cg-builder/">Balance &amp; CG Builder</a> · <a href="../tools/scale-delta/">Part Weight from Corner Scales</a> · <a href="../learn/how-ess-measures/">Research method</a></p>
 <h2>3 · Set your constraints</h2>
 <p>Budget, time, tools, the fabrication you can actually do, and what has to stay (comfort, registration, originality). Constraints aren't limits on a good build — they are design inputs that narrow the options to the ones that fit.</p>
 <h2>4 · Understand what drives the result</h2>
@@ -162,7 +165,7 @@ def build(page):
 <p><a href="../tools/">All calculators</a></p>
 <h2>7 · Build in stages, and measure each one</h2>
 <p>Make the reversible decisions first. After each stage, weigh, test and compare against your baseline — that is how you find out whether a change did what you expected, and it's how the ESS cars are developed too.</p>
-<p><a href="../build/">How ESS measures and tests</a> · <a href="../contact/">Questions or suggestions for this guide</a></p>
+<p><a href="../learn/how-ess-measures/">How ESS measures and tests</a> · <a href="../contact/">Questions or suggestions for this guide</a></p>
 </section></main>""", active="Plan", journey=False,
          extra_head='<link rel="stylesheet" href="../experience/plan/plan.css"><link rel="stylesheet" href="../experience/catalog.css">'
                     '<script type="module" src="../experience/plan/plan-app.mjs"></script>')

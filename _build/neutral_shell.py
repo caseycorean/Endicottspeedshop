@@ -4,14 +4,16 @@ from icons import icon
 from pathlib import Path
 import re
 
-ACTIVE = {"Explore": "Vehicles", "Compare vehicles": "Compare", "Vehicle Lab": "Build", "Improve": "Test", "Plan": "Build",
-          "Learn": "Learn & Explore", "Tools": "Learn & Explore", "Articles": "Learn & Explore", "Research": "Learn & Explore"}
-STANDALONE = {"experience/index.html": "Build", "replay/index.html": "Test",
-              "simulate/index.html": "Test", "suspension-v2/index.html": "Test",
-              "weight-distribution-calculator/index.html": "Learn & Explore"}
+# Learn / Build: each page belongs to the intention it most often serves; shared pages stay reachable from both menus.
+ACTIVE = {"Vehicles": "Learn", "Compare": "Learn", "Explore": "Learn", "Compare vehicles": "Learn", "Vehicle Lab": "Build", "Improve": "Build", "Test": "Build",
+          "Plan": "Build", "Learn": "Learn", "Tools": "Learn", "Articles": "Learn", "Research": "Learn"}
+STANDALONE = {"experience/index.html": "Build", "replay/index.html": "Build",
+              "simulate/index.html": "Build", "suspension-v2/index.html": "Build",
+              "weight-distribution-calculator/index.html": "Learn"}
 
 def header(rel, active=""):
-    links = ''.join(primary_link(rel, label, path, active) for label, path, _ in SECTIONS)
+    active = ACTIVE.get(active, active)
+    links = primary_link(rel, "Home", "", active) + ''.join(primary_link(rel, label, path, active) for label, path, _ in SECTIONS)
     return f'''<!-- ess-shell:start -->
 <header class="site-header ess-global" data-ess-current="{active}">
   <div class="header-inner">
