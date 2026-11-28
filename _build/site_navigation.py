@@ -50,6 +50,10 @@ SECONDARY = (
     ("Follow the work", "about/#follow"),
 )
 
+# One established icon per Menu category (owner 28 Nov: consistent Lucide icons across phone and desktop).
+SECTION_ICONS = {"Vehicles": "car", "Build": "wrench", "Test": "gauge", "Compare": "arrow-left-right",
+                 "Learn & Explore": "book-open", "My Garage": "warehouse"}
+
 def url(rel, path):
     return escape(rel + path or "./", quote=True)
 
@@ -60,7 +64,9 @@ def primary_link(rel, label, path, active, css=""):
 def directory(rel, active):
     groups = []
     for label, path, children in (SECTIONS[-1], *SECTIONS[:-1]):
-        link = primary_link(rel, label, path, active, "ess-directory-section")
+        current = ' aria-current="true"' if label == active else ''
+        link = (f'<a class="ess-directory-section" data-ess-section="{escape(label)}" href="{url(rel, path)}"{current}>'
+                f'<span class="ess-directory-label">{icon(SECTION_ICONS[label])}{escape(label)}</span></a>')
         if not children:
             groups.append(f'<li class="ess-directory-group">{link}</li>')
             continue
@@ -69,7 +75,7 @@ def directory(rel, active):
         groups.append(f'''<li class="ess-directory-group">
           <button type="button" class="ess-directory-expand" data-ess-section="{escape(label)}"
                   aria-expanded="false" aria-controls="{key}" data-directory-expand>
-            <span>{escape(label)}</span>{icon("chevron-down", "ess-chevron")}
+            <span class="ess-directory-label">{icon(SECTION_ICONS[label])}{escape(label)}</span>{icon("chevron-down", "ess-chevron")}
           </button>
           <ul class="ess-directory-subnav" id="{key}" hidden>{links}</ul>
         </li>''')
@@ -78,11 +84,11 @@ def directory(rel, active):
       <div class="ess-directory-bar">
         <h2 id="ess-directory-title">Menu</h2>
         <button type="button" class="ess-directory-close" data-directory-close aria-label="Close menu" autofocus>
-          <span aria-hidden="true">×</span>
+          {icon("x")}
         </button>
       </div>
       <nav class="ess-directory-body" aria-label="Menu">
-        <a class="ess-directory-home" href="{url(rel, "")}">Home</a>
+        <a class="ess-directory-home" href="{url(rel, "")}"><span class="ess-directory-label">{icon("house")}Home</span></a>
         <ul class="ess-directory-groups">{''.join(groups)}</ul>
         <ul class="ess-directory-secondary" aria-label="More from ESS">{extra}</ul>
       </nav>

@@ -1,5 +1,6 @@
 """Shared navigation for generated pages and the established standalone tools."""
 from site_navigation import SECTIONS, directory, primary_link, url
+from icons import icon
 from pathlib import Path
 import re
 
@@ -20,7 +21,7 @@ def header(rel, active=""):
     <nav class="ess-primary-nav" aria-label="Main navigation">{links}</nav>
     <button class="ess-directory-open" type="button" data-directory-open aria-haspopup="dialog"
             aria-label="Menu" aria-expanded="false" aria-controls="ess-site-directory" hidden>
-      <span class="ess-menu-icon" aria-hidden="true"></span><span>Menu</span>
+      {icon("menu", "ess-menu-glyph")}
     </button>
   </div>
 </header>
