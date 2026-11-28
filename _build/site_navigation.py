@@ -1,5 +1,6 @@
 """Navigation only for capabilities that are available in this build."""
 from html import escape
+from icons import icon
 
 TEST_TOPICS = (
     ("replays", "Vehicle simulators"),
@@ -9,20 +10,37 @@ TEST_TOPICS = (
     ("balance", "Weight and balance"),
 )
 
+# Owner 28 Nov: six expandable peers in visitor order; Build is a category of its own; no appended shortcuts.
+# "Test" is one car, "Compare" is two cars or two setups. Every child is an existing working route.
 SECTIONS = (
-    ("Vehicles", "vehicles/", (("Explore vehicle specifications", "vehicles/"),)),
-    ("Compare", "vehicles/compare/", (
-        ("Compare factory specifications", "vehicles/compare/"),
-        ("Compare modeled performance", "experience/#compare"),
+    ("Vehicles", "vehicles/", (
+        ("Find a car", "vehicles/"),
+        ("Compare specifications", "vehicles/compare/"),
+    )),
+    ("Build", "experience/#build", (
+        ("Modify a car", "experience/#build"),
+        ("Enter my own car", "experience/?custom=1#build"),
+        ("Plan a project", "plan/"),
     )),
     ("Test", "improve/", (
-        ("Test one car", "replay/?mode=single"),
-        ("Explore all tests", "improve/"),
-        *((label, "improve/#" + key) for key, label in TEST_TOPICS if key != "grip"),
-        ("Engineering calculators", "tools/"),
+        ("Watch one car", "replay/?mode=single"),
+        ("Numbers and charts", "simulate/"),
+        ("Suspension geometry", "suspension-v2/"),
+        ("Tires and grip", "grip/"),
+        ("All tests", "improve/"),
     )),
-    ("Plan", "plan/", ()),
-    ("Learn", "learn/", (("Explore all engineering topics", "learn/"), ("Engineering articles", "articles/"), ("Calculators", "tools/"))),
+    ("Compare", "experience/#compare", (
+        ("Two cars: numbers", "experience/#compare"),
+        ("Two cars: watch them run", "replay/?mode=two"),
+        ("Before and after one change", "replay/?mode=change"),
+        ("Specifications side by side", "vehicles/compare/"),
+    )),
+    ("Learn & Explore", "learn/", (
+        ("Explore all topics", "learn/"),
+        ("Articles", "articles/"),
+        ("Calculators", "tools/"),
+        ("How ESS measures", "build/"),
+    )),
     ("My Garage", "experience/?view=garage#garage", ()),
 )
 
@@ -30,11 +48,6 @@ SECONDARY = (
     ("About", "about/"),
     ("Contact", "contact/"),
     ("Follow the work", "about/#follow"),
-)
-
-DIRECT = (
-    ("Build & modify", "experience/#build"),
-    ("Articles", "articles/"),
 )
 
 def url(rel, path):
@@ -56,23 +69,21 @@ def directory(rel, active):
         groups.append(f'''<li class="ess-directory-group">
           <button type="button" class="ess-directory-expand" data-ess-section="{escape(label)}"
                   aria-expanded="false" aria-controls="{key}" data-directory-expand>
-            <span>{escape(label)}</span><span class="ess-chevron" aria-hidden="true"></span>
+            <span>{escape(label)}</span>{icon("chevron-down", "ess-chevron")}
           </button>
           <ul class="ess-directory-subnav" id="{key}" hidden>{links}</ul>
         </li>''')
     extra = ''.join(f'<li><a href="{url(rel, path)}">{escape(label)}</a></li>' for label, path in SECONDARY)
-    shortcuts = ''.join(f'<a href="{url(rel, path)}">{escape(label)}</a>' for label, path in DIRECT)
     return f'''<dialog class="ess-directory" id="ess-site-directory" aria-labelledby="ess-directory-title">
       <div class="ess-directory-bar">
-        <h2 id="ess-directory-title">Site directory</h2>
+        <h2 id="ess-directory-title">Menu</h2>
         <button type="button" class="ess-directory-close" data-directory-close aria-label="Close menu" autofocus>
           <span aria-hidden="true">×</span>
         </button>
       </div>
-      <nav class="ess-directory-body" aria-label="Site directory">
+      <nav class="ess-directory-body" aria-label="Menu">
         <a class="ess-directory-home" href="{url(rel, "")}">Home</a>
         <ul class="ess-directory-groups">{''.join(groups)}</ul>
-        <div class="ess-directory-shortcuts" aria-label="Direct links">{shortcuts}</div>
         <ul class="ess-directory-secondary" aria-label="More from ESS">{extra}</ul>
       </nav>
     </dialog>'''

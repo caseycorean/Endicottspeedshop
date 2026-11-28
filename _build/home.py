@@ -2,11 +2,16 @@
 from html import escape
 from capability_landing import MATCHUP, MUSCLE_MATCHUP, feature
 
+from icons import icon
+
+# Owner 28 Nov: visitor intentions in the order people arrive with them; each is an existing route.
 INTENTS = (
-    ("Test a change", "See what it could do.", "improve/"),
-    ("Compare vehicles", "See two cars side by side.", "vehicles/compare/"),
-    ("Plan my build", "Set a goal and decide what to change.", "plan/"),
-    ("Learn the engineering", "Find out why it works.", "learn/"),
+    ("Look up a car", "Specifications and sources for 120 cars.", "vehicles/", "car"),
+    ("Modify a car", "Swap a part and see what changes.", "experience/#build", "wrench"),
+    ("Test it", "Watch it run, or see the numbers.", "improve/", "gauge"),
+    ("Compare", "Two cars, or before and after a change.", "experience/#compare", "arrow-left-right"),
+    ("Plan a project", "Set a goal and decide what to change first.", "plan/", "clipboard-list"),
+    ("Learn why", "Articles, calculators and how ESS measures.", "learn/", "book-open"),
 )
 FEATURED = (
     ("Two Camaros, two generations", "Watch a 1991 Z28 and a 2002 SS launch on the modeled strip.", "replay/?car=camaro#accelerate", "accelerate", "Acceleration replay"),
@@ -34,16 +39,17 @@ def showcase(identifier, title, items, rel, size=1):
             f'<div class="ess-showcase-items">{panels}</div></section>')
 
 def homepage(rel=""):
-    choices = ''.join(f'<a href="{rel+path}" class="ess-intent"><strong>{escape(label)}</strong><span>{escape(detail)}</span></a>'
-                      for label, detail, path in INTENTS)
+    choices = ''.join(f'<a href="{rel+path}" class="ess-intent">{icon(art)}<strong>{escape(label)}</strong><span>{escape(detail)}</span></a>'
+                      for label, detail, path, art in INTENTS)
     return f"""<main class="page ess-home" id="main">
 <section class="ess-home-front" aria-label="Start with what you want to do">
   <div class="ess-home-intro">
     <p class="ess-overline">Measure. Test. Improve.</p>
     <h1 id="home-title">Your car.<br> Your experiment.</h1>
     <p class="ess-home-lede">Real vehicle specs and engineering tools for the car you have or the build you’re considering.</p>
+    <p class="ess-home-continue" data-home-continue hidden></p>
     <div class="ess-intents">{choices}</div>
-    <a href="{rel}experience/?view=garage#garage" class="ess-intent ess-home-garage"><strong>My Garage</strong><span>Return to your vehicle, plans and saved tests.</span></a>
+    <a href="{rel}experience/?view=garage#garage" class="ess-intent ess-home-garage">{icon("warehouse")}<strong>My Garage</strong><span>Return to your vehicle, plans and saved tests.</span></a>
   </div>
   {showcase('ess-featured','Featured experience',FEATURED,rel)}
 </section>

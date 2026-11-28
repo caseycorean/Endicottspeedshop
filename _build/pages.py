@@ -76,7 +76,7 @@ from capability_landing import improve, learn
 def build(page):
     page("index.html", "Endicott Speed Shop | Measure. Test. Improve.",
          "Choose your car, compare builds and use engineering tools to test changes in weight, grip, gearing and suspension.",
-         homepage(), extra_head='<script type="module" src="experience/home-rotation.mjs"></script>')
+         homepage(), extra_head='<script type="module" src="experience/home-rotation.mjs"></script><script type="module" src="experience/home-continue.mjs"></script>')
     page("grip/index.html", "Tire Load Experiment | Endicott Speed Shop",
          "See how braking and cornering move load between your tires with an interactive experiment.",
          grip_entrance(), extra_head='<script type="module" src="../assets/grip-lab.js"></script>')
@@ -97,9 +97,9 @@ def build(page):
     page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",
          f'<main class="page"><div class="kicker">Articles</div><h1>Engineering, explained with real numbers.</h1><p class="lede">Foundations that explain how vehicles behave, with experiments that put the ideas to work.</p><div class="grid">{cards(ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else []), "../")}</div></main>', active="Articles")
 
-    page("build/index.html", "Engineering research | Endicott Speed Shop",
+    page("build/index.html", "How ESS measures | Endicott Speed Shop",
          "How Endicott Speed Shop establishes a measurable baseline, models changes and checks the results.",
-         """<main class="page narrow article"><div class="kicker">Engineering research</div>
+         """<main class="page narrow article"><div class="kicker">How ESS measures</div>
 <h1>Build a case for the change.</h1>
 <p class="lede">Endicott Speed Shop grew out of Supercar X and a simple question. How much can we learn about the potential of the car we already have?</p>
 <h2>Start with the car and its job</h2><p>A daily-driver hatchback, a tow-capable pickup and a track car have different goals. Establish a baseline for the one you have. Record the exact configuration, the equipment, and the conditions that matter.</p>
@@ -116,14 +116,14 @@ def build(page):
 <section class="section" aria-labelledby="follow">
 <h2 id="follow">Follow the work</h2>
 <p>Read the engineering articles and see how we measure and test changes.</p>
-<p><a href="../articles/">Engineering articles</a> · <a href="../build/">How ESS measures and tests</a></p>
+<p><a href="../articles/">Articles</a> · <a href="../build/">How ESS measures</a></p>
 </section></main>""", active="About")
 
     for route in ("measured-firebird-weights", "ls-swap-real-cost"):
         page(f"articles/{route}/index.html", "Engineering research | Endicott Speed Shop",
              "Explore the ESS approach to measuring parts and planning a build.",
              '<main class="page narrow article"><h1>Engineering research</h1><p>This article is awaiting editorial review.</p>'
-             '<p><a href="../../build/">See the research method</a> · <a href="../../articles/">Engineering articles</a></p></main>',
+             '<p><a href="../../build/">How ESS measures</a> · <a href="../../articles/">Articles</a></p></main>',
              indexable=False, journey=False)
 
     # PLAN YOUR BUILD (owner desktop review, 24 Nov 2026): first version of the Build Planning Guide.

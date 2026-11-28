@@ -3,11 +3,11 @@ from site_navigation import SECTIONS, directory, primary_link, url
 from pathlib import Path
 import re
 
-ACTIVE = {"Explore": "Vehicles", "Compare vehicles": "Compare", "Vehicle Lab": "Test", "Improve": "Test",
-          "Tools": "Learn", "Articles": "Learn", "Research": "Learn"}
-STANDALONE = {"experience/index.html": "Test", "replay/index.html": "Test",
+ACTIVE = {"Explore": "Vehicles", "Compare vehicles": "Compare", "Vehicle Lab": "Build", "Improve": "Test", "Plan": "Build",
+          "Learn": "Learn & Explore", "Tools": "Learn & Explore", "Articles": "Learn & Explore", "Research": "Learn & Explore"}
+STANDALONE = {"experience/index.html": "Build", "replay/index.html": "Test",
               "simulate/index.html": "Test", "suspension-v2/index.html": "Test",
-              "weight-distribution-calculator/index.html": "Learn"}
+              "weight-distribution-calculator/index.html": "Learn & Explore"}
 
 def header(rel, active=""):
     links = ''.join(primary_link(rel, label, path, active) for label, path, _ in SECTIONS)

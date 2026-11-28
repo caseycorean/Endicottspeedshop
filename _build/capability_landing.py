@@ -1,6 +1,6 @@
 """Public visitor entrances backed by currently functioning ESS routes."""
 from html import escape
-from spotlight import DESIGNS
+from icons import icon
 from site_navigation import test_section_links
 
 MATCHUP = "vehicles/compare/?a=1990-mazda-mx-5-miata-1-6-base-manual-m5-us&b=2023-honda-civic-type-r-six-speed-manual-m6-us"
@@ -16,17 +16,23 @@ REPLAYS = (
     ("sequence", "Link a series of corners", "Follow a prescribed line through a hairpin, sweeper or S-curve.", "car=miata"),
 )
 
+# Owner 28 Nov: real replay captures stay; the hand-drawn card illustrations are replaced by the shared icon set.
+ART_ICONS = {"miata-type-r": "arrow-left-right", "compare": "arrow-left-right", "plan": "clipboard-list", "traction": "disc",
+             "suspension": "move-vertical", "gearing": "settings", "balance": "weight"}
+
+def is_capture(key):
+    return any(key == replay[0] for replay in REPLAYS)
+
 def drawing(key, rel="", lazy=True):
-    if any(key == replay[0] for replay in REPLAYS):
+    if is_capture(key):
         loading = ' loading="lazy"' if lazy else ''
         return f'<img src="{rel}assets/capabilities/{key}.webp" alt="" width="720" height="318"{loading}>'
-    return (f'<svg viewBox="0 0 312 156" aria-hidden="true" fill="none" stroke="currentColor" '
-            f'stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{DESIGNS[key]}</svg>')
+    return icon(ART_ICONS[key])
 
 def feature(title, description, path, art, rel="", label="", lazy=True):
     caption = f'<span class="ess-feature-label">{escape(label)}</span>' if label else ''
     return (f'<a class="ess-feature-card" href="{escape(rel+path, quote=True)}">'
-            f'<span class="ess-feature-art">{drawing(art, rel, lazy)}</span><span class="ess-feature-copy">{caption}'
+            f'<span class="ess-feature-art{"" if is_capture(art) else " ess-icon-art"}">{drawing(art, rel, lazy)}</span><span class="ess-feature-copy">{caption}'
             f'<strong>{escape(title)}</strong><span>{escape(description)}</span></span></a>')
 
 def links(items):
@@ -37,7 +43,7 @@ def split_section(key, title, intro, art, items):
     primary_path, primary_title, _ = items[0]
     return (f'<section class="ess-capability-band" id="{key}">'
             f'<a class="ess-band-card" href="{escape(primary_path, quote=True)}" aria-label="{escape(primary_title, quote=True)}">'
-            f'<span class="ess-band-art">{drawing(art, "../")}</span>'
+            f'<span class="ess-band-art ess-icon-art">{drawing(art, "../")}</span>'
             f'<div class="ess-band-copy"><h2>{title}</h2><span>{intro}</span>'
             f'<strong>{escape(primary_title)} <span aria-hidden="true">→</span></strong></div></a>'
             f'{links(items[1:])}</section>')

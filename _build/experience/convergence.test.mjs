@@ -48,7 +48,7 @@ test('every vehicle page keeps the guided facts and uses shared Neutral Performa
     if (!html.includes('id="ess-spec-data"')) continue; // library index and compare page
     assert.match(html, /class="page sg-page"/, s);
     assert.match(html, /logo-horizontal-tight\.png/, s);
-    assert.match(html, /<nav class="ess-primary-nav" aria-label="Main navigation">.*?>Vehicles<.*?>Test<.*?>Plan<.*?>Learn<.*?>My Garage<\/a><\/nav>/s, `${s}: shared sections`);
+    assert.match(html, /<nav class="ess-primary-nav" aria-label="Main navigation">.*?>Vehicles<.*?>Build<.*?>Test<.*?>Compare<.*?>Learn &amp; Explore<.*?>My Garage<\/a><\/nav>/s, `${s}: shared sections`);
     assert.match(html, /class="ess-directory-section" data-ess-section="My Garage"[^>]*>My Garage<\/a>/);
     assert.doesNotMatch(html, /class="ess-garage-link"/);
     assert.match(html, /<script src="\.\.\/\.\.\/assets\/site\.js">/);
@@ -66,9 +66,9 @@ test('generated pages and the Lab carry the shared skin and approved entrances',
     assert.match(html, /data-directory-close aria-label="Close menu"/, p);
   }
   const home = readFileSync(new URL('index.html', root), 'utf8');
-  assert.equal((home.match(/class="ess-intent"/g) ?? []).length, 4);
+  assert.equal((home.match(/class="ess-intent"/g) ?? []).length, 6);   // owner 28 Nov: six visitor intentions
   assert.equal((home.match(/data-showcase=/g) ?? []).length, 2);
-  assert.match(home, />Test a change<.*>Compare vehicles<.*>Plan my build<.*>Learn the engineering</s);
+  assert.match(home, />Look up a car<.*>Modify a car<.*>Test it<.*>Compare<.*>Plan a project<.*>Learn why</s);
   assert.doesNotMatch(home, /home-index-search/);
   const improve = readFileSync(new URL("improve/index.html", root), "utf8");
   assert.match(improve, /<h1>Test<\/h1>/);
