@@ -25,12 +25,17 @@ t.addEventListener('click',o);c.addEventListener('click',x);document.addEventLis
   syncSection();
   new MutationObserver(syncSection).observe(document.body, {attributes: true, attributeFilter: ['data-lab-view']});
 
-  // Learn / Build: the Menu opens with both intentions expanded; each collapses on its own.
+  // Learn / Build: on Home and My Garage the Menu opens with both intentions expanded; inside Learn or Build it opens
+  // that section and keeps the other one tap away, so My Garage stays on the first phone screen. Each collapses on its own.
   function setOpen(button, open) {
     button.setAttribute('aria-expanded', String(open));
     document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
   }
-  function expand() { for (const button of groups) setOpen(button, true); }
+  function expand() {
+    const current = header.querySelector('.ess-primary-nav [aria-current]')?.dataset.essSection;
+    const inside = groups.some(button => button.dataset.essSection === current);
+    for (const button of groups) setOpen(button, !inside || button.dataset.essSection === current);
+  }
   header.dataset.directoryReady = '';
   trigger.hidden = false;
   trigger.addEventListener('click', () => {

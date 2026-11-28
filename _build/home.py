@@ -41,8 +41,7 @@ def showcase(identifier, title, items, rel, size=1):
 # Owner 28 Nov (Learn / Build): a deliberately simple entrance that need not change when capabilities are added.
 PATHS = (
     ("Learn", "learn/", "book-open",
-     "Find out what makes a car fast, stable and predictable. Plain-language articles, real vehicle specifications, "
-     "calculators and experiments you can run."),
+     "Find out what makes a car fast and predictable. Articles, real specifications and experiments you can run."),
     ("Build", "build/", "wrench",
      "Make your car better. Start with your car, try a change, test and compare it, then plan what to do first."),
 )
