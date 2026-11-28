@@ -22,6 +22,8 @@ STANDALONE_ARTICLES = [
   "See how one-foot rollout changes a 0–60 time on the same modeled run."),
  ("articles/load-transfer-braking/", "Where the Weight Goes When You Brake", "Engineering foundations",
   "How much load moves onto the front tires in a hard stop, and the three numbers that decide it."),
+ ("articles/cobra-daytona-coupe/", "The Cobra Daytona Coupe: Finding Speed in the Air", "Feature · Engineering history",
+  "How Peter Brock's Kamm-tail coupe found the top speed the Cobra roadster lacked, and why drag mattered more than power."),
 ]
 ARTICLES += STANDALONE_ARTICLES
 REVIEW_ARTICLES = []  # drafts awaiting editorial review (preview builds only)
@@ -107,7 +109,7 @@ def build(page):
 
     # ARTICLES HUB
     page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",
-         hub("Articles", "Engineering, explained with real numbers, each with an experiment you can try.",
+         hub("Articles", "Engineering explained with real numbers, and the cars and people behind it — each with something to try.",
              [(f"../{path}", title, desc) for path, title, _, desc in ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else [])]
              + [("../learn/how-ess-measures/", "How ESS measures", "Baselines, estimates and what counts as evidence.")],
              ("Ready to try it on your car?", "../build/", "Build")), active="Articles", journey=False)
@@ -201,9 +203,9 @@ def build(page):
          open(os.path.join(HERE, "content", "privacy.html")).read())
 
     # ARTICLES
-    for p, title, _, desc in STANDALONE_ARTICLES + REVIEW_ARTICLES:
+    for p, title, kicker, desc in STANDALONE_ARTICLES + REVIEW_ARTICLES:
         output = Path(HERE).parent / p / "index.html"
-        review = (p, title, _, desc) in REVIEW_ARTICLES
+        review = (p, title, kicker, desc) in REVIEW_ARTICLES
         if review and not EDITORIAL_PREVIEW:
             output.unlink(missing_ok=True)
             continue
@@ -212,7 +214,7 @@ def build(page):
         page(p + "index.html", f"{title} | Endicott Speed Shop", desc,
              f'<main class="page narrow article ig-article"><nav class="ess-crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / '
              f'<a href="../">Articles</a> / <span aria-current="page">{title}</span></nav>'
-             f'<div class="kicker">Engineering foundations{" · Editorial review" if review else ""}</div><h1>{title}</h1>{body}</main>',
+             f'<div class="kicker">{"Engineering foundations · Editorial review" if review else kicker}</div><h1>{title}</h1>{body}</main>',
              active="Articles", journey=False, indexable=not review,
              extra_head='<script type="module" src="../../experience/editorial-examples.mjs"></script>')
 

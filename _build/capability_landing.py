@@ -115,7 +115,7 @@ def learn(review_articles=()):
       ("../tools/", "calculator", "Calculate", "Weight, load transfer, springs and part weights."),
     ])}
     <section class="ess-landing-section" aria-labelledby="learn-read">
-      <h2 id="learn-read">Read the fundamentals</h2>
+      <h2 id="learn-read">Articles and features</h2>
       {links([
         ("../articles/traction-circle/#try-it", "Understanding the traction circle", "Interactive: move the brake input and watch the grip that is left for turning."),
         ("../articles/weight-distribution-50-50/", "What 50/50 really means", "Why where the weight sits matters as much as the split."),
