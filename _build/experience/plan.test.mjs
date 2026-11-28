@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanProject, cleanStore, newObjective, setStep, nextStep, completed, summary, stage, encodePlan, decodePlan, upsert, remove, LIMITS, loadStore, saveStore, PLAN_KEY, projectsForVehicle, planHref } from '../../experience/plan/plan-store.mjs';
 import { OBJECTIVES, OBJECTIVE_KEYS, STEPS, relationsFor } from '../../experience/plan/objectives.mjs';
-import { baseline, crossEffects, resolveChange, replayHref } from '../../experience/plan/effects.mjs';
+import { baseline, crossEffects, resolveChange, replayHref, missingPlanInputs } from '../../experience/plan/effects.mjs';
 import { newSetup } from '../../experience/models.mjs';
 import { decodeState } from '../../experience/replay/share-state.mjs';
 
@@ -174,4 +174,13 @@ test('progress is accomplishments, not ticked steps; Garage summary unchanged', 
   assert.deepEqual(Object.keys(summary(done)), ['objectives', 'decisions', 'measured', 'blockers', 'activities']);
   for (const k of Object.keys(LOOP_METRIC)) assert.ok(OBJECTIVES[k].experiment, k);
   for (const k of OBJECTIVE_KEYS) assert.ok(OBJECTIVES[k].checklist?.length >= 3, k);
+});
+
+test('Plan names the exact missing inputs, the same fields Replay names (owner finding 27 Nov)', () => {
+  const amx = { id: 'amc-amx-1st-gen--1969-amx-390-m4-coupe' };
+  assert.deepEqual(missingPlanInputs(amx), ['weight', 'wheelbase', 'gears', 'finalDrive', 'frontTrack', 'rearTrack']);
+  assert.deepEqual(missingPlanInputs({ id: 'pontiac-firebird-2nd-gen--1977-trans-am-w72-400-m4-coupe' }), []);
+  // Inputs supplied in a saved setup clear the list.
+  const setup = { ...newSetup(amx.id), base: { weight: 3205, wheelbase: 97, frontTrack: 59.7, rearTrack: 57, gears: [2.23, 1.77, 1.35, 1], finalDrive: 3.54 } };
+  assert.deepEqual(missingPlanInputs({ ...amx, setup, mode: 'before' }), []);
 });

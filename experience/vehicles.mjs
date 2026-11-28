@@ -159,11 +159,22 @@ const full = Object.fromEntries(Object.entries(catalog)
 // Supercar X archive configurations whose identity is resolved (engine/data/publication.mjs) join the same registry,
 // so a specification page, shared link or Garage entry can carry an 'sx-…' id into every tool. Values come from the
 // shared resolver with archive / manufacturer / estimate provenance; nothing is re-entered here.
-const archiveMake = name => name.replace(/^\d{4}\s+/, '').split(' ')[0];
+// Make and model for the picker. Archive titles join tuner and maker ("Ford/SVT", "Kleemann/Mercedes-Benz") or use a
+// two-word make ("Aston Martin"); the first word alone showed "Aston", "Corvette" and "Kleemann/Mercedes-Benz" as makes
+// and "Martin" as a model (Claude, 28 Nov). Tuner names stay in the vehicle name; only the filter fields change.
+const archiveMakes = [['Aston Martin '], ['Ford/SVT ', 'Ford'], ['Ford/FRS ', 'Ford'], ['Kleemann/Mercedes-Benz ', 'Mercedes-Benz'],
+  ['Dinan ', 'BMW'], ['Corvette ', 'Chevrolet', 'Corvette']];
+const archiveMake = name => {
+  const title = name.replace(/^\d{4}\s+/, '');
+  const [prefix, make, model] = archiveMakes.find(([p]) => title.startsWith(p)) ?? [];
+  if (!prefix) return {make: title.split(' ')[0]};
+  const rest = title.slice(prefix.length);
+  return {make: make ?? prefix.trim(), model: model ?? rest.replace(/^\S*\//, '').split(' ')[0].replace(/^S2-/, '')};
+};
 for (const x of publishableArchive) {
   const rec = x.record;
   full[x.id] = provisionVehicle({name: rec.name, body: rec.archive.sub, layout: rec.layout, category: rec.category,
-    make: archiveMake(rec.name), generation: 'Supercar X archive', year: rec.year, fields: {},
+    ...archiveMake(rec.name), generation: 'Supercar X archive', year: rec.year, fields: {},
     history: [[rec.archive.title, rec.archive.capture, 'archive']]}, x.id);
   full[x.id].archive = {tier: x.tier, competition: rec.archive.competition, modified: rec.archive.modified, capture: rec.archive.capture};
 }

@@ -1,7 +1,7 @@
 // ESS Plan — model-backed "what do I already know" and "how does this affect my other objectives".
 // Runs the shared, validated maneuver engines through the replay lane runner (same numbers as /replay/), never a
 // separate Plan model. Accelerate ¼ mile, brake 60–0, steady corner on a 200-ft skidpad (100 ft radius).
-import { runLane, EXPERIMENTS, NO_CHANGE, quickChanges, laneVehicle, changeLabel } from '../replay/runs.mjs';
+import { runLane, EXPERIMENTS, NO_CHANGE, quickChanges, laneVehicle, changeLabel, readiness } from '../replay/runs.mjs';
 import { encodeState } from '../replay/share-state.mjs';
 import { tireGrip } from '../../engine/acceleration.mjs';
 
@@ -50,6 +50,13 @@ export function baseline(vehicle) {
   if (!lane) return null;
   const v = laneVehicle(lane);
   return { v, runs: Object.fromEntries(METRIC_KEYS.map(k => [k, run(k, lane)])) };
+}
+
+/** Inputs the three Plan tests still need on this setup, in field order: the same readiness rule as the Replay lanes,
+ *  so Plan and Replay name the same fields (owner finding 27 Nov: say exactly which inputs, not a generic list). */
+export function missingPlanInputs(vehicle) {
+  const v = laneVehicle(laneFor(vehicle));
+  return v ? [...new Set(METRIC_KEYS.flatMap(k => readiness(k, v)))] : [];
 }
 
 /** One change run through all three metrics, with signed deltas and whether each is an improvement. */

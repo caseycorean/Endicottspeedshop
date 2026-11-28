@@ -138,7 +138,7 @@ function applyLocation() {
       openedShare = true;
       track('share_open', {capability: route.view === 'compare' ? raceCapability(state.event) : route.view});
     }
-    sharedLinkNotice = replayInput ? 'Update the vehicle inputs below, then return to the same Replay.' : query.get('via') === 'reference' ? 'Factory reference loaded. Add a measurement or try a change.' : route.view === 'suspension' ? 'Shared suspension experiment: same car, springs and geometry, shown in your units. Move one thing to see what it does.' : perfViews.includes(route.view) ? 'Shared experiment: same car, gearing, tire and surface. Change one thing to see what it does.'
+    sharedLinkNotice = replayInput ? 'Update the vehicle inputs below, then return to the same Replay.' : query.get('via') === 'plan' ? 'Add the missing inputs under Original specifications and choose Update original. Then Save to My Garage and choose Plan a build with this setup.' : query.get('via') === 'reference' ? 'Factory reference loaded. Add a measurement or try a change.' : route.view === 'suspension' ? 'Shared suspension experiment: same car, springs and geometry, shown in your units. Move one thing to see what it does.' : perfViews.includes(route.view) ? 'Shared experiment: same car, gearing, tire and surface. Change one thing to see what it does.'
       : 'Shared experiment. Try a change or run the comparison to see it play out.';
   } else if (route.invalid) {
     track('invalid_setup', {outcome:'blocked'});

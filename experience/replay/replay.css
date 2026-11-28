@@ -155,3 +155,7 @@
   .rp-rate{flex-basis:100%}
   .rp-rate button{min-height:36px}
 }
+/* Buttons in Replay use the site typeface and a flat border like the same buttons in Build (Claude, 28 Nov: they fell back to the browser default font and an outset border because Replay does not load lab.css). */
+.rp button.button,.rp .rp-play{font-family:inherit}
+.rp button.button{border-style:solid;border-width:1px;min-height:40px;padding:.45rem .85rem;border-radius:99px;font-weight:700;cursor:pointer}
+.rp button.button.secondary{border-color:var(--rp-line,#9a9287)}

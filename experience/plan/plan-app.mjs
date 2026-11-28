@@ -4,10 +4,11 @@
 import { OBJECTIVES, OBJECTIVE_KEYS, STEPS, EFFECT, relationsFor } from './objectives.mjs';
 import { loadStore, saveStore, upsert, remove, newProject, newObjective, cleanProject, cleanObjective, setStep, nextStep, stage, summary, planHref, PLAN_KEY,
   encodePlan, decodePlan, cleanVehicle, LIMITS } from './plan-store.mjs';
-import { baseline, crossEffects, resolveChange, replayHref, METRICS, METRIC_KEYS } from './effects.mjs';
+import { baseline, crossEffects, resolveChange, replayHref, missingPlanInputs, METRICS, METRIC_KEYS } from './effects.mjs';
 import { EXPERIMENTS } from '../replay/runs.mjs';
+import { missingText } from '../readiness.mjs';
 import { componentExamplesFor } from '../../engine/component-reference.mjs';
-import { getActive, getGarage, useConfig, shareResult, readFragment } from '../configuration.mjs';
+import { getActive, getGarage, useConfig, shareResult, readFragment, shareFragment } from '../configuration.mjs';
 import { newSetup, resolve } from '../models.mjs';
 import { vehicles } from '../vehicles.mjs';
 import { setupName } from '../matchup.mjs';
@@ -205,6 +206,20 @@ const gainWords = (metric, g) => {
   return `${size} ${g > 0 ? GAIN_WORD[metric] : LOSS_WORD[metric]}`;
 };
 
+/** The exact missing inputs, how to supply them, and a link to the vehicle's input editor (nothing is saved by following it). */
+function missingInputs(vehicle) {
+  const keys = missingPlanInputs(vehicle);
+  if (!keys.length) return { reason: 'This setup is missing an input the models need. Check it in Build or choose a reference car.' };
+  const setup = vehicle.setup ?? newSetup(vehicle.id);
+  const editHref = '../experience/?via=plan&edit=original' + shareFragment({ a: setup, aMode: vehicle.setup && vehicle.mode === 'after' ? 'after' : 'before',
+    b: newSetup(vehicle.id), bMode: 'before', focus: 'a' }, 'build');
+  return { reason: `This car’s record is missing ${missingText(keys).toLowerCase()}, so the Plan tests can’t run on it yet. Add each value from a published source or your own measurement (an estimate stays labeled as one), or choose a reference car.`,
+    missing: keys, editHref };
+}
+
+const addInputsLink = run => run.editHref && !readOnly() ?
+  `<p><a class="button secondary" href="${escape(run.editHref)}" data-plan-add-inputs>Add the missing inputs</a></p>` : '';
+
 /** The objective's experiment on a vehicle: change, effects and labels, or a reason it can't run. */
 function modelRun(vehicle, key) {
   const def = OBJECTIVES[key];
@@ -214,7 +229,7 @@ function modelRun(vehicle, key) {
   const change = resolveChange(def.experiment.change, vehicle);
   const fx = change && crossEffects(vehicle, change);
   if (!fx) return { reason: 'This car already has the stickiest tire class ESS models. Try a different change in the replays.' };
-  if (!fx.rows.some(r => r.ok)) return { reason: 'This setup is missing an input the models need (weight, power or tires). Add it in My Garage or choose a reference car.' };
+  if (!fx.rows.some(r => r.ok)) return missingInputs(vehicle);
   const label = change.weight ? `${units('weight', Math.abs(change.weight))} ${change.weight < 0 ? 'lighter' : 'heavier'}`
     : def.experiment.label === 'Stickier tires' ? 'Stickier tires (' + fx.label + ')' : def.experiment.label;
   return { change, fx, label };
@@ -338,7 +353,7 @@ function componentsBody(o) {
 function resultView(p, o) {
   const def = OBJECTIVES[o.key];
   const run = modelRun(p.vehicle, o.key);
-  if (run.reason && run.reason !== 'needs-car') return `<p>${escape(run.reason)}</p>${def.experiment ? '' : firstStepHint(o.key)}${loopCard(p, o, null, { compact: true })}`;
+  if (run.reason && run.reason !== 'needs-car') return `<p>${escape(run.reason)}</p>${addInputsLink(run)}${def.experiment ? '' : firstStepHint(o.key)}${loopCard(p, o, null, { compact: true })}`;
   if (run.reason === 'needs-car') {
     const ex = modelRun(EXAMPLE, o.key);
     return `<p class="plan-car-line"><span class="plan-tag">Example car</span> <strong>${escape(vname(EXAMPLE))}</strong>, documented reference record. Not your car.
@@ -475,7 +490,7 @@ function explorePanel(key) {
     ${garage.length ? `<label class="plan-garage-pick"><span>From My Garage</span><select data-plan-explore-garage><option value="">Choose a saved car…</option>${garage.map(g => `<option value="${escape(g.key)}">${escape(setupName(g.setup))} · ${g.mode === 'after' ? 'Modified' : 'Original'}</option>`).join('')}</select></label>` : ''}</div>`;
   let body;
   const sig = signature(vehicle);
-  if (run.reason) body = `<p>${escape(run.reason === 'needs-car' ? 'Choose a car to run this comparison.' : run.reason)}</p>`;
+  if (run.reason) body = `<p>${escape(run.reason === 'needs-car' ? 'Choose a car to run this comparison.' : run.reason)}</p>${addInputsLink(run)}`;
   else if (S.guess && !S.revealed.has(key)) {
     const metric = LOOP_METRIC[key];
     body = `<div class="plan-guess"><p><strong>Guess first.</strong> How much will ${escape(run.label.toLowerCase())} change the ${escape(metricLabel(METRICS[metric]).toLowerCase())}?</p>
