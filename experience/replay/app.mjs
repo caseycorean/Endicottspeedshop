@@ -142,7 +142,7 @@ const userChanged = () => { S.sharedLanes = null; S.shared = false; };
 
 // ---------------------------------------------------------------- page skeleton (built once; the stage canvas persists)
 root.innerHTML = `<div class="rp">
-  <nav class="ess-crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <a href="../improve/">Test</a> / <span aria-current="page" data-rp-crumb>Replay</span></nav>
+  <nav class="ess-crumbs" aria-label="Breadcrumb"><a href="../">Home</a> / <a href="../improve/">Simulators</a> / <span aria-current="page" data-rp-crumb>Replay</span></nav>
   <header class="rp-head">
     <div><p class="kicker">ESS simulation <span data-rp-context></span></p><h1 data-rp-title>Simulation Replay</h1></div>
     <div class="rp-head-actions"><button type="button" class="button secondary small" data-pick-single data-open-catalog data-lane="a" aria-haspopup="dialog" hidden>Choose car</button>

@@ -279,6 +279,13 @@ function render(next = view, restoreDetails = false) {
 function changeFocused(next) {
   state[state.focus] = next;
   state[state.focus + 'Mode'] = modified(next) ? 'after' : 'before';
+  // Owner 28 Nov (journeys): a change made to the working vehicle (Car A) follows the visitor to Test, Compare,
+  // Learn and Plan without a separate "Set as working setup" step. Only when Car A is the working vehicle (same car,
+  // or none chosen yet), so example and shared lineups never overwrite it.
+  if (state.focus === 'a') {
+    const current = getActive();
+    if (!current || current.setup.id === next.id) useConfig(next, state.aMode);
+  }
 }
 
 function commitExperiment(next, message) {

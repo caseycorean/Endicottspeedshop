@@ -585,3 +585,12 @@ body[data-ess-tone=neutral][data-ess-tone]{
   .ess-groups .ess-task-links{grid-template-columns:minmax(0,1fr)}
   .ess-capabilities .ess-replay-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+.ess-directory-group > .ess-directory-expand{grid-column:2;grid-row:1;display:grid;place-items:center;width:44px;padding:0;justify-content:center}
+.ess-directory-group > .ess-directory-section{grid-column:1;grid-row:1}
+.ess-directory-group > .ess-directory-subnav{grid-row:2}
+/* Replay (phone): title first, its actions in one row beneath, so neither is squeezed */
+@media(max-width:600px){
+  [data-ess-tone=neutral] .rp-head{display:flex;flex-direction:column;align-items:stretch;gap:.45rem}
+  [data-ess-tone=neutral] .rp-head-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+  [data-ess-tone=neutral] .rp-head-actions .button{min-height:44px}
+}

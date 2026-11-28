@@ -70,25 +70,30 @@ function planHref() {
   return isModified() ? url + shareFragment({a: setup(), aMode: 'after', focus: 'a'}, 'build') : url;
 }
 if (id && actions) {
-  const use = document.createElement('button');
-  use.type = 'button';
-  use.className = 'btn secondary';
-  use.textContent = 'Use as working vehicle';
+  // Owner 28 Nov (journeys): the visitor came to do something with this car, so offer the two direct actions.
+  // Each makes this configuration the working vehicle, then opens the tool with it (cancel keeps the current one).
+  const go = (label, to) => {
+    const a = document.createElement('a');
+    a.className = 'btn secondary';
+    a.textContent = label;
+    a.href = href(to);
+    a.addEventListener('click', e => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (!activate()) e.preventDefault();
+    });
+    return a;
+  };
   const activate = () => adoptWorking(setup(), isModified() ? 'after' : 'before',
     () => window.confirm('Switch your working vehicle? Keep this one by cancelling and saving it in My Garage first.'));
-  use.addEventListener('click', () => {
-    if (activate()) {
-      use.textContent = 'Working vehicle selected';
-      say('Working vehicle selected. Open Test to use this setup.');
-    }
-  });
+  const modify = go('Modify this car', '../../experience/#build');
+  const test = go('Test this car', '../../replay/?mode=single');
   plan.className = 'btn secondary';
   plan.href = planHref();
   plan.textContent = 'Plan a build with this car';
   plan.addEventListener('click', e => {
     if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) activate();
   });
-  actions.append(use, plan);
+  actions.append(modify, test, plan);
 }
 const stockV = () => resolve(newSetup(id), false);
 const nowV = () => resolve(setup(), true);
