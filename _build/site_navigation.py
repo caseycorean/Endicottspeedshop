@@ -16,7 +16,7 @@ SECTIONS = (
         ("Compare modeled performance", "experience/#compare"),
     )),
     ("Test", "improve/", (
-        ("Test one car", "experience/#build"),
+        ("Test one car", "replay/?mode=single"),
         ("Explore all tests", "improve/"),
         *((label, "improve/#" + key) for key, label in TEST_TOPICS if key != "grip"),
         ("Engineering calculators", "tools/"),
@@ -33,7 +33,7 @@ SECONDARY = (
 )
 
 DIRECT = (
-    ("Modify a car", "experience/#build"),
+    ("Build & modify", "experience/#build"),
     ("Articles", "articles/"),
 )
 

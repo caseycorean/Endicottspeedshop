@@ -147,3 +147,15 @@ test('one input boundary: what the sender runs is what the recipient runs (QA P0
   const r = runLane('accelerate', { ft: 1320 }, cleanLane({ id: 'miata', change: { power: -500 } }));
   assert.ok(r.ok && r.time > 16 && r.time < 40);
 });
+
+test('a one-car Replay carries a custom build and bounds changes against its loaded weight', async () => {
+  const { newSetup } = await import('../../experience/models.mjs');
+  const setup = { ...newSetup('custom'), name: 'Test build', base: { weight: 2200, front: .52, wheelbase: 96 },
+    tune: { hp: 225 } };
+  const state = {x:'accelerate', p:{ft:660}, lanes:[{id:'custom', setup, change:{weight:-900, power:20}}]};
+  const received = decodeState(encodeState(state));
+  assert.equal(received.lanes.length, 1);
+  assert.deepEqual(received.lanes[0].setup, setup);
+  assert.deepEqual(received.lanes[0].change, {tire:'', weight:-660, cg:0, power:20});
+  assert.equal(decodeState(encodeState({...state, lanes:[{id:'custom'}]})), null);
+});

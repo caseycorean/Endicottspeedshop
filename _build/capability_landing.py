@@ -51,6 +51,7 @@ def improve():
     <p class="lede">Try a different gear, a lighter setup or a new suspension geometry. See what changes before you buy parts.</p>
     <div class="ess-entry-actions">
       <a class="btn primary" href="../experience/#build">Modify and test one car</a>
+      <a class="btn secondary" href="../replay/?mode=single">Quick test one car</a>
       <a class="btn secondary" href="../experience/#compare">Compare performance</a>
     </div>
   </header>
