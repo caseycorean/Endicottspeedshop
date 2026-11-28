@@ -22,6 +22,8 @@ STANDALONE_ARTICLES = [
   "See how one-foot rollout changes a 0–60 time on the same modeled run."),
  ("articles/load-transfer-braking/", "Where the Weight Goes When You Brake", "Engineering foundations",
   "How much load moves onto the front tires in a hard stop, and the three numbers that decide it."),
+ ("articles/herb-adams-chassis-engineer/", "Herb Adams and the Gray Ghost: Soft Springs, Big Bars", "Feature · Engineers",
+  "The Pontiac engineer behind the Trans Am raced a family Tempest against Donohue, then wrote the book on chassis setup."),
  ("articles/mark-stielow-pro-touring/", "Mark Stielow and the Camaro That Learned to Turn", "Feature · Builders",
   "How a GM engineer's One Lap of America Camaro helped start pro touring, and why it was a systems problem, not a horsepower one."),
  ("articles/cobra-daytona-coupe/", "The Cobra Daytona Coupe: Finding Speed in the Air", "Feature · Engineering history",
