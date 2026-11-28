@@ -54,19 +54,20 @@ def improve():
     return f'''<main class="page ess-capabilities">
   <header class="ess-section-intro">
     <h1>Test</h1>
-    <p class="lede">Try a different gear, a lighter setup or a new suspension geometry. See what changes before you buy parts.</p>
+    <p class="lede">Test one car: watch it run or read the numbers, then try a different gear, a lighter setup or new suspension geometry before you buy parts.</p>
     <div class="ess-entry-actions">
-      <a class="btn primary" href="../experience/#build">Modify and test one car</a>
-      <a class="btn secondary" href="../replay/?mode=single">Quick test one car</a>
-      <a class="btn secondary" href="../experience/#compare">Compare performance</a>
+      <a class="btn primary" href="../replay/?mode=single">Watch one car</a>
+      <a class="btn secondary" href="../simulate/">Numbers and charts</a>
+      <a class="btn secondary" href="../experience/#build">Modify a car first</a>
     </div>
+    <p class="ess-entry-aside">Two cars, or before and after a change? <a href="../experience/#compare">Compare them</a>.</p>
   </header>
   <nav class="ess-section-index" aria-label="Engineering capabilities">
     {test_section_links()}
   </nav>
   <section class="ess-replay-band" id="replays">
     <div class="ess-band-heading"><div><h2>Watch it happen</h2><p>Six model-driven replays. Pick a maneuver, then choose the cars or the change you want to test.</p></div>
-    <a href="../simulate/">Numerical simulations</a></div>
+    <a href="../simulate/">Numbers and charts →</a></div>
     <div class="ess-replay-grid">{replays}</div>
   </section>
   {split_section("handling", "Suspension and handling", "Follow what the wheels and links do as the car moves.", "suspension", [
