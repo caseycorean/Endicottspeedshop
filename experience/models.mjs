@@ -249,9 +249,12 @@ export function powerIssue(v, tool = 'quarter') {
     ...(tool === 'quarter' ? ['transmission'] : [])];
   const invalid = required.filter(key => !validValue(key, v[key]));
   if (invalid.length) return 'Check ' + missingText(invalid) + '.';
-  if (v.torqueRpm >= v.hpRpm || v.hpRpm >= v.redline ||
+  // Rated power may peak at the shift point (Ferrari 360/F430, McLaren F1 LM, Audi S4 B6 publish peak power at the rev
+  // limit; the archive's ×1.00–1.16 range includes 1.00). The torque curve then ends at the power anchor and the car
+  // shifts there, so equality is valid; only a power peak above the shift point is inconsistent.
+  if (v.torqueRpm >= v.hpRpm || v.hpRpm > v.redline ||
       v.hp * 5252 / v.hpRpm > v.torque * 1.015 || v.torque * v.torqueRpm / 5252 > v.hp * 1.015)
-    return 'Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a higher shift RPM.';
+    return 'Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a shift RPM at or above the power peak.';
   return '';
 }
 
