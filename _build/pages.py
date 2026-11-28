@@ -58,7 +58,7 @@ def journey(path, rel):
     visitor's active car or the page's reference car; links open the experiment already applied."""
     key = path.strip("/").replace("/index.html", "") or "home"
     return (f'<section class="ig-journey" data-ess-journey="{key}" data-lab-root="{rel}experience/" aria-label="Try it on a car">'
-            f'<noscript><p><a href="{rel}experience/">Open the Vehicle Lab</a></p></noscript></section>')
+            f'<noscript><p><a href="{rel}experience/">Try it on a car</a></p></noscript></section>')
 
 def article(page, path, title, kicker, desc, meta, body):
     rel = "../" * path.count("/")
@@ -84,7 +84,7 @@ def build(page):
     # TOOLS HUB
     page("tools/index.html", "Tools | Endicott Speed Shop", "Free calculators for weight distribution, center of gravity, load transfer, spring rates and part weights.",
          f'<main class="page"><div class="kicker">Tools</div><h1>Model it before you build it.</h1><p class="lede">Free calculators for balance, center of gravity, load transfer, springs and part weights. Results are estimates you can check against measurements.</p><div class="grid">{cards(TOOLS, "../")}</div>'
-         '<p class="lab-callout">Use one car across experiments. <a href="../experience/#tools">Open Vehicle Lab tools</a> or <a href="../experiments/">discover more experiments</a>.</p></main>' , active="Tools")
+         '<p class="lab-callout">Use one car across experiments. <a href="../experience/#tools">Open the weight and ride tools</a> or <a href="../experiments/">discover more experiments</a>.</p></main>' , active="Tools")
 
     page("improve/index.html", "Test | Endicott Speed Shop",
          "Try graphical automotive simulations and engineering experiments for suspension, gearing, traction and weight.",
