@@ -70,7 +70,10 @@ test('generated pages and the Lab carry the shared skin and approved entrances',
   assert.equal((home.match(/class="ess-path"/g) ?? []).length, 2);
   assert.match(home, /href="learn\/" class="ess-path">.*?<strong>Learn<\/strong>.*?href="build\/" class="ess-path">.*?<strong>Build<\/strong>/s);
   assert.match(home, /class="ess-path-garage"/);
-  assert.doesNotMatch(home, /data-showcase=|class="ess-intent"|ess-directory-subnav[^>]*hidden/);
+  assert.doesNotMatch(home, /data-showcase=|class="ess-intent"/);
+  // Menu: Learn and Build headings link to their landings; a separate chevron expands each section.
+  assert.match(home, /class="ess-directory-section" data-ess-section="Learn" href="learn\/".*?data-directory-expand.*?id="directory-learn"/s);
+  assert.match(home, /class="ess-directory-section" data-ess-section="Build" href="build\/".*?data-directory-expand.*?id="directory-build".*?replay\/\?mode=single/s);
   const buildLanding = readFileSync(new URL('build/index.html', root), 'utf8');
   assert.match(buildLanding, /<h1>Build<\/h1>/);
   for (const to of ['experience/?custom=1#build', 'vehicles/', 'experience/#build', 'replay/?mode=single', 'experience/#compare', 'plan/', 'learn/how-ess-measures/'])

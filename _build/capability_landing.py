@@ -46,7 +46,7 @@ def crossover(text, path, label):
 
 def step(number, title, path, detail, more=()):
     extra = ''.join(f'<a href="{escape(to, quote=True)}">{escape(name)}</a>' for name, to in more)
-    return (f'<li class="ess-step"><span class="ess-step-n" aria-hidden="true">{number}</span><div>'
+    return (f'<li class="ess-step">{icon(number)}<div>'
             f'<a class="ess-step-main" href="{escape(path, quote=True)}">{escape(title)}</a><p>{escape(detail)}</p>'
             + (f'<p class="ess-step-more">{extra}</p>' if extra else '') + '</div></li>')
 
@@ -137,13 +137,13 @@ def build_landing():
       ("../vehicles/", "car", "Pick a documented car", "Start from one of 120 cars with sources."),
     ], "ess-tiles ess-tiles-two")}
     <section class="ess-landing-section" aria-labelledby="build-steps">
-      <h2 id="build-steps">Then, step by step</h2>
-      <ol class="ess-steps">
-        {step(2, "Make a change", "../experience/#build", "Swap a part, change gearing or weight.", [("Suspension geometry", "../suspension-v2/")])}
-        {step(3, "Test it", "../replay/?mode=single", "Watch it run on the model.", [("Numbers and charts", "../simulate/"), ("All simulators", "../improve/")])}
-        {step(4, "Compare", "../experience/#compare", "Before and after, or two cars.", [("Watch before and after", "../replay/?mode=change")])}
-        {step(5, "Plan the project", "../plan/", "Decide what to change first.", [("Measure a part", "../tools/scale-delta/"), ("How ESS measures", "../learn/how-ess-measures/")])}
-      </ol>
+      <h2 id="build-steps">Then, in any order</h2>
+      <ul class="ess-steps">
+        {step("settings", "Make a change", "../experience/#build", "Swap a part, change gearing or weight.", [("Suspension geometry", "../suspension-v2/")])}
+        {step("gauge", "Test it", "../replay/?mode=single", "Watch it run on the model.", [("Numbers and charts", "../simulate/"), ("All simulators", "../improve/")])}
+        {step("arrow-left-right", "Compare", "../experience/#compare", "Before and after, or two cars.", [("Watch before and after", "../replay/?mode=change")])}
+        {step("clipboard-list", "Plan the project", "../plan/", "Decide what to change first.", [("Measure a part", "../tools/scale-delta/"), ("How ESS measures", "../learn/how-ess-measures/")])}
+      </ul>
     </section>
     {crossover("Not sure why a result moved?", "../learn/", "Learn")}
 </main>'''

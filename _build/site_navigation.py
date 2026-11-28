@@ -10,9 +10,9 @@ TEST_TOPICS = (
     ("balance", "Weight and balance"),
 )
 
-# Owner 28 Nov (Learn / Build): two visitor intentions above one shared set of capabilities, plus My Garage.
-# Four category-level destinations each, always visible so both intentions fit on a phone's first screen.
-# Each section heading opens its landing page. Every child is an existing working route.
+# Owner 28 Nov (Learn / Build, final): single-column hierarchy. Each section heading opens its landing page;
+# its chevron reveals category-level destinations (enduring categories, not individual tools), so new capabilities
+# join a category without changing the Menu. Every child is an existing working route.
 SECTIONS = (
     ("Learn", "learn/", (
         ("Vehicles", "vehicles/"),
@@ -21,10 +21,11 @@ SECTIONS = (
         ("Articles", "articles/"),
     )),
     ("Build", "build/", (
-        ("My car", "experience/?custom=1#build"),
-        ("Modify", "experience/#build"),
+        ("Start with my car", "experience/?custom=1#build"),
+        ("Modify a car", "experience/#build"),
+        ("Test", "replay/?mode=single"),
         ("Compare", "experience/#compare"),
-        ("Plan", "plan/"),
+        ("Plan a project", "plan/"),
     )),
     ("My Garage", "experience/?view=garage#garage", ()),
 )
@@ -51,9 +52,16 @@ def directory(rel, active):
         current = ' aria-current="true"' if label == active else ''
         link = (f'<a class="ess-directory-section" data-ess-section="{escape(label)}" href="{url(rel, path)}"{current}>'
                 f'<span class="ess-directory-label">{icon(SECTION_ICONS[label])}{escape(label)}</span></a>')
+        if not children:
+            groups.append(f'<li class="ess-directory-group ess-directory-garage">{link}</li>')
+            continue
+        key = "directory-" + label.lower().replace(" ", "-")
         links = ''.join(f'<li><a href="{url(rel, to)}">{escape(name)}</a></li>' for name, to in children)
-        sub = f'<ul class="ess-directory-subnav ess-directory-tiles">{links}</ul>' if children else ''
-        groups.append(f'<li class="ess-directory-group">{link}{sub}</li>')
+        groups.append(f'''<li class="ess-directory-group">{link}
+          <button type="button" class="ess-directory-expand" data-ess-section="{escape(label)}" aria-label="Show {escape(label)} destinations"
+                  aria-expanded="false" aria-controls="{key}" data-directory-expand>{icon("chevron-down", "ess-chevron")}</button>
+          <ul class="ess-directory-subnav" id="{key}" hidden>{links}</ul>
+        </li>''')
     extra = ''.join(f'<li><a href="{url(rel, path)}">{escape(label)}</a></li>' for label, path in SECONDARY)
     return f'''<dialog class="ess-directory" id="ess-site-directory" aria-labelledby="ess-directory-title">
       <div class="ess-directory-bar">

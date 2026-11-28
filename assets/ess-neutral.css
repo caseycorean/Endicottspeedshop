@@ -523,13 +523,16 @@ body[data-ess-tone=neutral][data-ess-tone]{
 .ess-group h3{font-size:1.05rem;margin:0 0 .4rem}
 .ess-capabilities.ess-landing .ess-replay-band{margin-top:.4rem}
 
-/* Menu: both intentions with four destinations each, visible together on a phone */
-.ess-directory-group{display:block}
-.ess-directory-tiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.1rem 0 .35rem!important;padding:0!important;border:0!important}
-.ess-directory-tiles a{justify-content:flex-start;min-height:44px;padding:.35rem .7rem!important;border:1px solid var(--np-rule);border-radius:6px;background:#fff;font-size:.98rem}
-.ess-directory-tiles a::after{content:none!important}
-.ess-directory-tiles a:is(:hover,:focus-visible){background:var(--np-soft);text-decoration:none!important;border-color:var(--np-edge)}
-.ess-directory-section{font-size:1.06rem}
+/* Menu (final): one column; heading link + chevron; quiet indented destinations; My Garage light blue */
+.ess-directory-group{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 .35rem;align-items:center}
+.ess-directory-section{font-size:1.08rem}
+.ess-directory-expand{width:44px;height:44px;border:1px solid transparent!important;background:transparent}
+.ess-directory-expand:is(:hover,:focus-visible){border-color:var(--np-rule)!important;background:var(--np-soft)}
+.ess-directory-expand[aria-expanded=true]{background:var(--np-soft)}
+.ess-directory-subnav:not([hidden]){grid-column:1/-1;margin:.1rem 0 .4rem 1.1rem;padding:.1rem 0 .1rem .6rem;border-left:2px solid var(--np-rule)}
+.ess-directory-subnav a{min-height:44px;font-size:1rem}
+.ess-directory-garage{grid-template-columns:minmax(0,1fr)}
+.ess-directory-body .ess-icon{color:var(--np-blue)}
 /* Plan: the tool leads; the written method is one tap away */
 .plan-guide-fold{margin-top:1.6rem;border:1px solid var(--np-rule);border-radius:var(--np-radius);background:#fff}
 .plan-guide-fold>summary{min-height:52px;display:flex;align-items:center;padding:.6rem 1rem;cursor:pointer;font-weight:700;color:var(--np-blue)}
@@ -570,3 +573,15 @@ body[data-ess-tone=neutral][data-ess-tone]{
 /* Link-card lists: one outline per card, even spacing (no doubled divider lines) */
 [data-ess-tone=neutral] .ess-landing .ess-task-links{display:grid;gap:.45rem}
 [data-ess-tone=neutral] .ess-landing .ess-task-links li+li{border-top:0}
+/* Final pass: landings use the same content width as the header and homepage; articles keep a reading width */
+.ess-landing{max-width:var(--max)}
+.ess-step{grid-template-columns:2rem minmax(0,1fr)}
+.ess-step > .ess-icon{width:1.6rem;height:1.6rem;margin-top:.2rem;color:var(--np-blue)}
+@media(min-width:900px){
+  .ess-tiles-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ess-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ess-landing .ess-task-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ess-groups{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ess-groups .ess-task-links{grid-template-columns:minmax(0,1fr)}
+  .ess-capabilities .ess-replay-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

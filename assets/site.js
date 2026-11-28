@@ -25,12 +25,15 @@ t.addEventListener('click',o);c.addEventListener('click',x);document.addEventLis
   syncSection();
   new MutationObserver(syncSection).observe(document.body, {attributes: true, attributeFilter: ['data-lab-view']});
 
-  // Learn / Build: both sections are always shown with their four destinations; nothing to expand.
+  // Learn / Build: the Menu opens with the section you are in expanded and the others collapsed, so Home, Learn,
+  // Build and My Garage are all visible at once. Headings open their landing pages; chevrons expand.
+  function setOpen(button, open) {
+    button.setAttribute('aria-expanded', String(open));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+  }
   function expand() {
-    for (const button of groups) {
-      button.setAttribute('aria-expanded', 'true');
-      document.getElementById(button.getAttribute('aria-controls')).hidden = false;
-    }
+    const current = header.querySelector('.ess-primary-nav [aria-current]')?.dataset.essSection;
+    for (const button of groups) setOpen(button, button.dataset.essSection === current);
   }
   header.dataset.directoryReady = '';
   trigger.hidden = false;
@@ -61,9 +64,7 @@ t.addEventListener('click',o);c.addEventListener('click',x);document.addEventLis
   directory.addEventListener('click', event => {
     const toggle = event.target.closest('[data-directory-expand]');
     if (toggle) {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', String(open));
-      document.getElementById(toggle.getAttribute('aria-controls')).hidden = !open;
+      setOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true');
       return;
     }
     const link = event.target.closest('a[href]');
