@@ -147,3 +147,9 @@ def build_landing():
     </section>
     {crossover("Not sure why a result moved?", "../learn/", "Learn")}
 </main>'''
+
+
+def hub(title, lede, items, cross):
+    """A plain list hub (Calculators, Articles) in the same card language as Learn and Build."""
+    return (f'<main class="page ess-landing"><header class="ess-landing-head"><h1>{escape(title)}</h1><p class="lede">{escape(lede)}</p></header>'
+            f'{links(items)}{crossover(*cross)}</main>')

@@ -79,3 +79,14 @@ t.addEventListener('click',o);c.addEventListener('click',x);document.addEventLis
     }
   });
 })();
+
+// A link to a section inside a folded <details> opens it first (e.g. plan/#model-before-you-spend).
+(() => {
+  const reveal = () => {
+    let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = id && document.getElementById(id);
+    const fold = target?.closest('details:not([open])');
+    if (fold) { fold.open = true; target.scrollIntoView(); }
+  };
+  reveal(); addEventListener('hashchange', reveal);
+})();

@@ -530,3 +530,8 @@ body[data-ess-tone=neutral][data-ess-tone]{
 .ess-directory-tiles a::after{content:none!important}
 .ess-directory-tiles a:is(:hover,:focus-visible){background:var(--np-soft);text-decoration:none!important;border-color:var(--np-edge)}
 .ess-directory-section{font-size:1.06rem}
+/* Plan: the tool leads; the written method is one tap away */
+.plan-guide-fold{margin-top:1.6rem;border:1px solid var(--np-rule);border-radius:var(--np-radius);background:#fff}
+.plan-guide-fold>summary{min-height:52px;display:flex;align-items:center;padding:.6rem 1rem;cursor:pointer;font-weight:700;color:var(--np-blue)}
+.plan-guide-fold[open]>summary{border-bottom:1px solid var(--np-rule)}
+.plan-guide-fold>.plan-guide{padding:0 1rem 1rem}

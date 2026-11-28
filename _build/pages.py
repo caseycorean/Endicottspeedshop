@@ -71,7 +71,7 @@ def article(page, path, title, kicker, desc, meta, body):
          active="Articles")
 
 from home import homepage, grip_entrance
-from capability_landing import improve, learn, build_landing
+from capability_landing import improve, learn, build_landing, hub
 
 def build(page):
     page("index.html", "Endicott Speed Shop | Learn. Build.",
@@ -82,9 +82,14 @@ def build(page):
          grip_entrance(), extra_head='<script type="module" src="../assets/grip-lab.js"></script>')
 
     # TOOLS HUB
-    page("tools/index.html", "Tools | Endicott Speed Shop", "Free calculators for weight distribution, center of gravity, load transfer, spring rates and part weights.",
-         f'<main class="page"><div class="kicker">Tools</div><h1>Model it before you build it.</h1><p class="lede">Free calculators for balance, center of gravity, load transfer, springs and part weights. Results are estimates you can check against measurements.</p><div class="grid">{cards(TOOLS, "../")}</div>'
-         '<p class="lab-callout">Use one car across experiments. <a href="../experience/#tools">Open the weight and ride tools</a> or <a href="../experiments/">discover more experiments</a>.</p></main>' , active="Tools")
+    page("tools/index.html", "Calculators | Endicott Speed Shop", "Free calculators for weight distribution, center of gravity, load transfer, spring rates and part weights.",
+         hub("Calculators", "Model it before you build it. Each result is an estimate you can check against your own measurements.", [
+           ("../tools/cg-builder/", "Balance & CG Builder", "Start from scale numbers, then add, remove or move parts."),
+           ("../weight-distribution-calculator/", "Weight distribution, quick version", "Move a component and see the front-to-rear balance change."),
+           ("../tools/load-transfer/", "Load transfer", "What each tire carries when you brake, corner or both."),
+           ("../tools/spring-rate/", "Spring rate and ride frequency", "The rate the wheel feels, and the spring for a target ride."),
+           ("../tools/scale-delta/", "Part weight from corner scales", "A part’s weight and where it sat, from before-and-after readings."),
+         ], ("Want to see it on a whole car?", "../improve/", "Simulators")), active="Tools", journey=False)
 
     page("improve/index.html", "Test | Endicott Speed Shop",
          "Try graphical automotive simulations and engineering experiments for suspension, gearing, traction and weight.",
@@ -95,7 +100,10 @@ def build(page):
 
     # ARTICLES HUB
     page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",
-         f'<main class="page"><div class="kicker">Articles</div><h1>Engineering, explained with real numbers.</h1><p class="lede">Foundations that explain how vehicles behave, with experiments that put the ideas to work.</p><div class="grid">{cards(ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else []), "../")}</div></main>', active="Articles")
+         hub("Articles", "Engineering, explained with real numbers, each with an experiment you can try.",
+             [(f"../{path}", title, desc) for path, title, _, desc in ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else [])]
+             + [("../learn/how-ess-measures/", "How ESS measures", "Baselines, estimates and what counts as evidence.")],
+             ("Ready to try it on your car?", "../build/", "Build")), active="Articles", journey=False)
 
     page("learn/how-ess-measures/index.html", "How ESS measures | Endicott Speed Shop",
          "How Endicott Speed Shop establishes a measurable baseline, models changes and checks the results.",
@@ -135,6 +143,7 @@ def build(page):
          f"""<main class="page plan-page"><h1>Plan your build.</h1>
 <p class="lede">Set a goal, try a change and decide what to do first.</p>
 <div class="plan-app" data-ess-plan><noscript><p>Enable JavaScript to use the interactive plan, or follow the guide below.</p></noscript></div>
+<details class="plan-guide-fold"><summary>How the plan works: seven steps</summary>
 <section class="article plan-guide" aria-labelledby="method">
 <h2 class="plan-guide-intro" id="method">The method behind the plan</h2>
 <p>The interactive plan follows the same seven steps ESS uses on its own cars. Save a baseline in <a href="../experience/#garage">My Garage</a> and use a measured baseline when you have one.</p>
@@ -166,7 +175,7 @@ def build(page):
 <h2>7 · Build in stages, and measure each one</h2>
 <p>Make the reversible decisions first. After each stage, weigh, test and compare against your baseline — that is how you find out whether a change did what you expected, and it's how the ESS cars are developed too.</p>
 <p><a href="../learn/how-ess-measures/">How ESS measures and tests</a> · <a href="../contact/">Questions or suggestions for this guide</a></p>
-</section></main>""", active="Plan", journey=False,
+</section></details></main>""", active="Plan", journey=False,
          extra_head='<link rel="stylesheet" href="../experience/plan/plan.css"><link rel="stylesheet" href="../experience/catalog.css">'
                     '<script type="module" src="../experience/plan/plan-app.mjs"></script>')
 
