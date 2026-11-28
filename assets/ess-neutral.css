@@ -594,3 +594,6 @@ body[data-ess-tone=neutral][data-ess-tone]{
   [data-ess-tone=neutral] .rp-head-actions{display:flex;flex-wrap:wrap;gap:.4rem}
   [data-ess-tone=neutral] .rp-head-actions .button{min-height:44px}
 }
+/* Article tables are short: let them fit the phone width (wrap) instead of scrolling sideways */
+@media(max-width:860px){[data-ess-tone=neutral] .article table.data{min-width:0;width:100%}
+  [data-ess-tone=neutral] .article table.data :is(th,td){padding:.4rem .35rem;font-size:.92rem;overflow-wrap:anywhere}}
