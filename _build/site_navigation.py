@@ -33,7 +33,6 @@ SECTIONS = (
 SECONDARY = (
     ("About", "about/"),
     ("Contact", "contact/"),
-    ("Follow the work", "about/#follow"),
 )
 
 # One established icon per Menu category (owner 28 Nov: consistent Lucide icons across phone and desktop).

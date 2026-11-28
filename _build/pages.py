@@ -1,5 +1,6 @@
 # Page content for endicottspeedshop.com. Edit here, then run: python3 _build/build.py
 import json, os
+from icons import icon
 from reference_pages import discovery
 from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,12 +13,18 @@ ARTICLES = [
 
 ]
 EDITORIAL_PREVIEW = os.environ.get('ESS_EDITORIAL_PREVIEW') == '1'
-REVIEW_ARTICLES = [
- ("articles/spring-rate-vs-wheel-rate/", "Why the Same Spring Can Feel Softer at the Wheel", "Editorial review",
+# Owner 28 Nov (editorial release review): both passed independent editorial and numerical review and are released.
+# Self-contained article bodies in _build/content/<slug>.html with live examples (editorial-examples.mjs).
+STANDALONE_ARTICLES = [
+ ("articles/spring-rate-vs-wheel-rate/", "Why the Same Spring Can Feel Softer at the Wheel", "Engineering foundations",
   "Compare two installations of the same spring and repeat the calculation in the ESS tool."),
- ("articles/why-0-60-times-disagree/", "Why Two Honest 0–60 MPH Times Disagree", "Editorial review",
+ ("articles/why-0-60-times-disagree/", "Why Two Honest 0–60 MPH Times Disagree", "Engineering foundations",
   "See how one-foot rollout changes a 0–60 time on the same modeled run."),
+ ("articles/load-transfer-braking/", "Where the Weight Goes When You Brake", "Engineering foundations",
+  "How much load moves onto the front tires in a hard stop, and the three numbers that decide it."),
 ]
+ARTICLES += STANDALONE_ARTICLES
+REVIEW_ARTICLES = []  # drafts awaiting editorial review (preview builds only)
 TOOLS = [
  ("tools/cg-builder/", "Balance & CG Builder", "New",
   "Start from your scale numbers, add, remove or move parts, and watch front %, side-to-side balance and center of gravity move. Includes illustrative parts and positions."),
@@ -96,7 +103,7 @@ def build(page):
          improve(), active="Test", journey=False)
     page("learn/index.html", "Learn | Endicott Speed Shop",
          "Automotive engineering articles, hands-on experiments and calculators.",
-         learn(REVIEW_ARTICLES if EDITORIAL_PREVIEW else ()), active="Learn", journey=False)
+         learn(STANDALONE_ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else [])), active="Learn", journey=False)
 
     # ARTICLES HUB
     page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",
@@ -109,26 +116,36 @@ def build(page):
          "How Endicott Speed Shop establishes a measurable baseline, models changes and checks the results.",
          """<main class="page narrow article"><div class="kicker">How ESS measures</div>
 <h1>Build a case for the change.</h1>
-<p class="lede">Endicott Speed Shop grew out of Supercar X and a simple question. How much can we learn about the potential of the car we already have?</p>
+<p class="lede">Every result on ESS starts from a baseline and is labeled for what it is. This is how we separate a published specification, a measurement and a model estimate — and how you can do the same with your own car.</p>
 <h2>Start with the car and its job</h2><p>A daily-driver hatchback, a tow-capable pickup and a track car have different goals. Establish a baseline for the one you have. Record the exact configuration, the equipment, and the conditions that matter.</p>
 <h2>Model one change</h2><p>Use a shared model to see what changing gearing, tires, weight or suspension might do. Distinguish factory specifications, independent tests and your own measurements from estimates.</p>
 <h2>Repeat the measurement</h2><p>Check the prediction under comparable conditions. Capture the setup and what changed, including results that challenge the model.</p>
-<p><a href="../../vehicles/">Find a documented baseline</a> · <a href="../../experiments/">Explore the experiments</a> · <a href="../../build/">Start a build</a> · <a href="../../plan/">Plan a build</a></p>
+<h2>How figures are labeled</h2><p><strong>Published specification</strong>: a manufacturer figure for a named configuration. <strong>Independent test</strong>: a figure measured by a third party, with its method where known. <strong>Measurement</strong>: a value weighed or measured directly. <strong>Calculated</strong>: derived from published figures, such as a front share from axle weights. <strong>Model estimate</strong>: an ESS prediction from those inputs. A vehicle page shows which one each figure is and links its source.</p>
+<p><a href="../../vehicles/">Find a documented baseline</a> · <a href="../../improve/">Try a simulator</a> · <a href="../../build/">Start a build</a> · <a href="../../plan/">Plan a build</a></p>
 </main>""", active="Research")
     page("build/index.html", "Build | Endicott Speed Shop",
          "Start with your car, try a change, test and compare it, then plan what to do first.",
          build_landing(), active="Build", journey=False)
 
-    page("about/index.html", "About | Endicott Speed Shop", "Supercar X grew into Endicott Speed Shop, an independent automotive engineering reference and workshop.",
-         """<main class="page narrow article"><div class="kicker">About ESS</div><h1>Explore the car you have.</h1>
-<p class="lede">Supercar X started with the idea that any car could be worth studying. Endicott Speed Shop carries that idea forward with sourced vehicle specifications, explanations and experiments.</p>
-<p>Use ESS to research a configuration, ask what a change might do, and decide what to measure or test next. The result you want might be more grip, a better ride, a more useful gear or simply a clearer understanding of how your vehicle works.</p>
-<h2 id="beta">What beta means</h2><p>We expand coverage when the evidence supports it. If a source conflicts, a model needs an input or a specification is missing, we show that distinction. <a href="../contact/">Tell us what needs attention</a>.</p>
-<section class="section" aria-labelledby="follow">
-<h2 id="follow">Follow the work</h2>
-<p>Read the engineering articles and see how we measure and test changes.</p>
-<p><a href="../articles/">Articles</a> · <a href="../learn/how-ess-measures/">How ESS measures</a></p>
-</section></main>""", active="About")
+    # ABOUT (owner 28 Nov, editorial release review): identity first, history last and brief. No invented history or credentials.
+    page("about/index.html", "About | Endicott Speed Shop",
+         "Endicott Speed Shop brings automotive engineering within reach of enthusiasts: documented vehicle specifications, simulations, articles and tools to learn how cars work and build yours better.",
+         f"""<main class="page narrow article ess-about"><div class="kicker">About Endicott Speed Shop</div>
+<h1>Understand your car. Build it better.</h1>
+<p class="lede">Endicott Speed Shop brings automotive engineering within reach of enthusiasts who want to understand how cars work and explore what theirs could become.</p>
+<p>Look up a documented car, watch it launch, brake and corner on the ESS models, change a part and compare the result — before you commit time and money. Whether you're improving a daily driver, developing a track car or simply curious about performance, you can learn, experiment and compare at your own pace.</p>
+<div class="ess-tiles ess-tiles-two">
+<a class="ess-tile" href="../learn/">{icon("book-open")}<strong>Learn</strong><span>Vehicles, simulators, calculators and articles that explain why a car behaves the way it does.</span></a>
+<a class="ess-tile" href="../build/">{icon("wrench")}<strong>Build</strong><span>Start with your car, try a change, test and compare it, then plan what to do first.</span></a>
+</div>
+<h2>Measure. Test. Improve.</h2>
+<p>ESS is grounded in engineering principles, documented sources and real measurement where we have it. Every figure is labeled for what it is: a published specification, an independent test, a measurement or a model estimate. When a question still needs testing, we say so.</p>
+<p>The goal is not only to tell you what might work, but to help you understand why — so you can judge the next change for yourself. <a href="../learn/how-ess-measures/">How ESS measures</a> explains the approach.</p>
+<h2 id="beta">What beta means</h2>
+<p>ESS is in beta. We add vehicles, tools and articles as the evidence supports them. If a source conflicts, a model needs an input or a specification is missing, we show that rather than fill the gap. <a href="../contact/">Tell us what needs attention</a>.</p>
+<h2 id="history">History</h2>
+<p>ESS continues the work of Supercar X, an earlier enthusiast vehicle site. Some historical specifications carry a Supercar X archive label while they are confirmed against current sources.</p>
+</main>""", active="About")
 
     for route in ("measured-firebird-weights", "ls-swap-real-cost"):
         page(f"articles/{route}/index.html", "Engineering research | Endicott Speed Shop",
@@ -184,9 +201,10 @@ def build(page):
          open(os.path.join(HERE, "content", "privacy.html")).read())
 
     # ARTICLES
-    for p, title, _, desc in REVIEW_ARTICLES:
+    for p, title, _, desc in STANDALONE_ARTICLES + REVIEW_ARTICLES:
         output = Path(HERE).parent / p / "index.html"
-        if not EDITORIAL_PREVIEW:
+        review = (p, title, _, desc) in REVIEW_ARTICLES
+        if review and not EDITORIAL_PREVIEW:
             output.unlink(missing_ok=True)
             continue
         name = p.rstrip("/").split("/")[-1]
@@ -194,11 +212,13 @@ def build(page):
         page(p + "index.html", f"{title} | Endicott Speed Shop", desc,
              f'<main class="page narrow article ig-article"><nav class="ess-crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / '
              f'<a href="../">Articles</a> / <span aria-current="page">{title}</span></nav>'
-             f'<div class="kicker">Engineering foundations · Editorial review</div><h1>{title}</h1>{body}</main>',
-             active="Articles", journey=False, indexable=False,
+             f'<div class="kicker">Engineering foundations{" · Editorial review" if review else ""}</div><h1>{title}</h1>{body}</main>',
+             active="Articles", journey=False, indexable=not review,
              extra_head='<script type="module" src="../../experience/editorial-examples.mjs"></script>')
 
     for p, t, k, d in ARTICLES:
+        if (p, t, k, d) in STANDALONE_ARTICLES:
+            continue  # built above with their own live examples
         body = open(os.path.join(HERE, "content", p.strip("/").split("/")[-1] + ".html")).read()
         meta = "Endicott Speed Shop · Engineering foundations"
         article(page, p, t, k, d, meta, body)

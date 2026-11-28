@@ -1,0 +1,26 @@
+<p class="lede">Hit the brakes hard and the nose dips. The car doesn't get any heavier, but the front tires suddenly carry far more of its weight. How much moves comes down to three numbers you can look up or measure.</p>
+<h2>Weight stays put. Load moves.</h2>
+<p>When a car slows down, its mass wants to keep going. The tires push back at road level, but the mass is centered higher up, at the center of gravity. That offset tips load forward: the front tires are pressed down harder and the rears are partly unloaded. Engineers call this <strong>longitudinal load transfer</strong>. Under acceleration, the same thing happens in reverse.</p>
+<p>The dip you see is the body responding on its springs. It isn't what causes the transfer. A car with very stiff springs dives less, but in a steady stop the same amount of load still moves forward.</p>
+<h2>The arithmetic</h2>
+<div class="callout">Load moved forward ≈ weight × CG height × braking (in g) ÷ wheelbase</div>
+<p>Take an illustrative 3,000 lb car with 52% of its weight on the front axle, a 100 in wheelbase and its center of gravity 20 in above the ground. At rest, the front tires carry 1,560 lb and the rears 1,440 lb.</p>
+<p>Brake at 1.0 g and 3,000 × 20 × 1.0 ÷ 100 = <strong>600 lb</strong> moves forward. The fronts now carry 2,160 lb, or 72% of the car, and the rears just 840 lb. Each front tire is carrying 1,080 lb; each rear, 420 lb.</p>
+<div class="table-wrap"><table class="data"><tr><th>3,000 lb car</th><th>Moved forward</th><th>Front share</th></tr>
+<tr><td>CG 20 in, 100 in wheelbase, 1.0 g</td><td class="n">600 lb</td><td class="n">72%</td></tr>
+<tr><td>CG lowered to 18 in</td><td class="n">540 lb</td><td class="n">70%</td></tr>
+<tr><td>Wheelbase 110 in</td><td class="n">545 lb</td><td class="n">70%</td></tr>
+<tr><td>Braking at 0.8 g</td><td class="n">480 lb</td><td class="n">68%</td></tr></table></div>
+<p class="hint">Illustrative car, not a specific vehicle. Steady braking on a level road, ignoring aerodynamic forces. These are the numbers the ESS load transfer calculator returns for the same inputs.</p>
+<h2>Why it matters on the brakes</h2>
+<p>A tire's grip grows with the load on it. So during a hard stop the front tires can do most of the work and the lightly loaded rears much less. That is why most cars put more braking effort on the front axle and limit the rear. If the rears are asked for too much, they lock or slide first, and a car that loses its rear tires under braking wants to turn around.</p>
+<p>There's a second, quieter cost. Grip rises with load, but less than proportionally. The front tires gain less grip than the rears lose, so the four tires together have slightly less total grip than they would with the load spread evenly. Less transfer keeps more of the car's grip in play — one of the real benefits of a lower center of gravity.</p>
+<h2>What changes it, and what doesn't</h2>
+<p><strong>Center of gravity height.</strong> Lowering the heavy parts of the car reduces transfer in direct proportion. Lowering the body on shorter springs helps only by as much as the CG actually drops, which is usually less than the ride-height change suggests.</p>
+<p><strong>Wheelbase.</strong> A longer wheelbase spreads the same tipping effort over a longer lever, so less load moves. It's rarely something you change on a build, but it explains why two cars with the same weight and CG feel different under braking.</p>
+<p><strong>How hard you stop.</strong> Better tires and brakes let the car decelerate harder, which moves more load. That isn't a problem to fix; it's the car using more of its grip.</p>
+<p><strong>Springs, shocks and anti-dive geometry</strong> change how far and how quickly the body pitches, and so how the load changes over the first moments of a stop. They don't change the steady amount set by weight, CG height and wheelbase.</p>
+<p>The same idea applies side to side in a corner, with the track width in place of the wheelbase. There, springs and anti-roll bars do matter for how the transfer is shared between the front and rear axles — which is a large part of how a car's handling balance is tuned.</p>
+<h2>Try it</h2>
+<p>Open the <a href="../../tools/load-transfer/">Load Transfer Calculator</a> and enter 3,000 lb, 52% front, 20 in CG height and 100 in wheelbase, then set braking to 1.0 g. Change one number at a time and watch the front and rear loads. To see it on all four tires at once, with braking and cornering together, try the <a href="../../grip/">interactive tire loads</a> experiment, then <a href="../traction-circle/">read how the traction circle uses those loads</a>.</p>
+<p>CG height is the hardest of the three numbers to measure at home. Where no measured value is available, the ESS models use an estimate — treat any figure you enter the same way, and note it as an estimate when you record a result.</p>
