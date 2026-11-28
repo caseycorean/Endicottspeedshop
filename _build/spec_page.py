@@ -118,6 +118,20 @@ def facts_list(facts, numbers):
     return '<dl class="sp-facts">' + ''.join(out) + '</dl>'
 
 
+
+_PROPER_TRANSMISSION = ('Borg-Warner', 'Tremec', 'F1', 'G96', 'SMG')
+
+
+def _transmission_phrase(value):
+    """'a 6-speed manual', 'an automatic', 'a Tremec T56 six-speed manual': keep maker and model names as written
+    (lowercasing the whole value printed 'tremec t56' and 'f1'), lowercase only a generic first word, and pick a/an
+    (Claude, 28 Nov)."""
+    first = value.split(' ')[0]
+    if not first.startswith(_PROPER_TRANSMISSION):
+        value = value[:1].lower() + value[1:]
+    return ('an ' if value[:1].lower() in 'aeiou' or value.startswith('F1') else 'a ') + value
+
+
 def intro(r):
     k, ident = r['key'], r['identity']
     layout = {'MR': 'mid-engine, rear-drive', 'FR': 'front-engine, rear-drive', 'RR': 'rear-engine, rear-drive', 'FF': 'front-wheel-drive',
@@ -130,7 +144,7 @@ def intro(r):
         if 'torque' in k:
             parts[0] += f' and {num(round(k["torque"]["value"]))} lb-ft'
     if 'transmission' in k:
-        parts[0] += f', with a {h(str(k["transmission"]["value"]).lower())}'
+        parts[0] += f', with {h(_transmission_phrase(str(k["transmission"]["value"])))}'
     text = parts[0] + '.'
     if 'weight' in k:
         w = k['weight']
