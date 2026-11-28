@@ -73,13 +73,13 @@ test('generated pages and the Lab carry the shared skin and approved entrances',
   assert.doesNotMatch(home, /data-showcase=|class="ess-intent"|ess-directory-subnav[^>]*hidden/);
   const buildLanding = readFileSync(new URL('build/index.html', root), 'utf8');
   assert.match(buildLanding, /<h1>Build<\/h1>/);
-  for (const to of ['experience/?custom=1#build', 'experience/#build', 'replay/?mode=single', 'experience/#compare', 'plan/', 'learn/how-ess-measures/'])
+  for (const to of ['experience/?custom=1#build', 'vehicles/', 'experience/#build', 'replay/?mode=single', 'experience/#compare', 'plan/', 'learn/how-ess-measures/'])
     assert.ok(buildLanding.includes(`href="../${to}"`), to);
   assert.match(readFileSync(new URL('learn/how-ess-measures/index.html', root), 'utf8'), /How ESS measures/);
-  assert.match(readFileSync(new URL('learn/index.html', root), 'utf8'), /href="\.\.\/build\/">Go to Build/);
+  assert.match(readFileSync(new URL('learn/index.html', root), 'utf8'), /class="ess-crossover" href="\.\.\/build\/"/);
   assert.doesNotMatch(home, /home-index-search/);
   const improve = readFileSync(new URL("improve/index.html", root), "utf8");
-  assert.match(improve, /<h1>Test<\/h1>/);
+  assert.match(improve, /<h1>Simulators<\/h1>/);
   for (const mode of ["accelerate", "brake", "corner", "entry", "exit", "sequence"]) {
     assert.match(improve, new RegExp('replay/[^"]*#' + mode));
   }

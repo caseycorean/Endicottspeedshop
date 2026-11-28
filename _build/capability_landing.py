@@ -35,6 +35,21 @@ def feature(title, description, path, art, rel="", label="", lazy=True):
             f'<span class="ess-feature-art{"" if is_capture(art) else " ess-icon-art"}">{drawing(art, rel, lazy)}</span><span class="ess-feature-copy">{caption}'
             f'<strong>{escape(title)}</strong><span>{escape(description)}</span></span></a>')
 
+def tiles(items, css="ess-tiles"):
+    """Large whole-card destinations: (path, icon, title, detail)."""
+    return (f'<div class="{css}">' + ''.join(
+        f'<a class="ess-tile" href="{escape(path, quote=True)}">{icon(art)}<strong>{escape(title)}</strong><span>{escape(detail)}</span></a>'
+        for path, art, title, detail in items) + '</div>')
+
+def crossover(text, path, label):
+    return f'<a class="ess-crossover" href="{escape(path, quote=True)}"><span>{escape(text)}</span><strong>{escape(label)}</strong></a>'
+
+def step(number, title, path, detail, more=()):
+    extra = ''.join(f'<a href="{escape(to, quote=True)}">{escape(name)}</a>' for name, to in more)
+    return (f'<li class="ess-step"><span class="ess-step-n" aria-hidden="true">{number}</span><div>'
+            f'<a class="ess-step-main" href="{escape(path, quote=True)}">{escape(title)}</a><p>{escape(detail)}</p>'
+            + (f'<p class="ess-step-more">{extra}</p>' if extra else '') + '</div></li>')
+
 def links(items):
     return '<ul class="ess-task-links">' + ''.join(f'<li><a href="{escape(path)}"><strong>{escape(title)}</strong><span>{escape(detail)}</span></a></li>'
            for path, title, detail in items) + '</ul>'
@@ -48,122 +63,87 @@ def split_section(key, title, intro, art, items):
             f'<strong>{escape(primary_title)} <span aria-hidden="true">→</span></strong></div></a>'
             f'{links(items[1:])}</section>')
 
+def group(title, items):
+    return f'<div class="ess-group"><h3>{escape(title)}</h3>{links(items)}</div>'
+
 def improve():
     replays = "".join(feature(title, desc, f"replay/?{params.replace('car=', 'example=', 1)}#{key}", key, "../", lazy=i>=3)
                       for i, (key, title, desc, params) in enumerate(REPLAYS))
-    return f'''<main class="page ess-capabilities">
-  <header class="ess-section-intro">
-    <h1>Test</h1>
-    <p class="lede">Test one car: watch it run or read the numbers, then try a different gear, a lighter setup or new suspension geometry before you buy parts.</p>
-    <div class="ess-entry-actions">
-      <a class="btn primary" href="../replay/?mode=single">Watch one car</a>
-      <a class="btn secondary" href="../simulate/">Numbers and charts</a>
-      <a class="btn secondary" href="../experience/#build">Modify a car first</a>
-    </div>
-    <p class="ess-entry-aside">Two cars, or before and after a change? <a href="../experience/#compare">Compare them</a>.</p>
-  </header>
-  <nav class="ess-section-index" aria-label="Engineering capabilities">
-    {test_section_links()}
-  </nav>
-  <section class="ess-replay-band" id="replays">
-    <div class="ess-band-heading"><div><h2>Watch it happen</h2><p>Six model-driven replays. Pick a maneuver, then choose the cars or the change you want to test.</p></div>
-    <a href="../simulate/">Numbers and charts →</a></div>
+    return f'''<main class="page ess-capabilities ess-landing">
+  <header class="ess-landing-head"><h1>Simulators</h1>
+    <p class="lede">Watch a car run on the model, then change one thing. Pick a maneuver below, or <a href="../simulate/">see the numbers and charts</a>.</p></header>
+  <section class="ess-replay-band" id="replays" aria-label="Replays">
     <div class="ess-replay-grid">{replays}</div>
   </section>
-  {split_section("handling", "Suspension and handling", "Follow what the wheels and links do as the car moves.", "suspension", [
-      ("../suspension-v2/", "Suspension geometry", "Explore front and rear geometry, camber and roll center."),
-      ("../tools/spring-rate/", "Spring rate and ride frequency", "Find the wheel rate the tire actually feels."),
-      ("../experience/?event=oval#compare", "Compare an oval run", "Compare two setups on the existing modeled oval."),
-  ])}
-  {split_section("drivetrain", "Engine and drivetrain", "Find out where a change helps, and what it costs elsewhere.", "gearing", [
-      ("../experience/#build", "Modify engine or transmission", "Apply a supported donor, or enter your own measured change."),
-      ("../experience/#performance", "Gearing and traction", "Compare ratios, shift speeds, cruise RPM and available grip."),
-      ("../experience/#compare", "Compare modeled acceleration", "Run stock against modified, two cars or multiple setups."),
-  ])}
-  {split_section("grip", "Tires and traction", "See what limits grip when a car accelerates, turns or stops.", "traction", [
-      ("../grip/", "Move load across four tires", "Adjust braking and cornering and see how tire loads respond."),
-      ("../experience/#performance", "Compare tire and surface scenarios", "Check whether wheel force exceeds available grip."),
-      ("../tools/load-transfer/", "Calculate load transfer", "Apply your car’s geometry, weight and acceleration."),
-  ])}
-  {split_section("balance", "Weight and balance", "Find out how much a lighter part helps and where its weight matters.", "balance", [
-      ("../experience/#tools", "Weight and balance experiments", "Use the active vehicle to compare weight placement and ride."),
-      ("../tools/cg-builder/", "Balance and CG Builder", "Work from individual axle or corner weights."),
-      ("../tools/scale-delta/", "Estimate a part from corner scales", "Recover weight and longitudinal position from scale changes."),
-  ])}
+  <section class="ess-landing-section" aria-labelledby="experiments">
+    <h2 id="experiments">Experiments by system</h2>
+    <div class="ess-groups">
+      <div id="handling">{group("Suspension and handling", [
+        ("../suspension-v2/", "Suspension geometry", "Front and rear geometry, camber and roll center."),
+        ("../tools/spring-rate/", "Spring rate and ride frequency", "The wheel rate the tire actually feels."),
+        ("../experience/?event=oval#compare", "Compare an oval run", "Two setups on the modeled oval."),
+      ])}</div>
+      <div id="drivetrain">{group("Engine and drivetrain", [
+        ("../experience/#build", "Modify engine or transmission", "A supported donor, or your own measured change."),
+        ("../experience/#performance", "Gearing and traction", "Ratios, shift speeds, cruise RPM and grip."),
+        ("../experience/#compare", "Compare modeled acceleration", "Stock against modified, or two cars."),
+      ])}</div>
+      <div id="grip">{group("Tires and traction", [
+        ("../grip/", "Move load across four tires", "Brake and corner, and watch the tire loads."),
+        ("../experience/#performance", "Tire and surface scenarios", "Does wheel force exceed available grip?"),
+        ("../tools/load-transfer/", "Calculate load transfer", "Your car’s geometry, weight and acceleration."),
+      ])}</div>
+      <div id="balance">{group("Weight and balance", [
+        ("../experience/#tools", "Weight and balance experiments", "Weight placement and ride on your car."),
+        ("../tools/cg-builder/", "Balance and CG Builder", "Work from axle or corner weights."),
+        ("../tools/scale-delta/", "Estimate a part from corner scales", "Weight and position from scale changes."),
+      ])}</div>
+    </div>
+  </section>
+  {crossover("Want to test your own car?", "../build/", "Build")}
 </main>'''
 
 def learn(review_articles=()):
-    lead = feature("How much grip do you have left while braking?",
-                   "Read the traction circle, then move the brake input in the interactive diagram.",
-                   "articles/traction-circle/#try-it", "traction", "../", "Interactive explanation", False)
-    return f'''<main class="page ess-learning">
-    <header class="ess-section-intro"><h1>Learn</h1><p class="lede">Understand what changes a car’s behavior. Start with a question, then try it on a car.</p>
-      <div class="ess-entry-actions"><a class="btn primary" href="../articles/">Browse articles</a><a class="btn secondary" href="../tools/">Browse calculators</a><a class="btn secondary" href="../vehicles/">Look up a car</a></div>
-      <p class="ess-entry-aside">Ready to try it on your own car? <a href="../build/">Go to Build</a>.</p></header>
-    <div class="ess-learn-lead">{lead}
-    <div><h2 id="engineering-foundations">Start with the fundamentals</h2>{links([
-        ("../articles/traction-circle/", "Understanding the traction circle", "Why a single tire’s grip has to cover braking and turning."),
-        ("../articles/weight-distribution-50-50/", "What 50/50 really means", "The balance number doesn’t tell you how far the weight sits from the center."),
+    """Learn (owner 28 Nov, Learn / Build): lead with what works best today (vehicles, simulators, experiments,
+    calculators); reading follows; one crossover to Build."""
+    return f'''<main class="page ess-learning ess-landing">
+    <header class="ess-landing-head"><h1>Learn</h1><p class="lede">See what makes a car perform, on real cars with real numbers.</p></header>
+    {tiles([
+      ("../vehicles/", "car", "Look up a car", "Specifications and sources for 120 cars."),
+      ("../improve/", "circle-play", "Watch it happen", "Launch, braking and cornering on the model."),
+      ("../suspension-v2/", "move-vertical", "Try an experiment", "Move a suspension pivot and watch the wheel."),
+      ("../tools/", "calculator", "Calculate", "Weight, load transfer, springs and part weights."),
+    ])}
+    <section class="ess-landing-section" aria-labelledby="learn-read">
+      <h2 id="learn-read">Read the fundamentals</h2>
+      {links([
+        ("../articles/traction-circle/#try-it", "Understanding the traction circle", "Interactive: move the brake input and watch the grip that is left for turning."),
+        ("../articles/weight-distribution-50-50/", "What 50/50 really means", "Why where the weight sits matters as much as the split."),
         *((f"../{path}", title, desc) for path, title, _, desc in review_articles),
-    ])}</div></div>
-    <section class="ess-topic-list" aria-labelledby="learn-topics">
-    <h2 id="learn-topics">Put the ideas to work</h2>
-    <div class="ess-topic-row"><div><h3>Grip and load transfer</h3><p>Start with a visual demo, then calculate your own case.</p></div>{links([
-      ("../grip/", "Interactive tire loads", "See braking and cornering move load between tires."),
-      ("../tools/load-transfer/", "Advanced load transfer", "Calculate longitudinal and lateral load with your own settings."),
-    ])}</div>
-    <div class="ess-topic-row"><div><h3>Springs and geometry</h3><p>Understand wheel movement, rates and body motion.</p></div>{links([
-      ("../suspension-v2/", "Explore suspension geometry", "Watch camber and roll center move as travel and geometry change."),
-      ("../tools/spring-rate/", "Calculate ride frequency", "Go from spring rate and motion ratio to wheel rate."),
-    ])}</div>
-    <div class="ess-topic-row"><div><h3>Mass and measurement</h3><p>Use real scale numbers to judge a proposed change.</p></div>{links([
-      ("../tools/scale-delta/", "Find a part’s weight and position", "Compare readings before and after the part comes off."),
-      ("how-ess-measures/", "How ESS measures", "Establish a baseline and check the modeled change."),
-    ])}</div>
+        ("how-ess-measures/", "How ESS measures", "Baselines, estimates and what counts as evidence."),
+      ])}
+      <p class="ess-more-link"><a href="../articles/">All articles</a></p>
     </section>
-    <section class="ess-topic-list" aria-labelledby="learn-watch">
-    <h2 id="learn-watch">See it happen</h2>
-    <div class="ess-topic-row"><div><h3>Simulators</h3><p>Watch a car launch, brake and corner on the model, then change one thing.</p></div>{links([
-      ("../replay/?mode=single", "Watch one car", "Launch, braking, cornering and corner sequences."),
-      ("../improve/", "All simulators and experiments", "Every replay and engineering experiment in one place."),
-    ])}</div>
-    <div class="ess-topic-row"><div><h3>Vehicles</h3><p>Real specifications and sources behind every model.</p></div>{links([
-      ("../vehicles/", "Find a car", "Specifications and sources for 120 cars."),
-      ("../vehicles/compare/", "Why two cars differ", "Put two cars’ specifications side by side."),
-    ])}</div>
-    </section>
+    {crossover("Ready to try it on your car?", "../build/", "Build")}
 </main>'''
 
-
 def build_landing():
-    """Build: one visitor intention across existing capabilities (owner 28 Nov, Learn / Build). No new tools."""
-    return f'''<main class="page ess-learning ess-build-landing">
-    <header class="ess-section-intro"><h1>Build</h1><p class="lede">Make your car better. Start with your car, try a change, test and compare it, then plan what to do first. Your car stays with you from step to step.</p>
-      <div class="ess-entry-actions"><a class="btn primary" href="../experience/?custom=1#build">Start with my car</a><a class="btn secondary" href="../vehicles/">Find a documented car</a><a class="btn secondary" href="../experience/?view=garage#garage">My Garage</a></div>
-      <p class="ess-entry-aside">Not sure why a result moved? <a href="../learn/">Learn the principles</a>.</p></header>
-    <section class="ess-topic-list" aria-labelledby="build-steps">
-    <h2 id="build-steps">From idea to decision</h2>
-    <div class="ess-topic-row"><div><h3>1 · Choose the car</h3><p>Your own measurements, or a documented car to start from.</p></div>{links([
-      ("../experience/?custom=1#build", "Enter my own car", "Weight, wheelbase, tires, power and gearing."),
-      ("../vehicles/", "Find a car", "Specifications and sources for 120 cars."),
-    ])}</div>
-    <div class="ess-topic-row"><div><h3>2 · Make a change</h3><p>Swap a part, change gearing or move suspension geometry.</p></div>{links([
-      ("../experience/#build", "Modify a car", "Engine, transmission, tires, weight and more."),
-      ("../suspension-v2/", "Suspension geometry", "Move a pivot and watch camber and roll center."),
-    ])}</div>
-    <div class="ess-topic-row"><div><h3>3 · Test it</h3><p>Watch it run, or read the numbers.</p></div>{links([
-      ("../replay/?mode=single", "Watch one car", "Launch, braking, cornering and corner sequences."),
-      ("../simulate/", "Numbers and charts", "Acceleration, gearing and grip results."),
-      ("../improve/", "All tests", "Every simulator and experiment."),
-    ])}</div>
-    <div class="ess-topic-row"><div><h3>4 · Compare</h3><p>Before and after one change, or two different cars.</p></div>{links([
-      ("../experience/#compare", "Compare results", "Two cars, or two setups of one car."),
-      ("../replay/?mode=change", "Watch before and after", "See one change side by side."),
-    ])}</div>
-    <div class="ess-topic-row"><div><h3>5 · Plan and measure</h3><p>Decide what to do first, then check the result on the car.</p></div>{links([
-      ("../plan/", "Plan a project", "Set a goal and decide what to change first."),
-      ("../tools/scale-delta/", "Measure a part on the scales", "Find a part’s weight and position from corner readings."),
-      ("../learn/how-ess-measures/", "How ESS measures", "Baselines, estimates and what counts as evidence."),
-    ])}</div>
+    """Build (owner 28 Nov, Learn / Build): start with a car, then four plain steps on existing routes.
+    The working car carries through every step. No new tools."""
+    return f'''<main class="page ess-learning ess-landing ess-build-landing">
+    <header class="ess-landing-head"><h1>Build</h1><p class="lede">Make your car better. Your car stays with you from step to step.</p></header>
+    {tiles([
+      ("../experience/?custom=1#build", "wrench", "Start with my car", "Enter weight, tires, power and gearing."),
+      ("../vehicles/", "car", "Pick a documented car", "Start from one of 120 cars with sources."),
+    ], "ess-tiles ess-tiles-two")}
+    <section class="ess-landing-section" aria-labelledby="build-steps">
+      <h2 id="build-steps">Then</h2>
+      <ol class="ess-steps">
+        {step(2, "Make a change", "../experience/#build", "Swap a part, change gearing or weight.", [("Suspension geometry", "../suspension-v2/")])}
+        {step(3, "Test it", "../replay/?mode=single", "Watch it run on the model.", [("Numbers and charts", "../simulate/"), ("All simulators", "../improve/")])}
+        {step(4, "Compare", "../experience/#compare", "Before and after, or two cars.", [("Watch before and after", "../replay/?mode=change")])}
+        {step(5, "Plan the project", "../plan/", "Decide what to change first.", [("Measure a part", "../tools/scale-delta/"), ("How ESS measures", "../learn/how-ess-measures/")])}
+      </ol>
     </section>
+    {crossover("Not sure why a result moved?", "../learn/", "Learn")}
 </main>'''

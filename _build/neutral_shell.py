@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 # Learn / Build: each page belongs to the intention it most often serves; shared pages stay reachable from both menus.
-ACTIVE = {"Vehicles": "Learn", "Compare": "Learn", "Explore": "Learn", "Compare vehicles": "Learn", "Vehicle Lab": "Build", "Improve": "Build", "Test": "Build",
+ACTIVE = {"Vehicles": "Learn", "Compare": "Learn", "Explore": "Learn", "Compare vehicles": "Learn", "Vehicle Lab": "Build", "Improve": "Learn", "Test": "Learn",
           "Plan": "Build", "Learn": "Learn", "Tools": "Learn", "Articles": "Learn", "Research": "Learn"}
 STANDALONE = {"experience/index.html": "Build", "replay/index.html": "Build",
               "simulate/index.html": "Build", "suspension-v2/index.html": "Build",

@@ -471,3 +471,62 @@ body[data-ess-tone=neutral][data-ess-tone]{
 .ess-directory-body a[data-ess-section="My Garage"],.ess-directory-body a[data-ess-section="My Garage"]:hover{
   border:1px solid #c9dcf2;border-inline-start:1px solid #c9dcf2;background:#eaf2fb}
 .ess-directory-body a[data-ess-section="My Garage"]:hover{background:#dde9f8}
+
+/* ---- Learn / Build convergence (owner 28 Nov): one quiet card language across the site ---- */
+/* No heavy blue accent bars on any card; a plain restrained outline, darker on hover. */
+[data-ess-tone=neutral] :is(.ess-intent,.ess-feature-card,.ess-task-links a,.plan-add button,.ess-band-card,.ess-capability-band .ess-task-links a,.garage-card,.sg-weight-basis,.ess-home-continue){
+  border:1px solid var(--np-rule)!important}
+[data-ess-tone=neutral] :is(.ess-intent,.ess-task-links a,.ess-band-card,.garage-card):is(:hover,:focus-visible){border-color:var(--np-edge)!important}
+/* Link cards: the title reads as the link (blue, arrow); the description is plain text, never underlined. */
+[data-ess-tone=neutral] main .ess-task-links a,[data-ess-tone=neutral] main .ess-task-links a *{text-decoration:none!important}
+[data-ess-tone=neutral] .ess-task-links a{grid-template-columns:minmax(0,1fr) auto;column-gap:.6rem;align-items:center;background:#fff}
+[data-ess-tone=neutral] .ess-task-links a strong{grid-column:1;color:var(--np-blue)}
+[data-ess-tone=neutral] .ess-task-links a span{grid-column:1}
+[data-ess-tone=neutral] .ess-task-links a::after{content:'→';grid-column:2;grid-row:1/3;color:var(--np-blue);font-size:1.1rem}
+/* Inline links in running text stay underlined so they are recognizable. */
+[data-ess-tone=neutral] main :is(p,li) > a:not([class]){text-decoration:underline;text-underline-offset:.16em}
+
+/* Landing pages: short head, big destinations, one plain section, one crossover */
+.ess-landing{max-width:62rem}
+.ess-landing-head{margin:clamp(.6rem,3vw,1.6rem) 0 1rem}
+.ess-landing-head h1{margin:0 0 .3rem}
+.ess-landing-head .lede{margin:0;max-width:40rem}
+.ess-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.55rem,2vw,1rem)}
+@media(min-width:900px){.ess-tiles:not(.ess-tiles-two){grid-template-columns:repeat(4,minmax(0,1fr))}}
+[data-ess-tone=neutral] .ess-tile{display:flex;flex-direction:column;gap:.3rem;min-height:9.5rem;padding:clamp(.8rem,3vw,1.2rem);
+  background:#fff;border:1px solid var(--np-rule);border-radius:var(--np-radius);color:var(--np-ink);text-decoration:none}
+[data-ess-tone=neutral] .ess-tile:is(:hover,:focus-visible){border-color:var(--np-edge);background:var(--np-soft)}
+.ess-tile .ess-icon{width:1.8rem;height:1.8rem;color:var(--np-blue)}
+.ess-tile strong{font-size:clamp(1.08rem,4.2vw,1.3rem);line-height:1.15;color:var(--np-ink);margin-top:.15rem}
+.ess-tile span{color:var(--np-copy);font-size:clamp(.88rem,3.4vw,.98rem);line-height:1.35}
+.ess-tile::after{content:'→';margin-top:auto;color:var(--np-blue);font-size:1.2rem}
+.ess-landing-section{margin-top:clamp(1.4rem,5vw,2.4rem)}
+.ess-landing-section > h2{font-size:clamp(1.2rem,4.4vw,1.5rem);margin:0 0 .7rem}
+.ess-more-link{margin:.7rem 0 0}
+[data-ess-tone=neutral] .ess-crossover{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:clamp(1.4rem,5vw,2.4rem);
+  min-height:60px;padding:.85rem 1rem;border:1px solid #c9dcf2;border-radius:var(--np-radius);background:#eaf2fb;color:var(--np-ink);text-decoration:none}
+.ess-crossover:is(:hover,:focus-visible){background:#dde9f8}
+.ess-crossover strong{color:var(--np-blue);font-size:1.1rem;white-space:nowrap}
+.ess-crossover strong::after{content:' →'}
+/* Build steps */
+.ess-steps{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.ess-step{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.7rem;align-items:start;padding:.75rem .85rem;border:1px solid var(--np-rule);border-radius:var(--np-radius);background:#fff}
+.ess-step-n{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--np-rule);color:var(--np-blue);font-weight:700}
+.ess-step p{margin:.1rem 0 0;color:var(--np-copy);font-size:.95rem}
+[data-ess-tone=neutral] .ess-step-main{display:inline-flex;align-items:center;min-height:2rem;font-weight:700;font-size:1.1rem;color:var(--np-blue);text-decoration:none}
+.ess-step-main::after{content:' →';white-space:pre}
+.ess-step-more{display:flex;flex-wrap:wrap;gap:.1rem 1rem}
+.ess-step-more a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.16em}
+/* Simulators hub: experiment groups */
+.ess-groups{display:grid;gap:1rem}
+@media(min-width:760px){.ess-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ess-group h3{font-size:1.05rem;margin:0 0 .4rem}
+.ess-capabilities.ess-landing .ess-replay-band{margin-top:.4rem}
+
+/* Menu: both intentions with four destinations each, visible together on a phone */
+.ess-directory-group{display:block}
+.ess-directory-tiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.1rem 0 .35rem!important;padding:0!important;border:0!important}
+.ess-directory-tiles a{justify-content:flex-start;min-height:44px;padding:.35rem .7rem!important;border:1px solid var(--np-rule);border-radius:6px;background:#fff;font-size:.98rem}
+.ess-directory-tiles a::after{content:none!important}
+.ess-directory-tiles a:is(:hover,:focus-visible){background:var(--np-soft);text-decoration:none!important;border-color:var(--np-edge)}
+.ess-directory-section{font-size:1.06rem}
