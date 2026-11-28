@@ -137,7 +137,7 @@ def build_landing():
       ("../vehicles/", "car", "Pick a documented car", "Start from one of 120 cars with sources."),
     ], "ess-tiles ess-tiles-two")}
     <section class="ess-landing-section" aria-labelledby="build-steps">
-      <h2 id="build-steps">Then</h2>
+      <h2 id="build-steps">Then, step by step</h2>
       <ol class="ess-steps">
         {step(2, "Make a change", "../experience/#build", "Swap a part, change gearing or weight.", [("Suspension geometry", "../suspension-v2/")])}
         {step(3, "Test it", "../replay/?mode=single", "Watch it run on the model.", [("Numbers and charts", "../simulate/"), ("All simulators", "../improve/")])}

@@ -535,3 +535,38 @@ body[data-ess-tone=neutral][data-ess-tone]{
 .plan-guide-fold>summary{min-height:52px;display:flex;align-items:center;padding:.6rem 1rem;cursor:pointer;font-weight:700;color:var(--np-blue)}
 .plan-guide-fold[open]>summary{border-bottom:1px solid var(--np-rule)}
 .plan-guide-fold>.plan-guide{padding:0 1rem 1rem}
+
+/* ---- Owner laptop review 28 Nov: less washed out. Same palette, stronger values; shared tokens only. ---- */
+body[data-ess-tone=neutral][data-ess-tone]{
+  --np-rule:#cbb7a0;--np-edge:#8f7357;--np-ink:#1d252c;--np-copy:#3f474e;--np-blue:#1f5486;--np-blue-dark:#173e63
+}
+[data-ess-tone=neutral] :is(.ess-path,.ess-tile,.ess-step,.ess-task-links a,.ess-feature-card,.ess-directory-tiles a){border-color:var(--np-rule)}
+[data-ess-tone=neutral] :is(.ess-path,.ess-tile,.ess-task-links a,.ess-step):is(:hover,:focus-visible){border-color:var(--np-blue)!important;background:#fff;box-shadow:0 1px 0 var(--np-rule),0 6px 18px #1d252c14}
+.ess-path .ess-icon,.ess-tile .ess-icon,.ess-path-garage .ess-icon{stroke-width:2.25}
+.ess-path strong,.ess-tile strong{font-weight:800;letter-spacing:-.01em}
+.ess-landing-head h1{font-weight:800;letter-spacing:-.015em}
+.ess-landing-section>h2{color:var(--np-ink)}
+/* Desktop: a composed layout rather than a stretched phone one */
+@media(min-width:900px){
+  .ess-home-paths{max-width:60rem;padding-block:3.5rem 3rem}
+  .ess-paths{gap:1.5rem}
+  [data-ess-tone=neutral] .ess-path{min-height:19rem;padding:2.2rem 2.2rem 1.8rem;gap:.7rem}
+  .ess-path .ess-icon{width:3rem;height:3rem}
+  .ess-path strong{font-size:2.6rem}
+  .ess-path > span{font-size:1.15rem;max-width:26rem}
+  [data-ess-tone=neutral] .ess-path-garage{margin-top:1.5rem;padding:1.1rem 1.4rem}
+  .ess-landing-head{margin:2.4rem 0 1.6rem}
+  .ess-landing-head h1{font-size:3.2rem;line-height:1.02}
+  .ess-landing-head .lede{font-size:1.2rem}
+  [data-ess-tone=neutral] .ess-tile{min-height:12rem;padding:1.4rem}
+  .ess-tile .ess-icon{width:2.3rem;height:2.3rem}
+  .ess-tile strong{font-size:1.4rem}
+  .ess-tiles-two{grid-template-columns:repeat(2,minmax(0,22rem))}
+  .ess-task-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+  .ess-task-links li+li{border-top:0}
+  .ess-groups .ess-task-links{grid-template-columns:minmax(0,1fr)}
+  .ess-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Link-card lists: one outline per card, even spacing (no doubled divider lines) */
+[data-ess-tone=neutral] .ess-landing .ess-task-links{display:grid;gap:.45rem}
+[data-ess-tone=neutral] .ess-landing .ess-task-links li+li{border-top:0}
