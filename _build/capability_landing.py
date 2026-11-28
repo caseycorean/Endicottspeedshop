@@ -34,8 +34,13 @@ def links(items):
            for path, title, detail in items) + '</ul>'
 
 def split_section(key, title, intro, art, items):
-    return (f'<section class="ess-capability-band" id="{key}"><div><h2>{title}</h2><p>{intro}</p>'
-            f'<div class="ess-band-art">{drawing(art, "../")}</div></div>{links(items)}</section>')
+    primary_path, primary_title, _ = items[0]
+    return (f'<section class="ess-capability-band" id="{key}">'
+            f'<a class="ess-band-card" href="{escape(primary_path, quote=True)}" aria-label="{escape(primary_title, quote=True)}">'
+            f'<span class="ess-band-art">{drawing(art, "../")}</span>'
+            f'<div class="ess-band-copy"><h2>{title}</h2><span>{intro}</span>'
+            f'<strong>{escape(primary_title)} <span aria-hidden="true">→</span></strong></div></a>'
+            f'{links(items[1:])}</section>')
 
 def improve():
     replays = "".join(feature(title, desc, f"replay/?{params.replace('car=', 'example=', 1)}#{key}", key, "../", lazy=i>=3)
@@ -44,7 +49,10 @@ def improve():
   <header class="ess-section-intro">
     <h1>Test</h1>
     <p class="lede">Try a different gear, a lighter setup or a new suspension geometry. See what changes before you buy parts.</p>
-    <a class="btn primary" href="../experience/#build">Modify a vehicle</a>
+    <div class="ess-entry-actions">
+      <a class="btn primary" href="../experience/#build">Modify and test one car</a>
+      <a class="btn secondary" href="../experience/#compare">Compare performance</a>
+    </div>
   </header>
   <nav class="ess-section-index" aria-label="Engineering capabilities">
     {test_section_links()}
@@ -69,7 +77,7 @@ def improve():
       ("../experience/#performance", "Compare tire and surface scenarios", "Check whether wheel force exceeds available grip."),
       ("../tools/load-transfer/", "Calculate load transfer", "Apply your car’s geometry, weight and acceleration."),
   ])}
-  {split_section("balance", "Weight and balance", "Find out how much a lighter part helps and where its weight matters.", "compare", [
+  {split_section("balance", "Weight and balance", "Find out how much a lighter part helps and where its weight matters.", "balance", [
       ("../experience/#tools", "Weight and balance experiments", "Use the active vehicle to compare weight placement and ride."),
       ("../tools/cg-builder/", "Balance and CG Builder", "Work from individual axle or corner weights."),
       ("../tools/scale-delta/", "Estimate a part from corner scales", "Recover weight and longitudinal position from scale changes."),
@@ -81,7 +89,8 @@ def learn(review_articles=()):
                    "Read the traction circle, then move the brake input in the interactive diagram.",
                    "articles/traction-circle/#try-it", "traction", "../", "Interactive explanation", False)
     return f'''<main class="page ess-learning">
-    <header class="ess-section-intro"><h1>Learn</h1><p class="lede">Understand what changes a car’s behavior. Start with a question, then try it on a car.</p></header>
+    <header class="ess-section-intro"><h1>Learn</h1><p class="lede">Understand what changes a car’s behavior. Start with a question, then try it on a car.</p>
+      <div class="ess-entry-actions"><a class="btn primary" href="../articles/">Browse articles</a><a class="btn secondary" href="../tools/">Browse calculators</a></div></header>
     <div class="ess-learn-lead">{lead}
     <div><h2 id="engineering-foundations">Start with the fundamentals</h2>{links([
         ("../articles/traction-circle/", "Understanding the traction circle", "Why a single tire’s grip has to cover braking and turning."),
@@ -103,5 +112,4 @@ def learn(review_articles=()):
       ("../build/", "How ESS measures", "Establish a baseline and check the modeled change."),
     ])}</div>
     </section>
-    <p class="ess-resource-links"><a href="../articles/">All engineering articles</a><a href="../tools/">All calculators</a></p>
 </main>'''

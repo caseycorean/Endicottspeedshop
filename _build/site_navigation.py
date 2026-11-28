@@ -16,6 +16,7 @@ SECTIONS = (
         ("Compare modeled performance", "experience/#compare"),
     )),
     ("Test", "improve/", (
+        ("Test one car", "experience/#build"),
         ("Explore all tests", "improve/"),
         *((label, "improve/#" + key) for key, label in TEST_TOPICS if key != "grip"),
         ("Engineering calculators", "tools/"),
@@ -29,6 +30,11 @@ SECONDARY = (
     ("About", "about/"),
     ("Contact", "contact/"),
     ("Follow the work", "about/#follow"),
+)
+
+DIRECT = (
+    ("Modify a car", "experience/#build"),
+    ("Articles", "articles/"),
 )
 
 def url(rel, path):
@@ -55,6 +61,7 @@ def directory(rel, active):
           <ul class="ess-directory-subnav" id="{key}" hidden>{links}</ul>
         </li>''')
     extra = ''.join(f'<li><a href="{url(rel, path)}">{escape(label)}</a></li>' for label, path in SECONDARY)
+    shortcuts = ''.join(f'<a href="{url(rel, path)}">{escape(label)}</a>' for label, path in DIRECT)
     return f'''<dialog class="ess-directory" id="ess-site-directory" aria-labelledby="ess-directory-title">
       <div class="ess-directory-bar">
         <h2 id="ess-directory-title">Site directory</h2>
@@ -65,6 +72,7 @@ def directory(rel, active):
       <nav class="ess-directory-body" aria-label="Site directory">
         <a class="ess-directory-home" href="{url(rel, "")}">Home</a>
         <ul class="ess-directory-groups">{''.join(groups)}</ul>
+        <div class="ess-directory-shortcuts" aria-label="Direct links">{shortcuts}</div>
         <ul class="ess-directory-secondary" aria-label="More from ESS">{extra}</ul>
       </nav>
     </dialog>'''

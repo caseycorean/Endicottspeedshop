@@ -10,7 +10,7 @@ INTENTS = (
 )
 FEATURED = (
     ("Two Camaros, two generations", "Watch a 1991 Z28 and a 2002 SS launch on the modeled strip.", "replay/?car=camaro#accelerate", "accelerate", "Acceleration replay"),
-    ("How does a Miata measure up to a Type R?", "Put two different approaches to performance next to each other.", MATCHUP, "compare", "Published specifications"),
+    ("How does a Miata measure up to a Type R?", "Put two different approaches to performance next to each other.", MATCHUP, "miata-type-r", "Published specifications"),
     ("What is worth changing first?", "Start with one goal and take it from experiment to decision.", "plan/", "plan", "Development plan"),
     ("How much grip is left when you brake?", "Start with the traction circle, then try it yourself.", "articles/traction-circle/#try-it", "traction", "Interactive explanation"),
 )
@@ -20,7 +20,7 @@ DISCOVERY = (
     ("Z06 and ZL1, fifteen years apart", "Compare the lightweight C5 Corvette with a supercharged Camaro.", MUSCLE_MATCHUP, "compare", "Published specifications"),
     ("Move a suspension pivot", "Follow what changes about wheel angle and roll center.", "suspension-v2/", "suspension", "Geometry experiment"),
     ("Does a shorter gear help everywhere?", "Compare launch, shift speed and highway RPM.", "experience/#performance", "gearing", "Gearing experiment"),
-    ("What 50/50 weight really means", "Find out why where the weight sits matters as much as the split.", "articles/weight-distribution-50-50/", "compare", "Engineering article"),
+    ("What 50/50 weight really means", "Find out why where the weight sits matters as much as the split.", "articles/weight-distribution-50-50/", "balance", "Engineering article"),
 )
 
 def showcase(identifier, title, items, rel, size=1):

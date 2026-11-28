@@ -20,7 +20,7 @@ def header(rel, active=""):
     <nav class="ess-primary-nav" aria-label="Main navigation">{links}</nav>
     <button class="ess-directory-open" type="button" data-directory-open aria-haspopup="dialog"
             aria-label="Menu" aria-expanded="false" aria-controls="ess-site-directory" hidden>
-      <span class="ess-menu-icon" aria-hidden="true"></span>
+      <span class="ess-menu-icon" aria-hidden="true"></span><span>Menu</span>
     </button>
   </div>
 </header>
