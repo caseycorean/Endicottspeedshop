@@ -50,9 +50,28 @@ def step(number, title, path, detail, more=()):
             f'<a class="ess-step-main" href="{escape(path, quote=True)}">{escape(title)}</a><p>{escape(detail)}</p>'
             + (f'<p class="ess-step-more">{extra}</p>' if extra else '') + '</div></li>')
 
+# Article directory images (owner 28 Nov): a representative picture beside an article's title where one exists.
+# Keyed by article slug; files live in assets/editorial/<slug>/. Articles without one stay text-only.
+THUMBS = {
+    "proportion-before-paint": ("proportion/thumb.svg", "Side-profile drawing of a coupe with its wheels near the corners"),
+    "plan-before-you-buy": ("plan/thumb.svg", "Goal, test, measure: the planning loop"),
+    "cobra-daytona-coupe": ("cobra-daytona-coupe/power-vs-speed.svg", "Chart of power needed rising with the cube of top speed"),
+}
+
+def _thumb(path):
+    slug = path.rstrip("/").split("/")[-1].split("#")[0]
+    if slug not in THUMBS:
+        return ""
+    src, alt = THUMBS[slug]
+    return f'<img class="ess-link-thumb" src="../assets/editorial/{escape(src)}" alt="{escape(alt)}" width="112" height="64" loading="lazy">'
+
 def links(items):
-    return '<ul class="ess-task-links">' + ''.join(f'<li><a href="{escape(path)}"><strong>{escape(title)}</strong><span>{escape(detail)}</span></a></li>'
-           for path, title, detail in items) + '</ul>'
+    out = []
+    for path, title, detail in items:
+        thumb = _thumb(path)
+        cls = ' class="has-thumb"' if thumb else ''
+        out.append(f'<li{cls}><a href="{escape(path)}">{thumb}<strong>{escape(title)}</strong><span>{escape(detail)}</span></a></li>')
+    return '<ul class="ess-task-links">' + ''.join(out) + '</ul>'
 
 def split_section(key, title, intro, art, items):
     primary_path, primary_title, _ = items[0]

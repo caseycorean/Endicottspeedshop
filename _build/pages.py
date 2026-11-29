@@ -24,12 +24,19 @@ STANDALONE_ARTICLES = [
   "How much load moves onto the front tires in a hard stop, and the three numbers that decide it."),
  ("articles/herb-adams-chassis-engineer/", "Herb Adams and the Gray Ghost: Soft Springs, Big Bars", "Feature · Engineers",
   "The Pontiac engineer behind the Trans Am raced a family Tempest against Donohue, then wrote the book on chassis setup."),
+ ("articles/proportion-before-paint/", "What Makes a Car Look Right: Proportion Before Paint", "Feature · Design",
+  "Wheels at the corners, arches filled, a long dash-to-axle and a settled stance — illustrated, one change at a time."),
+ ("articles/plan-before-you-buy/", "Why We Plan Before We Buy Anything", "Build planning",
+  "Six steps and one rule of sequence that keep a project car from costing twice what it should."),
  ("articles/mark-stielow-pro-touring/", "Mark Stielow and the Camaro That Learned to Turn", "Feature · Builders",
   "How a GM engineer's One Lap of America Camaro helped start pro touring, and why it was a systems problem, not a horsepower one."),
  ("articles/cobra-daytona-coupe/", "The Cobra Daytona Coupe: Finding Speed in the Air", "Feature · Engineering history",
   "How Peter Brock's Kamm-tail coupe found the top speed the Cobra roadster lacked, and why drag mattered more than power."),
 ]
 ARTICLES += STANDALONE_ARTICLES
+# Directory order (owner 28 Nov): alternate features and fundamentals so the first screen shows the range.
+ARTICLE_ORDER = ['proportion-before-paint', 'traction-circle', 'cobra-daytona-coupe', 'weight-distribution-50-50', 'plan-before-you-buy',
+                 'mark-stielow-pro-touring', 'herb-adams-chassis-engineer', 'load-transfer-braking', 'spring-rate-vs-wheel-rate', 'why-0-60-times-disagree']
 REVIEW_ARTICLES = []  # drafts awaiting editorial review (preview builds only)
 TOOLS = [
  ("tools/cg-builder/", "Balance & CG Builder", "New",
@@ -114,7 +121,8 @@ def build(page):
     # ARTICLES HUB
     page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",
          hub("Articles", "Engineering explained with real numbers, and the cars and people behind it — each with something to try.",
-             [(f"../{path}", title, desc) for path, title, _, desc in ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else [])]
+             sorted([(f"../{path}", title, desc) for path, title, _, desc in ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else [])],
+                    key=lambda item: ARTICLE_ORDER.index(item[0].rstrip("/").split("/")[-1]) if item[0].rstrip("/").split("/")[-1] in ARTICLE_ORDER else 99)
              + [("../learn/how-ess-measures/", "How ESS measures", "Baselines, estimates and what counts as evidence.")],
              ("Ready to try it on your car?", "../build/", "Build")), active="Articles", journey=False)
 
