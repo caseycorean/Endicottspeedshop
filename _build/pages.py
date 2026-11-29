@@ -1,5 +1,6 @@
 # Page content for endicottspeedshop.com. Edit here, then run: python3 _build/build.py
-import json, os
+import json, os, re
+from html import escape, unescape
 from icons import icon
 from reference_pages import discovery
 from pathlib import Path
@@ -37,8 +38,6 @@ STANDALONE_ARTICLES = [
 ]
 ARTICLES += STANDALONE_ARTICLES
 # Directory order (owner 28 Nov): alternate features and fundamentals so the first screen shows the range.
-ARTICLE_ORDER = ['proportion-before-paint', 'traction-circle', 'cobra-daytona-coupe', 'factory-in-the-garage', 'weight-distribution-50-50', 'plan-before-you-buy',
-                 'mark-stielow-pro-touring', 'herb-adams-chassis-engineer', 'load-transfer-braking', 'spring-rate-vs-wheel-rate', 'why-0-60-times-disagree']
 REVIEW_ARTICLES = []  # drafts awaiting editorial review (preview builds only)
 TOOLS = [
  ("tools/cg-builder/", "Balance & CG Builder", "New",
@@ -74,6 +73,49 @@ GOALS = [
 def GOALS_HTML(rel):
     return "".join(f'<article class="card goal"><h3>{g}</h3><p>{d}</p><ul class="links">' +
                    "".join(f'<li><a href="{rel}{h}">{n}</a></li>' for n, h in links) + '</ul></article>' for g, d, links in GOALS)
+
+def article_directory(articles):
+    groups = {
+        "Engineering foundations": [],
+        "Cars and people": [],
+        "Design and build planning": [],
+    }
+    for path, title, kicker, description in articles:
+        if kicker.startswith("Engineering"):
+            group = "Engineering foundations"
+        elif kicker in ("Feature · Engineering history", "Feature · Builders", "Feature · Engineers"):
+            group = "Cars and people"
+        else:
+            group = "Design and build planning"
+        slug = path.rstrip("/").split("/")[-1]
+        body = (Path(HERE) / "content" / f"{slug}.html").read_text(encoding="utf-8")
+        body = re.sub(r"<(?:script|style)\b[^>]*>.*?</(?:script|style)>", "", body, flags=re.S)
+        words = " ".join(unescape(re.sub(r"<[^>]+>", " ", body)).split())
+        groups[group].append(
+            f'<li data-article-entry data-search="{escape(words)}">'
+            f'<a href="../{escape(path)}">{escape(title)}</a><p>{escape(description)}</p></li>'
+        )
+    groups["Engineering foundations"].append(
+        '<li data-article-entry><a href="../learn/how-ess-measures/">How ESS measures</a>'
+        '<p>Baselines, estimates and what counts as evidence.</p></li>'
+    )
+    sections = "".join(
+        f'<details open data-article-group><summary>{escape(name)}</summary><ul>{"".join(items)}</ul></details>'
+        for name, items in groups.items() if items
+    )
+    feature = ('<a class="article-directory-feature" href="cobra-daytona-coupe/">'
+               '<img src="../assets/editorial/cobra-daytona-coupe/csx2287.webp" alt="" width="1280" height="854">'
+               '<div><span>Featured</span><strong>The Cobra Daytona Coupe</strong>'
+               '<span>Finding speed in the air</span></div></a>')
+    return (
+        '<main class="page ess-landing article-directory" data-article-directory>'
+        '<header class="ess-landing-head"><h1>Articles</h1></header>'
+        f'{feature}<div class="article-directory-search" hidden>'
+        '<label for="article-search">Search articles</label><input type="search" id="article-search" placeholder="Try spring rate or Daytona">'
+        '<p role="status" data-article-count></p></div>'
+        f'{sections}</main>'
+    )
+
 
 def journey(path, rel):
     """Mount point for the model-driven 'try it on a car' band (experience/journey.mjs). Visible content, filled by the
@@ -122,11 +164,9 @@ def build(page):
 
     # ARTICLES HUB
     page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",
-         hub("Articles", "Engineering explained with real numbers, and the cars and people behind it — each with something to try.",
-             sorted([(f"../{path}", title, desc) for path, title, _, desc in ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else [])],
-                    key=lambda item: ARTICLE_ORDER.index(item[0].rstrip("/").split("/")[-1]) if item[0].rstrip("/").split("/")[-1] in ARTICLE_ORDER else 99)
-             + [("../learn/how-ess-measures/", "How ESS measures", "Baselines, estimates and what counts as evidence.")],
-             ("Ready to try it on your car?", "../build/", "Build")), active="Articles", journey=False)
+         article_directory(ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else [])),
+         active="Articles", journey=False,
+         extra_head='<script type="module" src="../experience/editorial-examples.mjs"></script>')
 
     page("learn/how-ess-measures/index.html", "How ESS measures | Endicott Speed Shop",
          "How Endicott Speed Shop establishes a measurable baseline, models changes and checks the results.",

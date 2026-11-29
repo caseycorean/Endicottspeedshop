@@ -80,7 +80,7 @@ def render(page, r, private):
         related = ('<section class="sd-related" aria-labelledby="related-h"><h2 id="related-h">Nearby in the library</h2><ul>'
                    + ''.join(f'<li><a href="../{h(o["slug"])}/">{h(o["title"])}</a></li>' for o in r['related'])
                    + '</ul><p><a href="../">All vehicle specifications</a></p></section>')
-    lab = (f'<a class="sd-btn" data-sp-lab="build" href="../../experience/?via=reference{h(r["links"]["lab"]["build"])}">Open in the Vehicle Lab</a>'
+    lab = (f'<a class="sd-btn" data-sp-lab="build" href="../../experience/?via=reference{h(r["links"]["lab"]["build"])}">Open in Build</a>'
            if runs else '')
     data = json.dumps({k: r[k] for k in ('schema', 'id', 'slug', 'title', 'variant', 'identity', 'key', 'tires', 'model', 'links', 'compareWith')},
                       ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
@@ -89,7 +89,7 @@ def render(page, r, private):
     if runs:
         discover = f'''<section class="sd-discover" id="explore" aria-labelledby="discover-h">
 <div class="sd-shell"><div class="sd-discover-head"><h2 id="discover-h">Questions this car raises</h2>
-<p>Pick one. Each answer is worked out from this car’s own numbers, and anything you change carries through every question, the readout and the Vehicle Lab.</p></div>
+<p>Pick one. Each answer is worked out from this car’s own numbers, and anything you change carries through every question, the readout and in Build.</p></div>
 <ol class="sd-cards" aria-label="Questions to explore">{''.join(cards)}</ol>
 <div class="sd-work"><section class="sd-bench" id="sd-bench" data-sd-bench aria-live="polite" tabindex="-1"><p class="sd-loading">Loading the experiment…</p></section>
 <details class="sd-readout" data-sd-readout open><summary data-sd-dock></summary><div data-sd-readout-body></div></details></div>

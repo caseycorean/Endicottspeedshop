@@ -142,7 +142,7 @@ def render(page, r, private):
     if runs:
         explore = '''<section class="section sg-explore" id="explore" aria-labelledby="explore-h">
 <div class="section-label">Explore this car</div><h2 id="explore-h">From the numbers to what they mean</h2>
-<p>Pick a question. Every answer is worked out from this car’s specifications through the ESS model, and every change you try follows you through the page and into the Vehicle Lab.</p>
+<p>Pick a question. Every answer is worked out from this car’s specifications through the ESS model, and every change you try follows you through the page and into Build.</p>
 <div class="sg-legend" aria-label="Color key"><span><i class="k-stock"></i>Stock</span><span><i class="k-mod"></i>Your change</span><span><i class="k-ok"></i>Within grip</span><span><i class="k-over"></i>Past the limit</span><span><i class="k-est"></i>Estimate</span></div>
 <div class="sg-bar" data-sg-bar aria-label="Your car, live from the model"></div>
 <div class="sg-layout"><nav class="sg-toc" aria-label="Questions"><ol data-sg-toc><li class="sg-loading">Loading questions…</li></ol></nav>

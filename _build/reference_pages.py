@@ -525,7 +525,7 @@ def build(page):
         writer.writerows(coverage)
     page('experiments/index.html', 'Engineering experiments | Endicott Speed Shop',
          'Discover the quarter-mile replay, test oval, tire loads, ride, balance and suspension.',
-         '<main id="main" class="page vr-page"><section class="vr-hero"><p class="vr-eyebrow">Vehicle Lab</p>'
+         '<main id="main" class="page vr-page"><section class="vr-hero"><p class="vr-eyebrow">Build</p>'
          '<h1>Engineering experiments</h1><p class="vr-variant">Start with a question about your car.</p>'
          '<p><a href="../vehicles/">Find a reference vehicle</a> <a href="../experience/#build">Use your own vehicle</a></p></section>'
          + discovery('../', include_hub=False) + '<section class="vr-discovery"><h2>Take another measurement</h2><div class="vr-action-grid">'

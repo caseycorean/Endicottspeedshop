@@ -1,4 +1,4 @@
-<main class="page">
+<main class="page spring-calculator">
 <div class="kicker">Tools</div>
 <h1>Spring Rate &amp; Ride Frequency Calculator</h1>
 <p class="lede">A spring's rate on the box is not what the wheel feels. Enter your springs, where they mount and what each corner weighs to see the rate at the wheel, how stiff the car rides (its ride frequency), and what spring you would need to reach a target.</p>
@@ -12,13 +12,13 @@
 <p class="hint">Example values: a second-generation Firebird with an LS swap and a live rear axle. They are illustrative, not an ESS measurement. Unsprung weight is what moves up and down with the wheel: the wheel, tire, brake and hub plus about half of the control arms, and for a live axle half of the whole axle. Tire rate: roughly 1,200–1,600 lb/in for a street tire; leave it blank to ignore the tire.</p></div>
 <div class="panel"><h2>Front springs</h2><div class="fields">
 <div><label for="sf">Spring rate (lb/in)</label><input id="sf" inputmode="decimal" value="500"></div>
-<div><label for="mf">Motion ratio</label><span data-motion-definition></span><input id="mf" inputmode="decimal" value="0.55"></div>
+<div><div class="spring-field-label"><label for="mf">Motion ratio</label><span data-motion-definition></span></div><input id="mf" inputmode="decimal" value="0.55"></div>
 <div><label for="af">Spring angle from vertical (°)</label><input id="af" inputmode="decimal" value="0"></div>
 <div><label for="tgf">Target frequency (Hz, optional)</label><input id="tgf" inputmode="decimal" value=""></div></div>
 <p class="hint">Motion ratio = how far the spring compresses when the wheel moves 1 inch. For a coil spring on the lower control arm, measure from the arm's inner pivot to the spring's center and divide by the distance from the pivot to the ball joint. The example 0.55 is a typical value for this kind of front end (judgment, not measured).</p></div>
 <div class="panel"><h2>Rear springs</h2><div class="fields">
 <div><label for="sr">Spring rate (lb/in)</label><input id="sr" inputmode="decimal" value="150"></div>
-<div><label for="mr">Motion ratio</label><span data-motion-definition></span><input id="mr" inputmode="decimal" value="1"></div>
+<div><div class="spring-field-label"><label for="mr">Motion ratio</label><span data-motion-definition></span></div><input id="mr" inputmode="decimal" value="1"></div>
 <div><label for="ar">Spring angle from vertical (°)</label><input id="ar" inputmode="decimal" value="0"></div>
 <div><label for="tgr">Target frequency (Hz, optional)</label><input id="tgr" inputmode="decimal" value=""></div></div>
 <p class="hint">Leaf springs, and coil springs or coilovers that sit on a live axle tube (as on a 3-link), move with the axle: use a motion ratio of 1. A leaf spring's published rate is already at the axle. The example 150 lb/in is illustrative.</p></div>

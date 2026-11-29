@@ -103,7 +103,7 @@ def render(page, r, private):
     if runs:
         explore = f'''<section class="st-explore" id="explore" aria-labelledby="explore-h">
 <div class="st-shell"><div class="st-explore-head"><p class="st-kicker">Seven questions this car raises</p><h2 id="explore-h">Open the hood on the numbers.</h2>
-<p>Each answer is worked out from this car’s own specifications through the ESS model. Change something and it carries through every answer and into the Vehicle Lab.</p></div></div>
+<p>Each answer is worked out from this car’s own specifications through the ESS model. Change something and it carries through every answer and into Build.</p></div></div>
 <div class="st-cluster" data-st-cluster aria-label="Your Formula, live from the model"></div>
 <div class="st-shell st-explore-grid"><nav class="st-toc" aria-label="Questions"><ol>{toc}</ol></nav>
 <section class="st-answer" data-st-answer tabindex="-1" aria-live="polite"><p class="st-loading">Loading the experiment…</p></section></div>
@@ -116,7 +116,7 @@ def render(page, r, private):
 <p class="st-kicker">{h(LAYOUT.get(ident.get('layout'), ''))} · factory specification</p>
 <h1 id="st-title"><span class="st-make">{h(year)} {h(make)}</span> <span class="st-name">{h(first)}</span> <span class="st-trim">{h(rest)}{(' · ' + h(variant_name)) if variant_name else ''}</span></h1>
 <p class="st-dek" data-st-dek>A big V8 that makes its torque low, a car that carries most of its weight over the front wheels, and the street radials of its day. Each of those shapes how it drives.</p>
-<div class="st-actions">{('<a class="st-btn st-btn-hot" href="#explore">Start with the engine</a>' if runs else '')}<a class="st-btn" href="#specifications">Specifications</a>{(f'<a class="st-btn" data-sp-lab="build" href="{lab}">Open in the Vehicle Lab</a>' if runs else '')}</div>
+<div class="st-actions">{('<a class="st-btn st-btn-hot" href="#explore">Start with the engine</a>' if runs else '')}<a class="st-btn" href="#specifications">Specifications</a>{(f'<a class="st-btn" data-sp-lab="build" href="{lab}">Open in Build</a>' if runs else '')}</div>
 </div>
 <figure class="st-badge"><img src="../../assets/story/ess-badge.webp" width="880" height="760" alt="The Endicott Speed Shop badge: a pencil drawing of a second-generation Pontiac Firebird">
 <figcaption>The ESS mark, drawn on a second-generation Firebird, the shop’s own test platform. It shows a modified car, not this factory configuration.</figcaption></figure></div>

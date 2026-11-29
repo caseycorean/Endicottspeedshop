@@ -220,8 +220,8 @@ def model_table(r):
                     f'{h(EVIDENCE_TEXT.get(inp["evidence"], inp["evidence"]))}</span></td><td>{h(inp.get("basis") or "")}</td></tr>')
     estimated = sum(1 for i in m['inputs'].values() if i['evidence'] == 'estimate')
     return (f'<details class="sp-model" id="model-inputs"><summary>What the ESS model assumes for this car ({estimated} of {len(m["inputs"])} inputs are ESS estimates)</summary>'
-            '<p>The experiments on this page and in the Vehicle Lab use exactly these inputs. Estimates are typical values for the vehicle type, '
-            'not measurements of this car; edit them in the Lab if you know better. A model result that lands near a road test does not make an estimate a verified specification.</p>'
+            '<p>The experiments on this page and in Build use exactly these inputs. Estimates are typical values for the vehicle type, '
+            'not measurements of this car; edit them in Build if you know better. A model result that lands near a road test does not make an estimate a verified specification.</p>'
             '<div class="sp-table-wrap"><table><thead><tr><th scope="col">Input</th><th scope="col">Value</th><th scope="col">Evidence</th><th scope="col">Basis</th></tr></thead><tbody>'
             + ''.join(rows) + '</tbody></table></div></details>')
 
@@ -261,7 +261,7 @@ def spec_page(page, r, private):
                f'<div data-sp-compare><p><a href="../compare/?a={h(r["slug"])}">Open the specification comparison</a></p></div></section>')
     lab_link = ''
     if runs:
-        lab_link = f'<a class="sp-button" data-sp-lab="build" href="../../experience/?via=reference{h(r["links"]["lab"]["build"])}">Open in the Vehicle Lab</a>'
+        lab_link = f'<a class="sp-button" data-sp-lab="build" href="../../experience/?via=reference{h(r["links"]["lab"]["build"])}">Open in Build</a>'
     review_note = ''
     if private and r['review']['archiveFactsPending']:
         review_note = (f'<p class="sp-review-note">Private review: {r["review"]["archiveFactsPending"]} Supercar X archive facts marked <span class="sp-review">review</span> '

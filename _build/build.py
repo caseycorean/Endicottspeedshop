@@ -29,7 +29,22 @@ def share_tags(title, desc, url):
             f'<meta property="og:image:alt" content="Endicott Speed Shop logo: a second-generation Firebird in a round badge">\n'
             f'<meta name="twitter:card" content="summary_large_image">')
 
+def external_reference_tabs(body):
+    def attributes(match):
+        tag = match[0]
+        if re.search(r"\btarget\s*=", tag):
+            return tag
+        if re.search(r'\brel="[^"]*"', tag):
+            tag = re.sub(r'\brel="([^"]*)"', lambda value: 'rel="' + value[1] + ' noopener"', tag, count=1)
+        else:
+            tag = tag[:-1] + ' rel="noopener">'
+        return tag[:-1] + ' target="_blank">'
+    return re.sub(r'<a\b[^>]*\bhref="https?://(?!(?:www\.)?endicottspeedshop\.com(?:[/:"]|$))[^"]+"[^>]*>', attributes, body)
+
+
 def page(path, title, desc, body, active="", extra_head="", *, indexable=True, journey=True):
+    if path.startswith("articles/"):
+        body = external_reference_tabs(body)
     depth = path.count("/")
     rel = "../" * depth
     canon = path[:-len("index.html")] if path.endswith("index.html") else path
@@ -42,7 +57,7 @@ def page(path, title, desc, body, active="", extra_head="", *, indexable=True, j
         # Calculators, hubs and the planning guide end with the same model-driven next-experiment band as articles.
         key = path.replace("/index.html", "")
         band = (f'<section class="ig-journey" data-ess-journey="{key}" data-lab-root="{rel}experience/" aria-label="Try it on a car">'
-                f'<noscript><p><a href="{rel}experience/">Open the Vehicle Lab</a></p></noscript></section>')
+                f'<noscript><p><a href="{rel}experience/">Open Build</a></p></noscript></section>')
         body = body[:body.rfind("</main>")] + band + body[body.rfind("</main>"):]
     if "data-ess-journey" in body:
         extra_head += f'<script type="module" src="{rel}experience/journey.mjs"></script>'
