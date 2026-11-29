@@ -55,6 +55,7 @@ def step(number, title, path, detail, more=()):
 THUMBS = {
     "proportion-before-paint": ("proportion/thumb.svg", "Side-profile drawing of a coupe with its wheels near the corners"),
     "plan-before-you-buy": ("plan/thumb.svg", "Goal, test, measure: the planning loop"),
+    "factory-in-the-garage": ("garage-factory/thumb.svg", "Icons for scan, design, print and make"),
     "cobra-daytona-coupe": ("cobra-daytona-coupe/power-vs-speed.svg", "Chart of power needed rising with the cube of top speed"),
 }
 

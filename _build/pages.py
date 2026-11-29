@@ -28,6 +28,8 @@ STANDALONE_ARTICLES = [
   "Wheels at the corners, arches filled, a long dash-to-axle and a settled stance — illustrated, one change at a time."),
  ("articles/plan-before-you-buy/", "Why We Plan Before We Buy Anything", "Build planning",
   "Six steps and one rule of sequence that keep a project car from costing twice what it should."),
+ ("articles/factory-in-the-garage/", "The Factory in Your Garage", "Feature · Modern methods",
+  "Scanning, free CAD, 3D printing and online laser cutting and machining: how a home builder can now go from idea to part."),
  ("articles/mark-stielow-pro-touring/", "Mark Stielow and the Camaro That Learned to Turn", "Feature · Builders",
   "How a GM engineer's One Lap of America Camaro helped start pro touring, and why it was a systems problem, not a horsepower one."),
  ("articles/cobra-daytona-coupe/", "The Cobra Daytona Coupe: Finding Speed in the Air", "Feature · Engineering history",
@@ -35,7 +37,7 @@ STANDALONE_ARTICLES = [
 ]
 ARTICLES += STANDALONE_ARTICLES
 # Directory order (owner 28 Nov): alternate features and fundamentals so the first screen shows the range.
-ARTICLE_ORDER = ['proportion-before-paint', 'traction-circle', 'cobra-daytona-coupe', 'weight-distribution-50-50', 'plan-before-you-buy',
+ARTICLE_ORDER = ['proportion-before-paint', 'traction-circle', 'cobra-daytona-coupe', 'factory-in-the-garage', 'weight-distribution-50-50', 'plan-before-you-buy',
                  'mark-stielow-pro-touring', 'herb-adams-chassis-engineer', 'load-transfer-braking', 'spring-rate-vs-wheel-rate', 'why-0-60-times-disagree']
 REVIEW_ARTICLES = []  # drafts awaiting editorial review (preview builds only)
 TOOLS = [
