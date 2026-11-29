@@ -10,7 +10,7 @@ ARTICLES = [
  ("articles/weight-distribution-50-50/", "What 50/50 Weight Distribution Really Means", "Engineering foundations",
   "A balanced car is a good thing, but the percentage alone doesn't tell you where the mass sits — and that matters too."),
  ("articles/traction-circle/", "Understanding the Traction Circle", "Engineering foundations",
-  "Why braking into a corner costs grip, and how tires set the limit on everything the car can do."),
+  "See how a tire shares grip between braking, turning and acceleration, and what happens when it slips too far."),
 
 ]
 EDITORIAL_PREVIEW = os.environ.get('ESS_EDITORIAL_PREVIEW') == '1'

@@ -8,13 +8,12 @@ Build without the layer: ESS_BRAND=none python3 _build/build.py
 
 The shared Candidate B white-and-blue palette uses the existing stylesheet hook.
 """
-import os, re
+import os
 
 BRAND = os.environ.get("ESS_BRAND", "candidate-a").strip().lower()
 SKIN = BRAND == "candidate-a"
 PAIR_CALCULATORS = ("tools/load-transfer/index.html", "tools/spring-rate/index.html")
 ARTICLE = "articles/traction-circle/index.html"
-ARTICLE_EXPERIMENT = re.compile(r'<div class="section" id="try-it">.*?</script></div>', flags=re.S)
 
 
 def head(rel):
@@ -53,24 +52,7 @@ def theme_color():
 
 def change_article(html):
     journey_mount = '<section class="ig-journey" data-ess-journey="articles/traction-circle"'
-    journey_id = "ess-article-journey"
-    if journey_mount in html:
-        html = html.replace(journey_mount, journey_mount + f' id="{journey_id}"', 1)
-    rail = ('<aside class="ess-study-rail ess-system-next" aria-label="Explore this article">'
-            '<strong>Keep the question in view</strong>'
-            '<a href="#try-it">Brake into a corner</a>'
-            f'<a href="#{journey_id}">See the launch version</a>'
-            '<a href="../../tools/load-transfer/">Run the Load Transfer Calculator</a>'
-            '</aside>')
-    experiment = ARTICLE_EXPERIMENT.search(html)
-    first_question = html.find("<p>Every tire has a limit")
-    if experiment and 0 <= first_question < experiment.start():
-        introduction_end = html.index("</p>", first_question) + len("</p>")
-        html = html[:experiment.start()] + html[experiment.end():]
-        html = html[:introduction_end] + "\n" + experiment.group() + "\n" + html[introduction_end:]
-    return (html.replace('class="page narrow article ig-article"', 'class="page narrow article ig-article" data-ess-layout="article-rail"')
-            .replace('<p>Every tire has a limit', rail + '<p>Every tire has a limit', 1)
-            .replace("The amber dot sits on the modern limit.", "The marked point sits on the modern limit."))
+    return html.replace(journey_mount, journey_mount + ' id="ess-article-journey"', 1)
 
 
 def change_calculator(html, path):
