@@ -25,7 +25,7 @@ STANDALONE_ARTICLES = [
  ("articles/herb-adams-chassis-engineer/", "Herb Adams and the Gray Ghost: Soft Springs, Big Bars", "Feature · Engineers",
   "The Pontiac engineer behind the Trans Am raced a family Tempest against Donohue, then wrote the book on chassis setup."),
  ("articles/proportion-before-paint/", "What Makes a Car Look Right: Proportion Before Paint", "Feature · Design",
-  "Wheels at the corners, arches filled, a long dash-to-axle and a settled stance — illustrated, one change at a time."),
+  "Wheels at the corners, arches filled, a long dash-to-axle and a settled stance."),
  ("articles/plan-before-you-buy/", "Why We Plan Before We Buy Anything", "Build planning",
   "Six steps for deciding what to measure, change and buy on a project car."),
  ("articles/factory-in-the-garage/", "The Factory in Your Garage", "Feature · Modern methods",

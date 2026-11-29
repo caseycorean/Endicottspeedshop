@@ -53,7 +53,6 @@ def step(number, title, path, detail, more=()):
 # Article directory images (owner 28 Nov): a representative picture beside an article's title where one exists.
 # Keyed by article slug; files live in assets/editorial/<slug>/. Articles without one stay text-only.
 THUMBS = {
-    "proportion-before-paint": ("proportion/thumb.svg", "Side-profile drawing of a coupe with its wheels near the corners"),
     "plan-before-you-buy": ("plan/thumb.svg", "Goal, test, measure: the planning loop"),
     "factory-in-the-garage": ("garage-factory/thumb.svg", "Icons for scan, design, print and make"),
     "cobra-daytona-coupe": ("cobra-daytona-coupe/power-vs-speed.svg", "Chart of power needed rising with the cube of top speed"),
