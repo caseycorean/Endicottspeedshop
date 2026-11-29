@@ -130,7 +130,7 @@ def render(page, r, private):
     if inputs.get('gears'): figs.append(fig('Transmission', f'{len(inputs["gears"]["value"])}-speed', 'manual' if inputs.get('transmission', {}).get('value') == 'manual' else '', f'overdrive {inputs["gears"]["value"][-1]:g}' if inputs['gears']['value'][-1] < 1 else ''))
     if inputs.get('finalDrive'): figs.append(fig('Axle ratio', f'{inputs["finalDrive"]["value"]:.2f}', ':1', short(inputs['finalDrive'].get('basis')) if inputs['finalDrive']['evidence'] == 'estimate' else '', inputs['finalDrive']['evidence']))
 
-    refs = ''.join(f'<li id="source-{i}"><a href="{h(u)}" rel="noreferrer">{h(pubs.get(u))}</a></li>' for u, i in numbers.items())
+    refs = ''.join(f'<li id="source-{i}"><a href="{h(u)}" target="_blank" rel="noopener noreferrer">{h(pubs.get(u))}</a></li>' for u, i in numbers.items())
     data = json.dumps({x: r[x] for x in ('schema', 'id', 'slug', 'title', 'variant', 'identity', 'key', 'tires', 'model', 'links', 'compareWith', 'facts')},
                       ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     title = r['title']

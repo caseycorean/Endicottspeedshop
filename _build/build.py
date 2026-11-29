@@ -43,8 +43,6 @@ def external_reference_tabs(body):
 
 
 def page(path, title, desc, body, active="", extra_head="", *, indexable=True, journey=True):
-    if path.startswith("articles/"):
-        body = external_reference_tabs(body)
     depth = path.count("/")
     rel = "../" * depth
     canon = path[:-len("index.html")] if path.endswith("index.html") else path
@@ -100,6 +98,8 @@ def page(path, title, desc, body, active="", extra_head="", *, indexable=True, j
 </html>
 """
     html = presentation.transform(path, html)
+    if path.startswith(("articles/", "vehicles/")):
+        html = external_reference_tabs(html)
     out = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(out) or ROOT, exist_ok=True)
     open(out, "w").write(html)
