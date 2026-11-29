@@ -122,7 +122,7 @@ def improve():
   {crossover("Want to test your own car?", "../build/", "Build")}
 </main>'''
 
-def learn(review_articles=()):
+def learn(featured_article):
     """Learn (owner 28 Nov, Learn / Build): lead with what works best today (vehicles, simulators, experiments,
     calculators); reading follows; one crossover to Build."""
     return f'''<main class="page ess-learning ess-landing">
@@ -135,13 +135,8 @@ def learn(review_articles=()):
     ])}
     <section class="ess-landing-section" aria-labelledby="learn-read">
       <h2 id="learn-read">Articles and features</h2>
-      {links([
-        ("../articles/traction-circle/#try-it", "Understanding the traction circle", "Interactive: move the brake input and watch the grip that is left for turning."),
-        ("../articles/weight-distribution-50-50/", "What 50/50 really means", "Why where the weight sits matters as much as the split."),
-        *((f"../{path}", title, desc) for path, title, _, desc in review_articles),
-        ("how-ess-measures/", "How ESS measures", "Baselines, estimates and what counts as evidence."),
-      ])}
-      <p class="ess-more-link"><a href="../articles/">All articles</a></p>
+      {featured_article}
+      <p class="ess-more-link"><a href="../articles/">Browse all articles</a></p>
     </section>
     {crossover("Ready to try it on your car?", "../build/", "Build")}
 </main>'''

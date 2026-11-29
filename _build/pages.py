@@ -18,7 +18,7 @@ EDITORIAL_PREVIEW = os.environ.get('ESS_EDITORIAL_PREVIEW') == '1'
 # Self-contained article bodies in _build/content/<slug>.html with live examples (editorial-examples.mjs).
 STANDALONE_ARTICLES = [
  ("articles/spring-rate-vs-wheel-rate/", "Why the Same Spring Can Feel Softer at the Wheel", "Engineering foundations",
-  "Compare two installations of the same spring and repeat the calculation in the ESS tool."),
+  "Move a spring along a suspension arm to see how mounting position changes wheel rate."),
  ("articles/why-0-60-times-disagree/", "Why Two Honest 0–60 MPH Times Disagree", "Engineering foundations",
   "See how one-foot rollout changes a 0–60 time on the same modeled run."),
  ("articles/load-transfer-braking/", "Where the Weight Goes When You Brake", "Engineering foundations",
@@ -37,7 +37,6 @@ STANDALONE_ARTICLES = [
   "How Peter Brock's Kamm-tail coupe found the top speed the Cobra roadster lacked, and why drag mattered more than power."),
 ]
 ARTICLES += STANDALONE_ARTICLES
-# Directory order (owner 28 Nov): alternate features and fundamentals so the first screen shows the range.
 REVIEW_ARTICLES = []  # drafts awaiting editorial review (preview builds only)
 TOOLS = [
  ("tools/cg-builder/", "Balance & CG Builder", "New",
@@ -74,6 +73,13 @@ def GOALS_HTML(rel):
     return "".join(f'<article class="card goal"><h3>{g}</h3><p>{d}</p><ul class="links">' +
                    "".join(f'<li><a href="{rel}{h}">{n}</a></li>' for n, h in links) + '</ul></article>' for g, d, links in GOALS)
 
+def featured_article():
+    return ('<a class="article-directory-feature" href="../articles/cobra-daytona-coupe/">'
+               '<img src="../assets/editorial/cobra-daytona-coupe/csx2287.webp" alt="" width="1280" height="854">'
+               '<div><span>Featured</span><strong>The Cobra Daytona Coupe</strong>'
+               '<span>Finding speed in the air</span></div></a>')
+
+
 def article_directory(articles):
     groups = {
         "Engineering foundations": [],
@@ -103,14 +109,10 @@ def article_directory(articles):
         f'<details open data-article-group><summary>{escape(name)}</summary><ul>{"".join(items)}</ul></details>'
         for name, items in groups.items() if items
     )
-    feature = ('<a class="article-directory-feature" href="cobra-daytona-coupe/">'
-               '<img src="../assets/editorial/cobra-daytona-coupe/csx2287.webp" alt="" width="1280" height="854">'
-               '<div><span>Featured</span><strong>The Cobra Daytona Coupe</strong>'
-               '<span>Finding speed in the air</span></div></a>')
     return (
         '<main class="page ess-landing article-directory" data-article-directory>'
         '<header class="ess-landing-head"><h1>Articles</h1></header>'
-        f'{feature}<div class="article-directory-search" hidden>'
+        f'{featured_article()}<div class="article-directory-search" hidden>'
         '<label for="article-search">Search articles</label><input type="search" id="article-search" placeholder="Try spring rate or Daytona">'
         '<p role="status" data-article-count></p></div>'
         f'{sections}</main>'
@@ -160,10 +162,11 @@ def build(page):
          improve(), active="Test", journey=False)
     page("learn/index.html", "Learn | Endicott Speed Shop",
          "Automotive engineering articles, hands-on experiments and calculators.",
-         learn(STANDALONE_ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else [])), active="Learn", journey=False)
+         learn(featured_article()), active="Learn", journey=False)
 
     # ARTICLES HUB
-    page("articles/index.html", "Articles | Endicott Speed Shop", "Engineering foundations from Endicott Speed Shop.",
+    page("articles/index.html", "Articles | Endicott Speed Shop",
+         "Find automotive engineering explainers, stories about cars and builders, and practical guides for planning your build.",
          article_directory(ARTICLES + (REVIEW_ARTICLES if EDITORIAL_PREVIEW else [])),
          active="Articles", journey=False,
          extra_head='<script type="module" src="../experience/editorial-examples.mjs"></script>')
