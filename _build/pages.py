@@ -27,7 +27,7 @@ STANDALONE_ARTICLES = [
  ("articles/proportion-before-paint/", "What Makes a Car Look Right: Proportion Before Paint", "Feature · Design",
   "Wheels at the corners, arches filled, a long dash-to-axle and a settled stance — illustrated, one change at a time."),
  ("articles/plan-before-you-buy/", "Why We Plan Before We Buy Anything", "Build planning",
-  "Six steps and one rule of sequence that keep a project car from costing twice what it should."),
+  "Six steps for deciding what to measure, change and buy on a project car."),
  ("articles/factory-in-the-garage/", "The Factory in Your Garage", "Feature · Modern methods",
   "Scanning, free CAD, 3D printing and online laser cutting and machining: how a home builder can now go from idea to part."),
  ("articles/mark-stielow-pro-touring/", "Mark Stielow and the Camaro That Learned to Turn", "Feature · Builders",

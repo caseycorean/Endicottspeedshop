@@ -45666,8 +45666,8 @@
      }
     },
     "competition": false,
-    "accelerationRuns": false,
-    "accelerationIssue": "Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a higher shift RPM."
+    "accelerationRuns": true,
+    "accelerationIssue": null
    },
    "links": {
     "compare": "/vehicles/compare/?a=2002-ferrari-360-modena-f1",
@@ -46381,8 +46381,8 @@
      }
     },
     "competition": false,
-    "accelerationRuns": false,
-    "accelerationIssue": "Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a higher shift RPM."
+    "accelerationRuns": true,
+    "accelerationIssue": null
    },
    "links": {
     "compare": "/vehicles/compare/?a=2005-ferrari-f430-f1",
@@ -50334,8 +50334,8 @@
      }
     },
     "competition": false,
-    "accelerationRuns": false,
-    "accelerationIssue": "Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a higher shift RPM."
+    "accelerationRuns": true,
+    "accelerationIssue": null
    },
    "links": {
     "compare": "/vehicles/compare/?a=2005-kleemann-55s8-mercedes-benz-c55-amg",
@@ -51324,8 +51324,8 @@
     },
     "readiness": null,
     "competition": true,
-    "accelerationRuns": false,
-    "accelerationIssue": "Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a higher shift RPM."
+    "accelerationRuns": true,
+    "accelerationIssue": null
    },
    "links": {
     "compare": "/vehicles/compare/?a=2002-ferrari-360-challenge-race-car",
@@ -54450,8 +54450,8 @@
      }
     },
     "competition": false,
-    "accelerationRuns": false,
-    "accelerationIssue": "Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a higher shift RPM."
+    "accelerationRuns": true,
+    "accelerationIssue": null
    },
    "links": {
     "compare": "/vehicles/compare/?a=mclaren-f1-lm-1995-96",
@@ -56158,8 +56158,8 @@
      }
     },
     "competition": false,
-    "accelerationRuns": false,
-    "accelerationIssue": "Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a higher shift RPM."
+    "accelerationRuns": true,
+    "accelerationIssue": null
    },
    "links": {
     "compare": "/vehicles/compare/?a=ford-racing-focus-rs8-development-car",
@@ -63184,8 +63184,8 @@
      }
     },
     "competition": false,
-    "accelerationRuns": false,
-    "accelerationIssue": "Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a higher shift RPM."
+    "accelerationRuns": true,
+    "accelerationIssue": null
    },
    "links": {
     "compare": "/vehicles/compare/?a=2004-audi-s4-sedan-six-speed-manual",
@@ -64691,8 +64691,8 @@
      }
     },
     "competition": false,
-    "accelerationRuns": false,
-    "accelerationIssue": "Check torque, horsepower and RPM. This model needs a torque peak below the power peak, with mutually consistent peak ratings and a higher shift RPM."
+    "accelerationRuns": true,
+    "accelerationIssue": null
    },
    "links": {
     "compare": "/vehicles/compare/?a=2004-ferrari-challenge-stradale",
